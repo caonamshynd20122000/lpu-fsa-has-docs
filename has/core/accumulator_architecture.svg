@@ -1,0 +1,147 @@
+<svg id="svg-accumulator-arch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="206" y="132" width="1248" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="238" y="176" width="366" height="260" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="238" y="456" width="366" height="396" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="636" y="176" width="786" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 248 L 272 248" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 294 L 272 294" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 444 L 620 444 L 620 310 L 796 310" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 620 444 L 620 616 L 796 616" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <circle cx="620" cy="444" r="3.6" fill="#0f172a"/>
+    <path d="M 32 570 L 456 570" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 418 570 L 418 474 L 648 474 L 648 506 L 796 506" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <circle cx="418" cy="570" r="3.6" fill="#0f172a"/>
+    <path d="M 570 248 L 586 248 L 586 218 L 934 218 L 934 688 L 984 688" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 570 294 L 586 294 L 586 336 L 254 336 L 254 384 L 272 384" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 570 384 L 602 384 L 602 722 L 984 722" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 388 616 L 456 616" fill="none" stroke="#1d4ed8" stroke-width="1.9"/>
+    <path d="M 736 272 L 796 272" fill="none" stroke="#1d4ed8" stroke-width="1.9"/>
+    <path d="M 736 454 L 796 454" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 736 668 L 796 668" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 554 570 L 586 570 L 586 678 L 254 678 L 254 762 L 272 762" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 570 762 L 754 762 L 754 348 L 796 348" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 882 310 L 984 310" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 882 480 L 984 480" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 882 642 L 984 642" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 505 468 L 505 504" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 839 224 L 839 252" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 839 394 L 839 432" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 839 554 L 839 594" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1380 380 L 1628 380" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1380 544 L 1404 544 L 1404 838 L 222 838 L 222 524 L 456 524" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 1380 694 L 1418 694 L 1418 874 L 418 874" fill="none" stroke="#047857" stroke-width="1.8"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="540" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1070" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="226" y="120" width="212" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="D1" data-kind="DEC" data-nin="2" data-box="272,214,298,114" x="272" y="214" width="298" height="114" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="FF2" data-kind="FF" data-nin="1" data-box="272,348,298,72" x="272" y="348" width="298" height="72" rx="4" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+    <polygon points="272,400 282,406 272,412" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect x="272" y="598" width="116" height="36" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+    <polygon data-gate="M0" data-kind="MUX" data-nin="3" data-sel="top" data-box="456,496,98,148" points="456,496 554,508 554,632 456,644" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="FF1" data-kind="FF" data-nin="1" data-box="272,704,298,118" x="272" y="704" width="298" height="118" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon points="272,802 282,808 272,814" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect x="664" y="254" width="72" height="36" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+    <polygon data-gate="M1" data-kind="MUX" data-nin="3" data-sel="top" data-box="796,244,86,132" points="796,244 882,256 882,364 796,376" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect x="664" y="436" width="72" height="36" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+    <polygon data-gate="M2" data-kind="MUX" data-nin="2" data-sel="top" data-box="796,424,86,112" points="796,424 882,436 882,524 796,536" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+    <rect x="664" y="650" width="72" height="36" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+    <polygon data-gate="M3" data-kind="MUX" data-nin="2" data-sel="top" data-box="796,586,86,112" points="796,586 882,598 882,686 796,698" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="5" data-box="984,254,396,482" x="984" y="254" width="396" height="482" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D Accumulator 32-Lane Architecture (Accumulator.sv · Accumulator.scala:25 · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Per-Lane Scale Register scale[0..31] &amp; Scale Feedback Loop (32x 32b)</text>
+    <text x="564" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Systolic Output io_sa_in[0..31] &amp; AccRAM Read/Write Datapath (32x 32b)</text>
+    <text x="1094" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">AccCtrl Decoder (io_ctrl_in_valid, cmd[2:0]) &amp; One-Shot Recip Pulse</text>
+    <text x="332" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">Accumulator (32 Lanes)</text>
+    <text x="254" y="198" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">ACC CTRL DECODER &amp; EDGE DET</text>
+    <text x="254" y="478" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">SCALE STATE (x32)</text>
+    <text x="654" y="198" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">32x PARALLEL LANE DATAPATH (i = 0..31)</text>
+    <text x="421" y="238" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">D1: AccCtrl Decoder</text>
+    <text x="421" y="262" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">0:S1  1:S2  2:ACC  3:SC</text>
+    <text x="421" y="282" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">4:SET 5:REC 6:DIR  7:RST</text>
+    <text x="421" y="308" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">unit_cmd -&gt; 0 / 1 / 3 / 4</text>
+    <text x="282" y="252" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">valid</text>
+    <text x="282" y="298" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">cmd[2:0]</text>
+    <text x="560" y="252" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">u_cmd</text>
+    <text x="560" y="298" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">rec</text>
+    <text x="421" y="380" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF2: reciprocal_r[0..31]</text>
+    <text x="421" y="400" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">1-cyc Edge Det: valid &amp; rec &amp; ~rec_r</text>
+    <text x="330" y="620" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">32&#x27;h01000000</text>
+    <text x="507" y="567" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M0</text>
+    <text x="507" y="584" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">scale</text>
+    <text x="464" y="528" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">r</text>
+    <text x="464" y="574" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">s</text>
+    <text x="464" y="620" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">1</text>
+    <text x="421" y="730" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF1: scale_0 .. scale_31</text>
+    <text x="421" y="750" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">32 x 32-bit = 1,024 FF (Q8.24 / L)</text>
+    <text x="421" y="770" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: recip_out | S1 | S2 | SET | RST</text>
+    <text x="700" y="276" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">32&#x27;h1</text>
+    <text x="841" y="307" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M1</text>
+    <text x="841" y="324" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">in_a</text>
+    <text x="804" y="276" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">d</text>
+    <text x="804" y="314" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">s</text>
+    <text x="804" y="352" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">k</text>
+    <text x="700" y="458" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">32&#x27;h17</text>
+    <text x="841" y="477" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M2</text>
+    <text x="841" y="494" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">in_b</text>
+    <text x="804" y="458" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">1</text>
+    <text x="804" y="510" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">0</text>
+    <text x="700" y="672" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">32&#x27;h0</text>
+    <text x="841" y="639" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M3</text>
+    <text x="841" y="656" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">in_c</text>
+    <text x="804" y="620" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">1</text>
+    <text x="804" y="672" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">0</text>
+    <text x="1182" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="12.2" font-weight="800" fill="#0f172a">U1: accUnit_0 .. accUnit_31</text>
+    <text x="1182" y="312" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#475569">32x Int32AccUnit (Parallel Columns)</text>
+    <text x="1182" y="396" text-anchor="middle" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#1d4ed8">128x DSP48E2 + 96x RAMB36E2</text>
+    <text x="1182" y="478" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">cmd=0: sram + sa_in (GEMM)</text>
+    <text x="1182" y="502" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">cmd=4: (scale*sram)&gt;&gt;24 + sa/0</text>
+    <text x="1182" y="526" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">cmd=3: exp_s1_rom (0c -&gt; scale)</text>
+    <text x="1182" y="550" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">cmd=1: 0-Adder PWL (0c -&gt; scale)</text>
+    <text x="1182" y="574" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">Recip: 2^24 / L (2c -&gt; scale)</text>
+    <text x="994" y="314" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">in_a[31:0]</text>
+    <text x="994" y="484" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">in_b[31:0]</text>
+    <text x="994" y="646" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">in_c[31:0]</text>
+    <text x="994" y="692" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">in_cmd[2:0]</text>
+    <text x="994" y="726" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">recip_in_v</text>
+    <text x="1370" y="384" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">out_accType</text>
+    <text x="1370" y="548" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">out_scale</text>
+    <text x="1370" y="698" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">recip_out_v</text>
+    <text x="194" y="238" text-anchor="end" font-family="Consolas, monospace" font-size="10.0" font-weight="800" fill="#047857">io_ctrl_in_valid</text>
+    <text x="194" y="284" text-anchor="end" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#047857">io_ctrl_in_cmd[2:0]</text>
+    <text x="194" y="434" text-anchor="end" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#0f172a">io_sa_in_0..31</text>
+    <text x="194" y="460" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">32x32b OutputDelayer</text>
+    <text x="194" y="560" text-anchor="end" font-family="Consolas, monospace" font-size="10.0" font-weight="800" fill="#0f172a">io_sram_in_0..31</text>
+    <text x="194" y="586" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">32x32b AccRAM Read</text>
+    <text x="958" y="212" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">unit_cmd</text>
+    <text x="850" y="712" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">recip_in_valid (one-shot)</text>
+    <text x="694" y="752" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">scale[0..31]</text>
+    <text x="494" y="488" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">rec_v/cmd</text>
+    <text x="850" y="238" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">dir/s1</text>
+    <text x="850" y="412" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">exp_s1</text>
+    <text x="850" y="572" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">acc|dir</text>
+    <text x="1466" y="370" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#0f172a">io_sram_out_0..31</text>
+    <text x="1466" y="396" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">32x32b -&gt; AccRAM Wr</text>
+    <text x="1040" y="828" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">scaleOutIO_out_scale[0..31] (feedback to scale_i)</text>
+    <text x="980" y="868" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">reciprocal_out_valid[0..31] -&gt; priority latch divResult into scale_i</text>
+  </g>
+</svg>

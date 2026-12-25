@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Int32AccUnit — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-ACCU-037</span>
+    <span class="tb-title">Int32AccUnit — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="int32_acc_unit_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Đơn Vị Tích Lũy Cột 32-Bit (Int32AccUnit) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả lớp bọc ghép nối lõi đường ống 4-DSP Int32AccCoreBB và bảng nghịch đảo BRAM RecipRom4096x25 (32 thực thể song song).</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-ACCU-037</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (Bit-Exact)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>Int32AccUnit</code> (gồm <code>Int32AccCoreBB core</code> + <code>RecipRom4096x25 rom</code>)</td>
+        <th>Khối cha / Số lượng</th><td><code>Accumulator</code> (32 thực thể song song: <code>accUnit_0..31</code>)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/hdl/verilog/fsa/Int32AccUnit.sv</code>, <code>Int32AccCoreBB.sv</code>, <code>RecipRom4096x25.sv</code>, <code>Int8ArithmeticImpl.scala:389</code></td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan và Vai Trò Trên 32 Cột Đáy Mảng</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Kiến Trúc 2D và Ánh Xạ Phần Tử</a></li>
+      <li><a href="#sec3">3. Đặc Tả Đầy Đủ 10 Cổng Giao Tiếp I/O</a></li>
+      <li><a href="#sec4">4. Cấu Trúc Ghép Nối Int32AccCoreBB và RecipRom4096x25</a></li>
+      <li><a href="#sec5">5. Giao Thức Đa Chu Kỳ Reciprocal và Đường Scale Tức Thời</a></li>
+      <li><a href="#sec6">6. Luồng Dữ Liệu Qua Các Chế Độ Tích Lũy và Chuẩn Hóa</a></li>
+      <li><a href="#sec7">7. Tham Số Hóa và Tổ Chức Phân Cấp Trong Accumulator</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan và Vai Trò Trên 32 Cột Đáy Mảng</h2>
+    <p><code>Int32AccUnit</code> (<code>LPU/hdl/verilog/fsa/Int32AccUnit.sv:2–40</code>, sinh từ <code>Int8ArithmeticImpl.scala:389</code>) là đơn vị số học 32-bit theo từng cột nằm bên trong khối <code>Accumulator</code> ở đáy mảng Systolic. Toàn lõi FSA khởi tạo <strong>32 thực thể song song</strong> (<code>accUnit_0 .. accUnit_31</code>), mỗi đơn vị đảm nhiệm trọn vẹn một cột của <code>AccumulationSRAM</code> (32 phần tử INT32 mỗi hàng).</p>
+    <p>Về mặt cấu trúc RTL, <code>Int32AccUnit</code> là lớp ghép nối 2 mô-đun con: lõi tính toán đường ống <code>Int32AccCoreBB core</code> (4× DSP48E2 song song + PWL 2<sup>x</sup> 0 bộ cộng + LUT 128×11 + mạch điều khiển nghịch đảo) và bảng tra BRAM <code>RecipRom4096x25 rom</code> (4096 × 25-bit), nối với nhau bằng hai bus nội bộ <code>_core_rom_addr[11:0]</code> và <code>_rom_dout[24:0]</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Kiến Trúc 2D và Ánh Xạ Phần Tử</h2>
+    <p>Hình 2.1 thể hiện chính xác toàn bộ kết nối cấp RTL của <code>Int32AccUnit.sv:15–39</code>, làm rõ luồng dữ liệu chính đi ngang từ trái sang phải (<code>io_in_a/b/c → core → io_out_accType / scaleOutIO_out_scale</code>) và vòng lặp tra bảng nghịch đảo BRAM <code>core.rom_addr[11:0] → rom → _rom_dout[24:0] → core.rom_q</code>.</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="int32_acc_unit_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-int32-acc-unit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="236" y="132" width="1188" height="728" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="272" y="182" width="628" height="636" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="942" y="182" width="448" height="636" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 270 L 356 270" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 32 342 L 356 342" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 32 414 L 356 414" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 32 496 L 356 496" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 578 L 356 578" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 822 290 L 1628 290" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 822 402 L 1628 402" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 822 514 L 1628 514" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 822 632 L 1018 632" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 1324 696 L 1358 696 L 1358 794 L 314 794 L 314 696 L 356 696" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="570" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1080" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="256" y="120" width="186" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="6" data-box="356,224,466,548" x="356" y="224" width="466" height="548" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="U2" data-kind="ROM" data-nin="1" data-box="1018,578,306,176" x="1018" y="578" width="306" height="176" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D Int32AccUnit Per-Column Wrapper Architecture (Int32AccUnit.sv · Int8ArithmeticImpl.scala:389 · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Scale / Denominator Operand A, Scale Out &amp; ROM Addr/Data (32b / 12b / 25b)</text>
+    <text x="594" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">SRAM Operand B, SA Operand C &amp; Pipelined Accumulator Out (32b)</text>
+    <text x="1104" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Command io_in_cmd[2:0] &amp; Multi-Cycle Reciprocal Valid Handshake</text>
+    <text x="349" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">Int32AccUnit (x32)</text>
+    <text x="288" y="204" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">2-STAGE 4-DSP &amp; PWL CORE (core)</text>
+    <text x="958" y="204" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">SYNCHRONOUS BRAM RECIPROCAL ROM (rom)</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.2" font-weight="800" fill="#64748b">FROM Accumulator (Lane i = 0..31)</text>
+    <text x="1436" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.2" font-weight="800" fill="#64748b">TO Accumulator / AccRAM</text>
+    <text x="589" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="12.6" font-weight="800" fill="#0f172a">U1: core (Int32AccCoreBB)</text>
+    <text x="589" y="286" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#475569">Int8ArithmeticImpl.scala:390</text>
+    <text x="589" y="364" text-anchor="middle" font-family="Consolas, monospace" font-size="10.4" font-weight="700" fill="#1d4ed8">Stage 1: 4x Parallel DSP48E2</text>
+    <text x="589" y="388" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">Stage 2: 3:2 CSA + CARRY8</text>
+    <text x="589" y="476" text-anchor="middle" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#0f172a">0-Adder PWL 2^x + 128x11 LUT</text>
+    <text x="589" y="566" text-anchor="middle" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#1d4ed8">2-Cycle BRAM Recip Pipeline</text>
+    <text x="589" y="590" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#334155">Leading-1 Norm + Barrel Shift</text>
+    <text x="589" y="742" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">clock / reset (214.29 MHz)</text>
+    <text x="366" y="274" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">in_a[31:0]</text>
+    <text x="366" y="346" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">in_b[31:0]</text>
+    <text x="366" y="418" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">in_c[31:0]</text>
+    <text x="366" y="500" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">in_cmd[2:0]</text>
+    <text x="366" y="582" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">recip_in_v</text>
+    <text x="366" y="700" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">rom_q[24:0]</text>
+    <text x="812" y="294" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">out_accType</text>
+    <text x="812" y="406" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">out_scale</text>
+    <text x="812" y="518" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">recip_out_v</text>
+    <text x="812" y="636" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">rom_addr[11:0]</text>
+    <text x="1171" y="610" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">U2: rom (RecipRom4096x25)</text>
+    <text x="1171" y="632" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">(* rom_style = &quot;block&quot; *)</text>
+    <text x="1171" y="696" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">4096 x 25-bit BRAM LUT</text>
+    <text x="1171" y="720" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">floor(2^24 / max(k, 1)) · 1c</text>
+    <text x="1028" y="636" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">addr[11:0]</text>
+    <text x="1314" y="700" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">dout[24:0]</text>
+    <text x="224" y="261" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">io_in_a[31:0]</text>
+    <text x="224" y="285" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">scale_i / sa_in / 1</text>
+    <text x="224" y="333" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_in_b[31:0]</text>
+    <text x="224" y="357" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">sram_in_i / 23</text>
+    <text x="224" y="405" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_in_c[31:0]</text>
+    <text x="224" y="429" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">sa_in_i / 0</text>
+    <text x="224" y="487" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#047857">io_in_cmd[2:0]</text>
+    <text x="224" y="511" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">0:MAC 1:PWL 3:S1 4:Q24</text>
+    <text x="224" y="569" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#047857">multiCycleIO_recip_in_v</text>
+    <text x="224" y="593" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">1-cyc Recip Trigger</text>
+    <text x="1436" y="281" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_out_accType[31:0]</text>
+    <text x="1436" y="305" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">To AccRAM Write (io_sram_out)</text>
+    <text x="1436" y="393" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">scaleOutIO_out_scale[31:0]</text>
+    <text x="1436" y="417" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">To Accumulator scale_i Reg</text>
+    <text x="1436" y="505" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#047857">multiCycleIO_recip_out_v</text>
+    <text x="1436" y="529" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">2-cyc Pulse -&gt; Latch divResult</text>
+    <text x="860" y="622" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">rom_addr</text>
+    <text x="640" y="784" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">_rom_dout[24:0] (1-cyc synchronous BRAM read -&gt; core.rom_q)</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D khối Int32AccUnit (Int32AccUnit.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Ánh xạ 1-đối-1 giữa Hình 2.1 và mã nguồn Int32AccUnit.sv.</caption>
+        <thead><tr><th>Mã khối</th><th>Thực thể / Dây RTL</th><th>Dòng nguồn</th><th>Loại khối</th><th>Chức năng</th></tr></thead>
+        <tbody>
+          <tr><td><code>U1</code></td><td><code>Int32AccCoreBB core</code></td><td><code>Int32AccUnit.sv:17–32</code></td><td>Lõi tính toán 2-stage</td><td>Nhân-cộng 32×32 (4× DSP48E2), PWL 2<sup>x</sup> 0 bộ cộng, LUT scale 128×11 và điều khiển chia nghịch đảo BRAM.</td></tr>
+          <tr><td><code>U2</code></td><td><code>RecipRom4096x25 rom</code></td><td><code>Int32AccUnit.sv:33–39</code></td><td>BRAM ROM đồng bộ 1c</td><td>Lưu sẵn 4,096 giá trị <code>floor(2<sup>24</sup> / max(k, 1))</code> dạng 25-bit không dấu (Q1.24).</td></tr>
+          <tr><td>Dây nội</td><td><code>_core_rom_addr[11:0]</code></td><td><code>Int32AccUnit.sv:16,27,36</code></td><td>Địa chỉ tra ROM</td><td>12 bit chuẩn hóa MSB lấy từ bộ mã hóa ưu tiên vị trí bit 1 đầu tiên của mẫu số <i>L</i>.</td></tr>
+          <tr><td>Dây nội</td><td><code>_rom_dout[24:0]</code></td><td><code>Int32AccUnit.sv:15,26,37</code></td><td>Dữ liệu đọc ROM</td><td>Dữ liệu 25-bit đọc đồng bộ sau 1 cạnh lên clock, quay về <code>core.rom_q</code> để dịch phải theo <code>shift_r</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Đặc Tả Đầy Đủ 10 Cổng Giao Tiếp I/O</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 3.1 — Danh sách đầy đủ 10 cổng giao tiếp của Int32AccUnit (Int32AccUnit.sv:2–13).</caption>
+        <thead><tr><th>Tên cổng RTL</th><th>Chiều</th><th>Độ rộng</th><th>Kết nối nội bộ</th><th>Chức năng</th></tr></thead>
+        <tbody>
+          <tr><td><code>clock</code>, <code>reset</code></td><td>Input</td><td>1b, 1b</td><td><code>core</code> &amp; <code>rom</code> (<code>clock</code>)</td><td>Xung nhịp 214.29 MHz; <code>reset</code> chỉ đưa vào <code>core</code> để xóa cờ <code>recipValid_stage1/2</code>.</td></tr>
+          <tr><td><code>io_in_a</code></td><td>Input</td><td>32b</td><td><code>core.in_a</code></td><td>Toán hạng A: <code>32'h1</code> (GEMM), <code>sa_in</code> (<code>EXP_S1</code>), hoặc thanh ghi <code>scale_i</code> (Q8.24 / mẫu số <i>L</i>).</td></tr>
+          <tr><td><code>io_in_b</code></td><td>Input</td><td>32b</td><td><code>core.in_b</code></td><td>Toán hạng B: hằng <code>32'h17</code> (= 23 khi <code>EXP_S1</code>) hoặc dữ liệu đọc từ <code>AccRAM</code> (<code>io_sram_in_i</code>).</td></tr>
+          <tr><td><code>io_in_c</code></td><td>Input</td><td>32b</td><td><code>core.in_c</code></td><td>Toán hạng cộng C: dữ liệu từ đáy mảng <code>io_sa_in_i</code> (khi tích lũy) hoặc <code>32'h0</code>.</td></tr>
+          <tr><td><code>io_in_cmd</code></td><td>Input</td><td>3b</td><td><code>core.in_cmd</code></td><td>Mã tác vụ <code>0</code> (MAC32), <code>1</code> (PWL 2<sup>x</sup>), <code>3</code> (EXP_S1), <code>4</code> (Q8.24 FMA).</td></tr>
+          <tr><td><code>io_out_accType</code></td><td>Output</td><td>32b</td><td><code>core.out_accType</code></td><td>Kết quả tích lũy/co giãn 32-bit (trễ đường ống 1 chu kỳ) ghi trả vào <code>AccRAM</code>.</td></tr>
+          <tr><td><code>multiCycleIO_reciprocal_in_valid</code></td><td>Input</td><td>1b</td><td><code>core.reciprocal_in_valid</code></td><td>Xung 1 chu kỳ kích hoạt chu trình tra nghịch đảo <code>2<sup>24</sup> / in_a</code>.</td></tr>
+          <tr><td><code>multiCycleIO_reciprocal_out_valid</code></td><td>Output</td><td>1b</td><td><code>core.reciprocal_out_valid</code></td><td>Xung hợp lệ trả về đúng 2 chu kỳ sau <code>in_valid</code> để <code>Accumulator</code> chốt <code>divResult</code> vào <code>scale_i</code>.</td></tr>
+          <tr><td><code>scaleOutIO_out_scale</code></td><td>Output</td><td>32b</td><td><code>core.out_scale</code></td><td>Kênh hồi tiếp hệ số tỷ lệ riêng (0 chu kỳ cho <code>EXP_S1/PWL</code>, 2 chu kỳ cho <code>divResult</code>) về thanh ghi <code>scale_i</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Cấu Trúc Ghép Nối Int32AccCoreBB và RecipRom4096x25</h2>
+    <p>Trong kiến trúc FSA v1, phép chia nghịch đảo <code>2<sup>24</sup> / L</code> dùng bộ chia tuần tự 32 chu kỳ tốn thời gian. Ở FSA v2, <code>Int32AccUnit</code> tách bảng hằng 4096×25-bit ra thành mô-đun Verilog riêng <code>RecipRom4096x25</code> gắn thuộc tính <code>(* rom_style = "block" *)</code> để bảo đảm trình tổng hợp Vivado suy diễn chuẩn xác vào phần cứng Block RAM (<code>RAMB36E2</code> / <code>RAMB18E2</code>) thay vì tốn hàng trăm nghìn LUT6. Việc giữ <code>rom</code> ngang cấp với <code>core</code> bên trong <code>Int32AccUnit</code> giúp cả 32 cột đều có một bản sao BRAM cục bộ nằm sát cụm 4 DSP48E2, loại bỏ tắc nghẽn routing khi thực thi song song trên cả 32 cột trong <code>Op 3</code> và <code>Op 16</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Giao Thức Đa Chu Kỳ Reciprocal và Đường Scale Tức Thời</h2>
+    <p>Một điểm kiến trúc đặc sắc của <code>Int32AccUnit</code> là hai ngõ ra dữ liệu có độ trễ khác nhau phục vụ hai đích hoàn toàn độc lập:</p>
+    <ul>
+      <li><strong>Kênh ghi <code>AccRAM</code> (<code>io_out_accType</code> — trễ đúng 1 chu kỳ):</strong> Đi qua đường ống 2 tầng <code>DSP48E2 PREG → CSA + CARRY8</code> trong <code>core</code>. Độ trễ +1 chu kỳ này được bù chính xác trong mạch RMW địa chỉ của <code>FSA.sv</code> (đọc <code>AccRAM</code> sớm hơn ghi <code>AccRAM</code> đúng 2 chu kỳ: 1c đọc SRAM + 1c đường ống <code>Int32AccUnit</code>).</li>
+      <li><strong>Kênh cập nhật <code>scale_i</code> (<code>scaleOutIO_out_scale</code> — 0 chu kỳ cho <code>EXP_S1/EXP_S2</code>, 2 chu kỳ cho <code>Reciprocal</code>):</strong> Không phải chờ qua đường ống DSP, giúp <code>Accumulator</code> chốt hệ số <code>exp_s1</code> ở chu kỳ <code>T</code>, chốt <code>α = 2<sup>x</sup></code> ở chu kỳ <code>T+1</code>, hoặc chốt <code>2<sup>24</sup> / L</code> đúng 2 chu kỳ sau xung <code>reciprocal_in_valid</code>.</li>
+    </ul>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Luồng Dữ Liệu Qua Các Chế Độ Tích Lũy và Chuẩn Hóa</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 6.1 — Tóm tắt luồng dữ liệu qua Int32AccUnit theo từng chế độ vận hành.</caption>
+        <thead><tr><th>Tác vụ</th><th><code>io_in_cmd</code> / <code>recip_in</code></th><th>Biểu thức thực hiện</th><th>Độ trễ</th><th>Cổng đích</th></tr></thead>
+        <tbody>
+          <tr><td>GEMM / Attn Score cộng trực tiếp</td><td><code>3'h0</code> / <code>0</code></td><td><code>(1 × sram_in) + sa_in</code></td><td>1 chu kỳ</td><td><code>io_out_accType</code> → <code>AccRAM</code></td></tr>
+          <tr><td>Online FA-2 co giãn + cộng (<i>O</i>, <i>L</i>)</td><td><code>3'h4</code> / <code>0</code></td><td><code>((scale_i × sram_in) &gt;&gt; 24) + sa_in</code></td><td>1 chu kỳ</td><td><code>io_out_accType</code> → <code>AccRAM</code></td></tr>
+          <tr><td>Chuẩn hóa LSE (<code>Op 3 / Op 16</code>)</td><td><code>3'h4</code> / <code>0</code></td><td><code>((scale_i × sram_in) &gt;&gt; 24) + 0</code></td><td>1 chu kỳ</td><td><code>io_out_accType</code> → <code>AccRAM</code></td></tr>
+          <tr><td>Nhân scale Attention (<code>EXP_S1</code>)</td><td><code>3'h3</code> / <code>0</code></td><td><code>exp_s1_rom[in_a[6:0]]</code> (kẹp <code>[-2048, 0]</code>)</td><td>0c tổ hợp</td><td><code>scaleOutIO_out_scale</code> → <code>scale_i</code></td></tr>
+          <tr><td>Tính α = 2<sup>x</sup> (<code>EXP_S2</code>)</td><td><code>3'h1</code> / <code>0</code></td><td><code>pwl_comb(in_a)</code> (Q8.24, 0 bộ cộng)</td><td>0c tổ hợp</td><td><code>scaleOutIO_out_scale</code> → <code>scale_i</code></td></tr>
+          <tr><td>Nghịch đảo mẫu số <i>L</i> (<code>RECIP</code>)</td><td><code>0</code> / <code>1</code> (1c)</td><td><code>rom[norm(L)] &gt;&gt; shift_r</code> = <code>2<sup>24</sup> / L</code></td><td>2 chu kỳ</td><td><code>scaleOutIO_out_scale</code> (<code>recip_out_v=1</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Tham Số Hóa và Tổ Chức Phân Cấp Trong Accumulator</h2>
+    <p><code>Int32AccUnit</code> triển khai đồng thời ba trait Chisel trong <code>Arithmetic.scala</code>: <code>MacUnit</code> (dòng 102), <code>HasMultiCycleReciprocal</code> (dòng 124) và <code>HasScaleOut</code> (dòng 132). Trong <code>Configs.scala</code>, tham số <code>reciprocalLatency = 3</code> được khớp chính xác với tổng độ trễ 2 chu kỳ bên trong <code>Int32AccUnit</code> cộng 1 chu kỳ chốt vào thanh ghi <code>scale_i</code> bên ngoài trong <code>Accumulator.sv</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Tổng hợp tài nguyên PPA của Int32AccUnit (1 cột và toàn mảng 32 cột).</caption>
+        <thead><tr><th>Hạng mục PPA</th><th>1 đơn vị <code>Int32AccUnit</code></th><th>32 đơn vị (toàn <code>Accumulator</code>)</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>DSP48E2</td><td>4 DSP48E2</td><td><strong>128 DSP48E2</strong> (1.87% XCVU9P)</td><td>4 bộ nhân song song không nối tầng <code>PCIN</code> để đạt &gt;250 MHz.</td></tr>
+          <tr><td>BRAM (RAMB36E2)</td><td>3 RAMB36E2 (4096×25b)</td><td><strong>96 RAMB36E2</strong> (4.4% XCVU9P)</td><td>Giảm độ trễ chia từ 32 chu kỳ xuống đúng 2 chu kỳ tra bảng.</td></tr>
+          <tr><td>Flip-Flop</td><td>~238 FF (4×PREG + sideband + ROM Q)</td><td>~7,616 FF</td><td>Pipeline cân bằng giúp WNS dương ở 214.29 MHz.</td></tr>
+          <tr><td>LUT6</td><td>~320 LUT6</td><td>~10,240 LUT6</td><td>Gồm CSA 3:2, CARRY8, 128×11 distributed ROM và 0-adder PWL.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

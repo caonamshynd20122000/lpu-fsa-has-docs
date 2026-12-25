@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Int32AccCoreBB — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-ACCBB-038</span>
+    <span class="tb-title">Int32AccCoreBB — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="int32_acc_core_bb_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Lõi Tích Lũy 4-DSP Song Song và PWL 0-Adder (Int32AccCoreBB) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả vi kiến trúc đường ống 2 tầng 4×DSP48E2 không cascade PCIN, nén 3:2 CSA, PWL 2^x không bộ cộng, LUT 128×11 và đường ống nghịch đảo BRAM 2 chu kỳ.</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-ACCBB-038</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (214.29 MHz)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>Int32AccCoreBB</code></td>
+        <th>Khối cha / Số lượng</th><td><code>Int32AccUnit</code> ← <code>Accumulator</code> (32 thực thể)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/hdl/verilog/fsa/Int32AccCoreBB.sv</code>, <code>Int32AccUnit.sv</code>, <code>RecipRom4096x25.sv</code>, <code>Int8ArithmeticImpl.scala</code></td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan và Đột Phá Timing Đường Tích Lũy 32×32</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D và Ánh Xạ Phần Tử</a></li>
+      <li><a href="#sec3">3. Đường Ống Nhân 2 Tầng 4-DSP48E2 Song Song và 3:2 CSA</a></li>
+      <li><a href="#sec4">4. PWL 2^x Không Bộ Cộng và Bảng Tra 128×11 EXP_S1</a></li>
+      <li><a href="#sec5">5. Đường Ống Chia Nghịch Đảo BRAM 2 Chu Kỳ (2^24 / L)</a></li>
+      <li><a href="#sec6">6. Bảng Mã Lệnh 4 Chế Độ và Luồng Dữ Liệu Bit-Exact</a></li>
+      <li><a href="#sec7">7. Thuộc Tính Tổng Hợp Vivado (use_dsp / rom_style)</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan và Đột Phá Timing Đường Tích Lũy 32×32</h2>
+    <p><code>Int32AccCoreBB</code> (<code>LPU/hdl/verilog/fsa/Int32AccCoreBB.sv:1–295</code>) là lõi tính toán số học 32-bit chính xác theo bit nằm trong 32 cột của khối <code>Accumulator</code> (32 thực thể). Trong FSA v1, phép nhân 32×32→64 bit nối tầng <code>PCIN → PCOUT</code> qua 4 DSP48E2 liên tiếp cộng thêm bộ chia tuần tự 32 chu kỳ khiến đường găng tích lũy bị nghẽn ở ~110 MHz. FSA v2 Stage 1 thiết kế lại toàn diện <code>Int32AccCoreBB</code> theo kiến trúc <strong>2 tầng 4-DSP48E2 chạy song song hoàn toàn (0 tầng cascade <code>PCIN</code>)</strong> kết hợp cây nén <code>3:2 CSA + 1 bộ cộng CARRY8</code> riêng cho từng chế độ, mạch <code>PWL 2<sup>x</sup></code> không cần bộ cộng và bộ tính nghịch đảo <code>BRAM</code> 2 chu kỳ — đóng timing sạch ở <strong>214.29 MHz</strong> và sẵn sàng tới 250 MHz.</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D và Ánh Xạ Phần Tử</h2>
+    <p>Hình 2.1 trình bày sơ đồ mạch mức RTL đầy đủ của <code>Int32AccCoreBB.sv</code> với 5 phân vùng: Tầng 1 nhân 4-DSP song song (<code>U1 + FF1</code>), Tầng 2 nén <code>3:2 CSA</code> và bộ cộng theo chế độ (<code>U2 + U3</code>), nhánh tổ hợp <code>PWL 2<sup>x</sup></code> &amp; <code>128×11 LUT</code> (<code>U4 + R1</code>), đường ống nghịch đảo BRAM 2 chu kỳ (<code>U5 + FF2 + FF3</code>) và 2 bộ MUX ngõ ra (<code>M1, M2</code>).</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="int32_acc_core_bb_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-int32-acc-core-bb" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="196" y="132" width="1268" height="770" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="228" y="174" width="412" height="344" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="668" y="174" width="524" height="344" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="228" y="540" width="412" height="336" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="668" y="540" width="524" height="336" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1218" y="174" width="214" height="702" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 268 L 308 268" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 254 268 L 254 790 L 308 790" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 254 644 L 308 644" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 254 528 L 654 528 L 654 648 L 704 648" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <circle cx="254" cy="268" r="3.6" fill="#1d4ed8"/>
+    <circle cx="254" cy="528" r="3.6" fill="#1d4ed8"/>
+    <circle cx="254" cy="644" r="3.6" fill="#1d4ed8"/>
+    <path d="M 32 344 L 308 344" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 32 434 L 308 434" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 32 466 L 308 466" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 510 L 932 510 L 932 624 L 956 624" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 32 888 L 654 888 L 654 800 L 704 800" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 602 278 L 704 278" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 602 344 L 654 344 L 654 334 L 704 334" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 602 438 L 956 438" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 602 468 L 654 468 L 654 492 L 1244 492 L 1244 356 L 1278 356" fill="none" stroke="#1d4ed8" stroke-width="1.9"/>
+    <path d="M 902 266 L 956 266" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 902 322 L 956 322" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 1168 282 L 1278 282" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1330 214 L 1330 258" fill="none" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1382 320 L 1628 320" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 918 602 L 918 558 L 1628 558" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 918 684 L 956 684" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 1168 638 L 1278 638" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 602 644 L 632 644 L 632 730 L 1240 730 L 1240 682 L 1278 682" fill="none" stroke="#1d4ed8" stroke-width="1.9"/>
+    <path d="M 602 790 L 632 790 L 632 864 L 1256 864 L 1256 726 L 1278 726" fill="none" stroke="#1d4ed8" stroke-width="1.9"/>
+    <path d="M 1330 572 L 1330 614" fill="none" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1382 682 L 1628 682" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 1168 800 L 1628 800" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="530" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1060" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="216" y="120" width="204" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="2" data-box="308,214,294,172" x="308" y="214" width="294" height="172" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="FF1" data-kind="FF" data-nin="2" data-box="308,408,294,76" x="308" y="408" width="294" height="76" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+    <polygon points="308,464 318,470 308,476" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <rect data-gate="U2" data-kind="ALU" data-nin="2" data-box="704,214,198,142" x="704" y="214" width="198" height="142" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="U3" data-kind="ALU" data-nin="3" data-box="956,214,212,248" x="956" y="214" width="212" height="248" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="U4" data-kind="ALU" data-nin="1" data-box="308,582,294,124" x="308" y="582" width="294" height="124" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="R1" data-kind="ROM" data-nin="1" data-box="308,730,294,122" x="308" y="730" width="294" height="122" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <rect data-gate="U5" data-kind="DEC" data-nin="1" data-box="704,582,214,132" x="704" y="582" width="214" height="132" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="FF2" data-kind="FF" data-nin="2" data-box="956,582,212,132" x="956" y="582" width="212" height="132" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="956,694 966,700 956,706" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF3" data-kind="FF" data-nin="1" data-box="704,742,464,96" x="704" y="742" width="464" height="96" rx="4" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+    <polygon points="704,818 714,824 704,830" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <polygon data-gate="M1" data-kind="MUX" data-nin="2" data-sel="top" data-box="1278,250,104,140" points="1278,250 1382,262 1382,378 1278,390" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <polygon data-gate="M2" data-kind="MUX" data-nin="3" data-sel="top" data-box="1278,606,104,152" points="1278,606 1382,618 1382,746 1278,758" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D Int32AccCoreBB Microarchitecture (4-Parallel-DSP48E2 + 3:2 CSA + 0-Adder PWL + 2-Cycle Recip · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Operand A / Scale / PWL 2^x / Reciprocal Path (32b / 12b / 25b)</text>
+    <text x="554" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Operand B/C &amp; 2-Stage 64-bit Product / CSA Accumulate Path (32b/64b)</text>
+    <text x="1084" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Opcode in_cmd[2:0] &amp; 2-Cycle Reciprocal Valid Control</text>
+    <text x="318" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">Int32AccCoreBB (x32)</text>
+    <text x="270" y="196" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">STAGE 1: 4x PARALLEL DSP48E2 (PREG)</text>
+    <text x="684" y="196" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">STAGE 2: 3:2 CSA + CARRY8 MODE ADDER</text>
+    <text x="270" y="562" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">0-ADDER PWL 2^x &amp; 128x11 S1 LUT</text>
+    <text x="684" y="562" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">2-CYCLE BRAM RECIPROCAL PIPELINE</text>
+    <text x="1254" y="196" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">OUTPUT MUXES</text>
+    <text x="455" y="240" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">U1: 4x Parallel DSP48E2</text>
+    <text x="455" y="258" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">0 PCIN Cascade · PREG</text>
+    <text x="455" y="308" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">p_ll, p_lh, p_hl, p_hh</text>
+    <text x="455" y="366" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">4x Partial Products (1c)</text>
+    <text x="318" y="272" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">a[31:0]</text>
+    <text x="318" y="348" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">b[31:0]</text>
+    <text x="592" y="282" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">p_ll..hh</text>
+    <text x="592" y="348" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">p_lo16</text>
+    <text x="455" y="442" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF1: in_c_q / cmd_q / pwl_q</text>
+    <text x="455" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">Stage-1 Align (32b+3b+32b)</text>
+    <text x="803" y="240" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">U2: 48b 3:2 CSA</text>
+    <text x="803" y="258" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">use_dsp=&quot;no&quot;</text>
+    <text x="803" y="336" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">t03^t1^t2</text>
+    <text x="714" y="282" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">p_hi</text>
+    <text x="714" y="338" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">p_lo</text>
+    <text x="892" y="270" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">csa_s</text>
+    <text x="892" y="326" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">csa_c</text>
+    <text x="1062" y="240" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">U3: Mode CARRY8</text>
+    <text x="1062" y="350" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">0: c + mul[31:0]</text>
+    <text x="1062" y="372" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">4: c + mul[55:24]</text>
+    <text x="1062" y="394" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">3: clamp[-2048,0]</text>
+    <text x="1062" y="418" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">Single CARRY8/mode</text>
+    <text x="966" y="270" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">csa_s</text>
+    <text x="966" y="326" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">csa_c</text>
+    <text x="966" y="442" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">in_c_q</text>
+    <text x="1158" y="286" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">cmd0/4/3</text>
+    <text x="455" y="608" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">U4: 0-Adder PWL 2^x</text>
+    <text x="455" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">16-case Bit-Shift</text>
+    <text x="455" y="688" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">Bit-Exact Q8.24 (0c)</text>
+    <text x="318" y="648" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">in_a</text>
+    <text x="592" y="648" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">pwl_comb</text>
+    <text x="455" y="756" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">R1: exp_s1_rom (128x11)</text>
+    <text x="455" y="776" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">distributed LUT6+MUXF7</text>
+    <text x="455" y="836" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">in_a*23 -&gt; [-2048, 0]</text>
+    <text x="318" y="794" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">in_a</text>
+    <text x="592" y="794" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">exp_s1</text>
+    <text x="811" y="606" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">U5: Lead-1 Norm</text>
+    <text x="811" y="626" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">denom=(a==0)?1:a</text>
+    <text x="811" y="696" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">shift_in = 12..0</text>
+    <text x="714" y="652" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">in_a</text>
+    <text x="908" y="606" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">addr12</text>
+    <text x="908" y="688" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">shift4</text>
+    <text x="1062" y="608" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF2: Shift &amp; divRes</text>
+    <text x="1062" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">shift_r -&gt; rom_q &gt;&gt; sh</text>
+    <text x="1062" y="648" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">2-Cycle BRAM Align</text>
+    <text x="936" y="768" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF3: recipValid_stage1 -&gt; recipValid_stage2</text>
+    <text x="936" y="788" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">2-Cycle Valid Pipe (reset -&gt; 0)</text>
+    <text x="936" y="808" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Drives reciprocal_out_valid &amp; M2 select</text>
+    <text x="1332" y="317" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M1</text>
+    <text x="1332" y="334" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">pipe_s2</text>
+    <text x="1286" y="286" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">c</text>
+    <text x="1286" y="360" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">1</text>
+    <text x="1332" y="679" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M2</text>
+    <text x="1332" y="696" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">scale</text>
+    <text x="1286" y="642" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">r</text>
+    <text x="1286" y="686" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">1</text>
+    <text x="1286" y="730" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">s</text>
+    <text x="184" y="258" text-anchor="end" font-family="Consolas, monospace" font-size="10.4" font-weight="800" fill="#1d4ed8">in_a[31:0]</text>
+    <text x="184" y="334" text-anchor="end" font-family="Consolas, monospace" font-size="10.4" font-weight="800" fill="#0f172a">in_b[31:0]</text>
+    <text x="184" y="424" text-anchor="end" font-family="Consolas, monospace" font-size="10.4" font-weight="800" fill="#0f172a">in_c[31:0]</text>
+    <text x="184" y="456" text-anchor="end" font-family="Consolas, monospace" font-size="10.4" font-weight="800" fill="#047857">in_cmd[2:0]</text>
+    <text x="184" y="500" text-anchor="end" font-family="Consolas, monospace" font-size="10.0" font-weight="800" fill="#1d4ed8">rom_q[24:0]</text>
+    <text x="184" y="878" text-anchor="end" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#047857">recip_in_valid</text>
+    <text x="800" y="428" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">in_c_q[31:0]</text>
+    <text x="800" y="482" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">pwl_q[31:0] (Stage-1 reg)</text>
+    <text x="1340" y="234" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">in_cmd_q</text>
+    <text x="1476" y="310" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#0f172a">out_accType[31:0]</text>
+    <text x="1476" y="336" font-family="Segoe UI, Inter, sans-serif" font-size="9.0" font-weight="700" fill="#475569">2-stage pipelined (1c)</text>
+    <text x="1476" y="548" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#1d4ed8">rom_addr[11:0]</text>
+    <text x="1476" y="574" font-family="Segoe UI, Inter, sans-serif" font-size="9.0" font-weight="700" fill="#475569">To RecipRom4096x25</text>
+    <text x="1060" y="724" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">pwl_comb (cmd==1)</text>
+    <text x="940" y="856" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">exp_s1_comb (128x11 LUT)</text>
+    <text x="1340" y="594" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">recip_v2/cmd</text>
+    <text x="1476" y="672" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#1d4ed8">out_scale[31:0]</text>
+    <text x="1476" y="698" font-family="Segoe UI, Inter, sans-serif" font-size="9.0" font-weight="700" fill="#475569">To Accumulator scale_i</text>
+    <text x="1476" y="790" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#047857">recip_out_valid</text>
+    <text x="1476" y="816" font-family="Segoe UI, Inter, sans-serif" font-size="9.0" font-weight="700" fill="#475569">2-cyc pulse (divResult)</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D lõi Int32AccCoreBB (Int32AccCoreBB.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Ánh xạ 1-đối-1 giữa Hình 2.1 và mã nguồn Int32AccCoreBB.sv.</caption>
+        <thead><tr><th>Mã khối</th><th>Tín hiệu / Thanh ghi RTL</th><th>Dòng nguồn</th><th>Loại phần tử</th><th>Chức năng chính</th></tr></thead>
+        <tbody>
+          <tr><td><code>U1</code></td><td><code>p_ll_q, p_lh_q, p_hl_q, p_hh_q</code></td><td><code>Int32AccCoreBB.sv:183–211</code></td><td>4× DSP48E2 (<code>PREG</code>)</td><td>Tách <code>in_a, in_b</code> thành 16b thấp không dấu + 16b cao có dấu; nhân song song chốt thẳng vào <code>PREG</code>.</td></tr>
+          <tr><td><code>FF1</code></td><td><code>in_c_q, in_cmd_q, pwl_q</code></td><td><code>Int32AccCoreBB.sv:198–211</code></td><td>67 Flip-Flop</td><td>Đồng bộ toán hạng cộng <code>in_c</code>, mã lệnh <code>in_cmd</code> và kết quả <code>pwl_comb</code> sang Tầng 2.</td></tr>
+          <tr><td><code>U2</code></td><td><code>t03_hi, t1_hi, t2_hi → csa_s, csa_c</code></td><td><code>Int32AccCoreBB.sv:214–220</code></td><td>48-bit 3:2 CSA (LUT)</td><td>Nén 3 tích riêng phần thành cặp Sum/Carry 48-bit bằng 1 tầng LUT6 (<code>use_dsp="no"</code>).</td></tr>
+          <tr><td><code>U3</code></td><td><code>cmd0_res, cmd4_res, cmd3_res</code></td><td><code>Int32AccCoreBB.sv:223–242</code></td><td>3 nhánh CARRY8 riêng</td><td>Cộng <code>in_c_q</code> trực tiếp vào cặp CSA cho Mode 0 (<code>[31:0]</code>) và Mode 4 (<code>[55:24]</code>) chỉ bằng 1 CARRY8.</td></tr>
+          <tr><td><code>U4</code></td><td><code>pwl_comb</code> (16-case shift)</td><td><code>Int32AccCoreBB.sv:17–47</code></td><td>Mạch dịch tổ hợp (0 adder)</td><td>Tính chính xác từng bit <code>2<sup>in_a/128</sup> × 2<sup>24</sup></code> (Q8.24) với độ trễ chỉ 2 tầng LUT6.</td></tr>
+          <tr><td><code>R1</code></td><td><code>exp_s1_rom[0:127]</code></td><td><code>Int32AccCoreBB.sv:50–181</code></td><td>Distributed ROM 128×11b</td><td>Tra trực tiếp <code>clamp(in_a × 23, -2048, 0)</code> trong 0 chu kỳ khi <code>in_a ∈ [-128, -1]</code>.</td></tr>
+          <tr><td><code>U5</code></td><td><code>denom_in, shift_in, rom_addr</code></td><td><code>Int32AccCoreBB.sv:255–272</code></td><td>Leading-1 Priority Enc</td><td>Chuẩn hóa mẫu số <i>L</i> về 12-bit <code>rom_addr[11:0]</code> và lượng dịch <code>shift_in[3:0] ∈ [0..12]</code>.</td></tr>
+          <tr><td><code>FF2, FF3</code></td><td><code>shift_r, divResult, recipValid_stage1/2</code></td><td><code>Int32AccCoreBB.sv:274–291</code></td><td>Pipeline BRAM 2 chu kỳ</td><td>Đồng bộ độ trễ 1c đọc BRAM rồi dịch phải <code>rom_q &gt;&gt; shift_r</code> xuất <code>divResult</code> ở chu kỳ 2.</td></tr>
+          <tr><td><code>M1, M2</code></td><td><code>pipe_out_s2</code>, <code>out_scale</code></td><td><code>Int32AccCoreBB.sv:244–294</code></td><td>MUX 4→1 / 3→1 (32b)</td><td>Xuất kết quả đường ống ra <code>out_accType</code> và hệ số tỷ lệ ra <code>out_scale</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Đường Ống Nhân 2 Tầng 4-DSP48E2 Song Song và 3:2 CSA</h2>
+    <p>Phép nhân hai số nguyên 32-bit có dấu <code>in_a × in_b</code> được phân rã theo thuật toán chia nửa 16-bit (<code>a = a<sub>hi</sub>·2<sup>16</sup> + a<sub>lo</sub></code>, <code>b = b<sub>hi</sub>·2<sup>16</sup> + b<sub>lo</sub></code>) thành 4 phép nhân hoàn toàn độc lập chốt trực tiếp vào thanh ghi <code>PREG</code> nội bộ của 4 DSP48E2 tại Tầng 1:</p>
+    <div class="eq-block">
+      Tầng 1 (4× DSP48E2 song song, 0 PCIN cascade):<br/>
+      &nbsp;&nbsp;p_ll_q &lt;= {1'b0, a[15:0]} * {1'b0, b[15:0]}   (34-bit không dấu)<br/>
+      &nbsp;&nbsp;p_lh_q &lt;= {1'b0, a[15:0]} * $signed(b[31:16]) (33-bit có dấu)<br/>
+      &nbsp;&nbsp;p_hl_q &lt;= $signed(a[31:16]) * {1'b0, b[15:0]} (33-bit có dấu)<br/>
+      &nbsp;&nbsp;p_hh_q &lt;= $signed(a[31:16]) * $signed(b[31:16]) (32-bit có dấu)<br/><br/>
+      Tầng 2 (3:2 CSA + 1 bộ cộng CARRY8 chuyên biệt):<br/>
+      &nbsp;&nbsp;t03_hi = {p_hh_q[31:0], p_ll_q[31:16]} ;  (csa_s, csa_c) = CSA32(t03_hi, sext(p_lh_q), sext(p_hl_q))<br/>
+      &nbsp;&nbsp;Mode 0 (MAC32) : cmd0_res = CARRY8(CSA32({csa_s[15:0], p_ll_q[15:0]}, {csa_c[15:0], 16'd0}, in_c_q))<br/>
+      &nbsp;&nbsp;Mode 4 (Q8.24) : c24 = ({1'b0, csa_s[7:0]} + {1'b0, csa_c[7:0]})[8] ;<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cmd4_res = CARRY8(CSA32(csa_s[39:8], csa_c[39:8], in_c_q) + c24)  // = in_c_q + (a*b)&gt;&gt;24
+    </div>
+    <p>Bằng cách nén thêm <code>in_c_q</code> bằng một tầng CSA 3:2 thứ hai ngay trước bộ cộng CARRY8 cuối cùng, cả Mode 0 lẫn Mode 4 đều chỉ đi qua <strong>duy nhất 1 chuỗi CARRY8 32-bit</strong> (~1.2 ns) ở Tầng 2 thay vì hai bộ cộng nối tiếp (tích 64-bit rồi mới cộng <code>in_c_q</code>)!</p>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. PWL 2^x Không Bộ Cộng và Bảng Tra 128×11 EXP_S1</h2>
+    <ul>
+      <li><strong>0-Adder PWL 2<sup>x</sup> (<code>U4</code>, dòng 17–47):</strong> Nhận <code>in_a</code> biểu diễn <code>x = in_a / 128</code> (đã kẹp trong <code>[-2048, 0]</code>). Do kết quả cần xuất ở dạng Q8.24 (tức <code>2<sup>24</sup> · 2<sup>x</sup></code>), với các đoạn <code>k = _u_T[10:7] ∈ [9..15]</code> phép tính tuyến tính <code>(1 + f<sub>7</sub>/128) · 2<sup>k+10−9</sup></code> chỉ là một <strong>phép ghép bit thuần túy</strong> <code>{1'b1, pwl_f7, zeros}</code> mà không cần bất kỳ bộ cộng hay bộ nhân nào! Với <code>k = 8</code>, hai bit đầu được hiệu chỉnh bằng <code>{pwl_f7[6], ~pwl_f7[6], pwl_f7[5:0]}</code> để đạt chính xác 100% từng bit so với tham chiếu phần mềm.</li>
+      <li><strong>Distributed ROM <code>exp_s1_rom</code> (<code>R1</code>, dòng 50–181):</strong> Thay vì chờ 1 chu kỳ nhân <code>in_a × 23</code> qua DSP48E2, vì mọi giá trị <code>in_a ≤ -90</code> nhân 23 đều bão hòa về <code>-2048</code> (<code>32'hFFFFF800</code>), toàn bộ miền chưa bão hòa <code>in_a ∈ [-128, -1]</code> nằm gọn trong 128 mục ROM 11-bit tổng hợp thành đúng 1 tầng <code>LUT6 + MUXF7</code> (0 chu kỳ trễ), trả thẳng kết quả ra <code>out_scale</code>!</li>
+    </ul>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Đường Ống Chia Nghịch Đảo BRAM 2 Chu Kỳ (2^24 / L)</h2>
+    <p>Để chuẩn hóa đầu ra FlashAttention-2 (<i>O</i> ← <i>O</i> / <i>L</i> = <i>O</i> · (2<sup>24</sup>/<i>L</i>) &gt;&gt; 24) với <i>L</i> là tổng hàng có thể lên tới <code>2<sup>24</sup></code> trong khi bảng BRAM chỉ có 4,096 mục (12-bit địa chỉ), khối <code>U5 + FF2</code> chuẩn hóa động <i>L</i> bằng bộ mã hóa bit 1 cao nhất (Leading-One Normalizer):</p>
+    <div class="eq-block">
+      Chu kỳ 0 (Tổ hợp): Tìm vị trí MSB k ∈ [12..23] của denom_in = (in_a == 0) ? 1 : in_a<br/>
+      &nbsp;&nbsp;shift_in = max(0, k − 11) ∈ [0..12] ;  rom_addr = denom_in[k : k−11] ∈ [2048..4095] (nếu k ≥ 12)<br/>
+      Chu kỳ 1 (Cạnh lên 1): RecipRom4096x25 chốt rom_q = floor(2<sup>24</sup> / rom_addr);<br/>
+      &nbsp;&nbsp;FF2 chốt shift_r &lt;= shift_in, hi_zero_r, bit24_r, lo24_zero_r; FF3 chốt recipValid_stage1 &lt;= 1<br/>
+      Chu kỳ 2 (Cạnh lên 2): divResult &lt;= hi_zero_r ? 0 : bit24_r ? (lo24_zero_r ? 1 : 0) : {7'h0, (rom_q &gt;&gt; shift_r)}<br/>
+      &nbsp;&nbsp;FF3 chốt recipValid_stage2 &lt;= 1 -&gt; out_scale = divResult &amp; reciprocal_out_valid = 1
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Bảng Mã Lệnh 4 Chế Độ và Luồng Dữ Liệu Bit-Exact</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 6.1 — Bảng chức năng các chế độ in_cmd[2:0] của Int32AccCoreBB.</caption>
+        <thead><tr><th><code>in_cmd</code></th><th>Đường <code>out_accType</code> (Trễ 1c)</th><th>Đường <code>out_scale</code> (0c / 2c)</th><th>Ứng dụng trong FSA v2</th></tr></thead>
+        <tbody>
+          <tr><td><code>3'h0</code></td><td><code>in_c_q + (in_a × in_b)[31:0]</code></td><td><code>divResult</code> (nếu <code>recip_v2</code>) hoặc <code>exp_s1</code></td><td>Cộng GEMM/Score trực tiếp (<code>in_a = 1</code>) &amp; Reciprocal.</td></tr>
+          <tr><td><code>3'h1</code></td><td><code>pwl_q</code> (Q8.24)</td><td><code>pwl_comb</code> (0c tổ hợp)</td><td>Tính α = 2<sup>(m<sub>old</sub>−m<sub>new</sub>)·scale</sup> tại <code>EXP_S2</code>.</td></tr>
+          <tr><td><code>3'h3</code></td><td><code>clamp64(in_a × in_b, -2048, 0)</code></td><td><code>exp_s1_comb</code> (0c LUT 128×11)</td><td>Nhân <code>AttentionScale = 23</code> tại <code>EXP_S1</code>.</td></tr>
+          <tr><td><code>3'h4</code></td><td><code>in_c_q + (in_a × in_b)[55:24]</code></td><td><code>divResult</code> / <code>exp_s1</code></td><td>Nhân co giãn Q8.24 cho Online FA-2 (<i>O</i>, <i>L</i>) và LSE Norm.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Thuộc Tính Tổng Hợp Vivado (use_dsp / rom_style)</h2>
+    <ul>
+      <li><code>(* use_dsp = "yes" *)</code> trên <code>p_ll_q, p_lh_q, p_hl_q, p_hh_q</code> (dòng 193–196) ép Vivado đóng gói trực tiếp 4 thanh ghi kết quả vào <code>PREG</code> bên trong 4 DSP48E2, tránh đi dây dài từ <code>P</code> ra FF bên ngoài.</li>
+      <li><code>(* use_dsp = "no" *)</code> trên toàn bộ Tầng 2 (<code>t03_hi..cmd4_res, mult_hi48</code>, dòng 214–239) đảm bảo Vivado <strong>không</strong> hấp thụ chuỗi cộng Tầng 2 vào tầng <code>PCIN</code> của DSP48E2 (gây phá timing 214 MHz), mà tổng hợp sạch vào LUT6 + CARRY8 song song.</li>
+      <li><code>(* rom_style = "distributed" *)</code> trên <code>exp_s1_rom</code> (dòng 50) ép dùng <code>LUT6+MUXF7</code> để giữ độ trễ 0 chu kỳ cho <code>out_scale</code>.</li>
+    </ul>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Phân tích PPA của Int32AccCoreBB (1 cột và toàn mảng 32 cột @ 214.29 MHz).</caption>
+        <thead><tr><th>Chỉ tiêu PPA</th><th>1 lõi <code>Int32AccCoreBB</code></th><th>Toàn hệ 32 cột</th><th>Cải tiến so với FSA v1</th></tr></thead>
+        <tbody>
+          <tr><td>DSP48E2</td><td>4 DSP (0 PCIN cascade)</td><td><strong>128 DSP48E2</strong></td><td>Loại bỏ chuỗi cascade 4-DSP nối tiếp, nâng Fmax từ ~110 MHz → &gt;250 MHz.</td></tr>
+          <tr><td>Độ trễ chia <code>2<sup>24</sup>/L</code></td><td>2 chu kỳ (+1c chốt <code>scale</code>)</td><td>Song song cả 32 cột</td><td>Giảm <strong>10.7×</strong> độ trễ chia so với bộ chia tuần tự 32 chu kỳ của FSA v1.</td></tr>
+          <tr><td>LUT6 / CARRY8</td><td>~320 LUT6, ~18 CARRY8</td><td>~10,240 LUT6</td><td>0-adder PWL và 1-CARRY8/mode cắt giảm 50% độ sâu logic Tầng 2.</td></tr>
+          <tr><td>Flip-Flop</td><td>~213 FF (bao gồm 4×PREG)</td><td>~6,816 FF</td><td>Cân bằng đều 2 tầng, WNS dương mạnh ở 214.29 MHz.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

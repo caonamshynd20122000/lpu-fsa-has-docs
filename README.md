@@ -2,7 +2,7 @@
 
 - **RTL Baseline**: Commit `78f3987` (*FSA v2 Stage 1+2 + 512b GEMV*, before `3118f67`)
 - **Highest Rule**: Every module diagram (except `PE.sv`) is freshly redrawn from scratch in the exact `fsa_pe_architecture.svg` aesthetic (1660×960, Strict 4-Layer SVG, `#1d4ed8` / `#0f172a` / `#047857`, FF clock notches, MUX trapezoids, exact RTL wire names & arrows, `9/9` automated audit PASS + `0` overlaps) with full 8-section Vietnamese HAS documentation.
-- **Progress**: **`5 / 39`** files completed (`12.8%` — Outer: `0/12`, Inner Core: `5/27` | `[v]` = Done, `[-]` = Pending)
+- **Progress**: **`9 / 39`** files completed (`23.1%` — Outer: `0/12`, Inner Core: `9/27` | `[v]` = Done, `[-]` = Pending)
 - **Web Portal**: [index.html](index.html) | [TRM Overview](LPU_FSA_Technical_Reference_Manual.html)
 
 ---
@@ -70,10 +70,10 @@
 | `[v]` | 33 | Leaf | `Int8MacCoreBB.sv` | DSP48E2 INT8 MAC + 1-cycle in-PE INT8 EXP2 blackbox core | [HTML](has/core/int8_mac_core_bb_architecture.html) · [SVG](has/core/int8_mac_core_bb_architecture.svg) |
 | `[v]` | 34 | Leaf | `CMP.sv` (`CMP..CMP_31`) | Top-of-array 32-lane row-max tracker & oldMax-newMax emitter (CMP..CMP_31, x32) | [HTML](has/core/cmp_architecture.html) · [SVG](has/core/cmp_architecture.svg) |
 | `[v]` | 35 | Leaf | `Int32CmpUnit.sv` | Signed INT32 saturating comparator/subtractor primitive inside CMP | [HTML](has/core/int32_cmp_unit_architecture.html) · [SVG](has/core/int32_cmp_unit_architecture.svg) |
-| `[-]` | 36 | L3-6 | `Accumulator.sv` | 32-column online FlashAttention-2 rescale, LSE norm & AccSRAM RMW controller | `has/core/accumulator_architecture.html` |
-| `[-]` | 37 | Leaf | `Int32AccUnit.sv` | Per-column accumulator wrapper combining Int32AccCoreBB + RecipRom4096x25 (x32) | `has/core/int32_acc_unit_architecture.html` |
-| `[-]` | 38 | Leaf | `Int32AccCoreBB.sv` | 2-stage 4-parallel-DSP48E2 scale multiplier + 0-adder PWL 2^x | `has/core/int32_acc_core_bb_architecture.html` |
-| `[-]` | 39 | Leaf | `RecipRom4096x25.sv` | 2-cycle pipelined 4096x25-bit BRAM reciprocal LUT for LSE normalization | `has/core/recip_rom_4096x25_architecture.html` |
+| `[v]` | 36 | L3-6 | `Accumulator.sv` | 32-column online FlashAttention-2 rescale, LSE norm & AccSRAM RMW controller | [HTML](has/core/accumulator_architecture.html) · [SVG](has/core/accumulator_architecture.svg) |
+| `[v]` | 37 | Leaf | `Int32AccUnit.sv` | Per-column accumulator wrapper combining Int32AccCoreBB + RecipRom4096x25 (x32) | [HTML](has/core/int32_acc_unit_architecture.html) · [SVG](has/core/int32_acc_unit_architecture.svg) |
+| `[v]` | 38 | Leaf | `Int32AccCoreBB.sv` | 2-stage 4-parallel-DSP48E2 scale multiplier + 0-adder PWL 2^x | [HTML](has/core/int32_acc_core_bb_architecture.html) · [SVG](has/core/int32_acc_core_bb_architecture.svg) |
+| `[v]` | 39 | Leaf | `RecipRom4096x25.sv` | 2-cycle pipelined 4096x25-bit BRAM reciprocal LUT for LSE normalization | [HTML](has/core/recip_rom_4096x25_architecture.html) · [SVG](has/core/recip_rom_4096x25_architecture.svg) |
 
 ---
 

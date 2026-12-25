@@ -1,0 +1,92 @@
+<svg id="svg-int32-acc-unit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="236" y="132" width="1188" height="728" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="272" y="182" width="628" height="636" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="942" y="182" width="448" height="636" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 270 L 356 270" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 32 342 L 356 342" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 32 414 L 356 414" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 32 496 L 356 496" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 578 L 356 578" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 822 290 L 1628 290" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 822 402 L 1628 402" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 822 514 L 1628 514" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 822 632 L 1018 632" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 1324 696 L 1358 696 L 1358 794 L 314 794 L 314 696 L 356 696" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="570" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1080" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="256" y="120" width="186" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="6" data-box="356,224,466,548" x="356" y="224" width="466" height="548" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="U2" data-kind="ROM" data-nin="1" data-box="1018,578,306,176" x="1018" y="578" width="306" height="176" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D Int32AccUnit Per-Column Wrapper Architecture (Int32AccUnit.sv · Int8ArithmeticImpl.scala:389 · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Scale / Denominator Operand A, Scale Out &amp; ROM Addr/Data (32b / 12b / 25b)</text>
+    <text x="594" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">SRAM Operand B, SA Operand C &amp; Pipelined Accumulator Out (32b)</text>
+    <text x="1104" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Command io_in_cmd[2:0] &amp; Multi-Cycle Reciprocal Valid Handshake</text>
+    <text x="349" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">Int32AccUnit (x32)</text>
+    <text x="288" y="204" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">2-STAGE 4-DSP &amp; PWL CORE (core)</text>
+    <text x="958" y="204" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">SYNCHRONOUS BRAM RECIPROCAL ROM (rom)</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.2" font-weight="800" fill="#64748b">FROM Accumulator (Lane i = 0..31)</text>
+    <text x="1436" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.2" font-weight="800" fill="#64748b">TO Accumulator / AccRAM</text>
+    <text x="589" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="12.6" font-weight="800" fill="#0f172a">U1: core (Int32AccCoreBB)</text>
+    <text x="589" y="286" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#475569">Int8ArithmeticImpl.scala:390</text>
+    <text x="589" y="364" text-anchor="middle" font-family="Consolas, monospace" font-size="10.4" font-weight="700" fill="#1d4ed8">Stage 1: 4x Parallel DSP48E2</text>
+    <text x="589" y="388" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">Stage 2: 3:2 CSA + CARRY8</text>
+    <text x="589" y="476" text-anchor="middle" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#0f172a">0-Adder PWL 2^x + 128x11 LUT</text>
+    <text x="589" y="566" text-anchor="middle" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#1d4ed8">2-Cycle BRAM Recip Pipeline</text>
+    <text x="589" y="590" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#334155">Leading-1 Norm + Barrel Shift</text>
+    <text x="589" y="742" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">clock / reset (214.29 MHz)</text>
+    <text x="366" y="274" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">in_a[31:0]</text>
+    <text x="366" y="346" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">in_b[31:0]</text>
+    <text x="366" y="418" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">in_c[31:0]</text>
+    <text x="366" y="500" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">in_cmd[2:0]</text>
+    <text x="366" y="582" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">recip_in_v</text>
+    <text x="366" y="700" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">rom_q[24:0]</text>
+    <text x="812" y="294" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">out_accType</text>
+    <text x="812" y="406" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">out_scale</text>
+    <text x="812" y="518" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">recip_out_v</text>
+    <text x="812" y="636" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">rom_addr[11:0]</text>
+    <text x="1171" y="610" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">U2: rom (RecipRom4096x25)</text>
+    <text x="1171" y="632" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">(* rom_style = &quot;block&quot; *)</text>
+    <text x="1171" y="696" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">4096 x 25-bit BRAM LUT</text>
+    <text x="1171" y="720" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">floor(2^24 / max(k, 1)) · 1c</text>
+    <text x="1028" y="636" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">addr[11:0]</text>
+    <text x="1314" y="700" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">dout[24:0]</text>
+    <text x="224" y="261" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">io_in_a[31:0]</text>
+    <text x="224" y="285" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">scale_i / sa_in / 1</text>
+    <text x="224" y="333" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_in_b[31:0]</text>
+    <text x="224" y="357" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">sram_in_i / 23</text>
+    <text x="224" y="405" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_in_c[31:0]</text>
+    <text x="224" y="429" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">sa_in_i / 0</text>
+    <text x="224" y="487" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#047857">io_in_cmd[2:0]</text>
+    <text x="224" y="511" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">0:MAC 1:PWL 3:S1 4:Q24</text>
+    <text x="224" y="569" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#047857">multiCycleIO_recip_in_v</text>
+    <text x="224" y="593" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">1-cyc Recip Trigger</text>
+    <text x="1436" y="281" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_out_accType[31:0]</text>
+    <text x="1436" y="305" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">To AccRAM Write (io_sram_out)</text>
+    <text x="1436" y="393" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">scaleOutIO_out_scale[31:0]</text>
+    <text x="1436" y="417" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">To Accumulator scale_i Reg</text>
+    <text x="1436" y="505" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#047857">multiCycleIO_recip_out_v</text>
+    <text x="1436" y="529" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">2-cyc Pulse -&gt; Latch divResult</text>
+    <text x="860" y="622" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">rom_addr</text>
+    <text x="640" y="784" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">_rom_dout[24:0] (1-cyc synchronous BRAM read -&gt; core.rom_q)</text>
+  </g>
+</svg>
