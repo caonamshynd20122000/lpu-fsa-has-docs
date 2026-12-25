@@ -1,0 +1,91 @@
+<svg id="svg-decoder-arch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="744" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="252" y="178" width="354" height="664" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="638" y="178" width="774" height="664" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 360 L 286 360" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arr-navy)"/>
+    <path d="M 572 356 L 664 356 L 664 270 L 714 270" fill="none" stroke="#047857" stroke-width="2.2"/>
+    <path d="M 572 474 L 714 474" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 572 606 L 664 606 L 664 708 L 714 708" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1360 526 L 1388 526 L 1388 588 L 620 588 L 620 854 L 242 854 L 242 474 L 286 474" fill="none" stroke="#047857" stroke-width="1.7"/>
+    <path d="M 1360 766 L 1388 766 L 1388 868 L 226 868 L 226 588 L 286 588" fill="none" stroke="#047857" stroke-width="1.7"/>
+    <path d="M 1360 270 L 1628 270" fill="none" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1360 440 L 1628 440" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+    <path d="M 1360 678 L 1628 678" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="560" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1090" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="204" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="D0" data-kind="DEC" data-nin="3" data-box="286,286,286,376" x="286" y="286" width="286" height="376" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+    <rect data-gate="U0" data-kind="BUS" data-nin="1" data-box="714,214,646,114" x="714" y="214" width="646" height="114" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="1" data-box="714,368,646,200" x="714" y="368" width="646" height="200" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect data-gate="U2" data-kind="ALU" data-nin="1" data-box="714,608,646,200" x="714" y="608" width="646" height="200" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D Decoder Frontend Instruction Router &amp; Unpacker (Decoder.sv · Decoder.scala:36 · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">32-bit Raw Word Stream (from Queue512_UInt32) -&gt; Matrix (96b) &amp; DMA (128b)</text>
+    <text x="584" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Unpacked Field Buses (io_outMx_bits, io_outDMA_bits, io_outFence_bits)</text>
+    <text x="1114" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">instType[2:0] Steering &amp; Inflight Lockout (0:FENCE, 1:MATRIX, 2:DMA)</text>
+    <text x="338" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">Decoder (Frontend)</text>
+    <text x="268" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">TYPE STEERING &amp; INFLIGHT LOCK</text>
+    <text x="656" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">INSTRUCTION MERGERS &amp; BITFIELD UNPACKERS</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM Queue512_UInt32</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO MxQ / DMAQ / Fence</text>
+    <text x="429" y="318" text-anchor="middle" font-family="Consolas, monospace" font-size="12.2" font-weight="800" fill="#047857">D0: Packet Router</text>
+    <text x="429" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">Inspects io_in_bits[2:0]</text>
+    <text x="429" y="368" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">when !mx_infl &amp; !dma_infl</text>
+    <text x="429" y="434" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">3&#x27;d0 -&gt; FENCE (1 word, 0c)</text>
+    <text x="429" y="464" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">3&#x27;d1 -&gt; mx (3 words -&gt; 96b)</text>
+    <text x="429" y="494" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#0f172a">3&#x27;d2 -&gt; dma (4 words -&gt; 128b)</text>
+    <text x="429" y="594" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">assert(!(mx_infl &amp; dma_infl))</text>
+    <text x="429" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">Backpressure -&gt; io_in_ready</text>
+    <text x="296" y="364" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">in[31:0]</text>
+    <text x="296" y="478" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">mx_infl</text>
+    <text x="296" y="592" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">dma_inf</text>
+    <text x="562" y="360" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">to_f</text>
+    <text x="562" y="478" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">to_mx</text>
+    <text x="562" y="610" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">to_dma</text>
+    <text x="1037" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">U0: 1-Word Fence Bypass (0-Cycle Combinational)</text>
+    <text x="1037" y="276" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#334155">io_outFence_bits_{matrix, dma, stop} &lt;- io_in_bits[5:3]</text>
+    <text x="1037" y="304" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">Synchronizes CPU / Sequencer Barrier &amp; Done State</text>
+    <text x="724" y="274" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">f_w0</text>
+    <text x="1350" y="274" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">fence_o</text>
+    <text x="1037" y="400" text-anchor="middle" font-family="Consolas, monospace" font-size="11.8" font-weight="800" fill="#1d4ed8">U1: mx (InstructionMerger · 3w -&gt; 96b)</text>
+    <text x="1037" y="426" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">buf_0..2 (98 FF) + Zero-Bubble Back-to-Back</text>
+    <text x="1037" y="486" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">Unpacks: header(32b) | spad(32b) | acc(32b)</text>
+    <text x="1037" y="518" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#0f172a">-&gt; io_outMx_bits_{header, spad, acc}</text>
+    <text x="724" y="478" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">mx_w[31:0]</text>
+    <text x="1350" y="444" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">mx_96b</text>
+    <text x="1350" y="530" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">mx_infl</text>
+    <text x="1037" y="640" text-anchor="middle" font-family="Consolas, monospace" font-size="11.8" font-weight="800" fill="#0f172a">U2: dma (InstructionMerger_1 · 4w -&gt; 128b)</text>
+    <text x="1037" y="666" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">buf_0..3 (131 FF) + Zero-Bubble Back-to-Back</text>
+    <text x="1037" y="726" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">Unpacks: header(32b) | sram(32b) | mem(64b)</text>
+    <text x="1037" y="758" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#0f172a">-&gt; io_outDMA_bits_{header, sram, mem}</text>
+    <text x="724" y="712" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">dma_w[31:0]</text>
+    <text x="1350" y="682" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">dma_128b</text>
+    <text x="1350" y="770" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">dma_inf</text>
+    <text x="204" y="350" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">io_in_{v,rdy,bits[31:0]}</text>
+    <text x="980" y="862" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">mx_inflight &amp; dma_inflight lock feedback</text>
+    <text x="1456" y="260" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">io_outFence_{v,m,d,s}</text>
+    <text x="1456" y="430" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_outMx_bits (96b)</text>
+    <text x="1456" y="456" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">To Queue8_MatrixInst</text>
+    <text x="1456" y="668" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">io_outDMA_bits (128b)</text>
+    <text x="1456" y="694" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">To Queue16_DMAInst</text>
+  </g>
+</svg>

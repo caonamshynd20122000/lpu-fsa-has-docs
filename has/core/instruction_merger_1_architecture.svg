@@ -1,0 +1,130 @@
+<svg id="svg-inst-merger-128" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="744" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="252" y="178" width="376" height="664" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="660" y="178" width="752" height="664" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 268 L 286 268" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 316 L 286 316" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 246 268 L 246 748 L 286 748" fill="none" stroke="#047857" stroke-width="1.7"/>
+    <circle cx="246" cy="268" r="3.6" fill="#047857"/>
+    <path d="M 32 858 L 694 858 L 694 246 L 720 246" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 694 372 L 720 372" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <circle cx="694" cy="372" r="3.6" fill="#1d4ed8"/>
+    <path d="M 694 498 L 720 498" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <circle cx="694" cy="498" r="3.6" fill="#1d4ed8"/>
+    <path d="M 694 624 L 720 624" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <circle cx="694" cy="624" r="3.6" fill="#1d4ed8"/>
+    <path d="M 354 440 L 396 440" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 594 288 L 610 288 L 610 368 L 370 368 L 370 496 L 396 496" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 444 374 L 444 416" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 492 467 L 534 467 L 534 558 L 272 558 L 272 650 L 286 650" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 594 642 L 676 642 L 676 284 L 720 284" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 676 410 L 720 410" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <circle cx="676" cy="410" r="3.6" fill="#047857"/>
+    <path d="M 676 536 L 720 536" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <circle cx="676" cy="536" r="3.6" fill="#047857"/>
+    <path d="M 676 642 L 676 662 L 720 662" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <circle cx="676" cy="642" r="3.6" fill="#047857"/>
+    <path d="M 594 722 L 1628 722" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 594 776 L 1628 776" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1056 265 L 1100 265 L 1100 316 L 1140 316" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1056 391 L 1086 391 L 1086 414 L 1140 414" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1056 517 L 1086 517 L 1086 512 L 1140 512" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1056 643 L 1100 643 L 1100 610 L 1140 610" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1380 462 L 1628 462" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="560" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1070" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="246" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FFC" data-kind="FF" data-nin="2" data-box="286,224,308,128" x="286" y="224" width="308" height="128" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+    <polygon points="286,332 296,338 286,344" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <polygon data-gate="M0" data-kind="MUX" data-nin="2" data-sel="top" data-box="396,408,96,118" points="396,408 492,420 492,514 396,526" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect x="286" y="422" width="68" height="36" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+    <rect data-gate="D0" data-kind="DEC" data-nin="2" data-box="286,586,308,224" x="286" y="586" width="308" height="224" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="FF0" data-kind="FF" data-nin="2" data-box="720,216,336,98" x="720" y="216" width="336" height="98" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="720,294 730,300 720,306" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF1" data-kind="FF" data-nin="2" data-box="720,342,336,98" x="720" y="342" width="336" height="98" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="720,420 730,426 720,432" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF2" data-kind="FF" data-nin="2" data-box="720,468,336,98" x="720" y="468" width="336" height="98" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="720,546 730,552 720,558" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF3" data-kind="FF" data-nin="2" data-box="720,594,336,98" x="720" y="594" width="336" height="98" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="720,672 730,678 720,684" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="U1" data-kind="BUS" data-nin="4" data-box="1140,268,240,384" x="1140" y="268" width="240" height="384" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D InstructionMerger_1 4-Word -&gt; 128-Bit DMAInstruction Packer (InstructionMerger_1.sv · Decoder.scala:11 · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Incoming 32-bit Raw Word Stream io_in_bits[31:0] &amp; 4x Buffer Regs</text>
+    <text x="584" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Packed 128-bit DMAInstruction {buf_3, buf_2, buf_1, buf_0}</text>
+    <text x="1094" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">3-bit Counter cnt[2:0] (0..4), w_addr MUX &amp; io_inflight</text>
+    <text x="359" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">InstructionMerger_1 (128b)</text>
+    <text x="268" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">3-BIT COUNTER &amp; WRITE-ADDR CTRL</text>
+    <text x="678" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">4x 32-BIT WORD PACKING BUFFER (128 FF)</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM Decoder (32b Raw)</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO Decoder (128b DMA)</text>
+    <text x="440" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FFC: cnt [2:0] (0..4)</text>
+    <text x="440" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">rst-&gt;0 | out_fire-&gt;{0,0,in_fire} | +1</text>
+    <text x="440" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">io_out_valid = (cnt == 3&#x27;h4)</text>
+    <text x="446" y="464" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">M0</text>
+    <text x="446" y="481" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">w_addr</text>
+    <text x="404" y="444" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">1</text>
+    <text x="404" y="500" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">0</text>
+    <text x="320" y="444" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#047857">3&#x27;h0</text>
+    <text x="440" y="612" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#047857">D0: 2-&gt;4 Write-Enable &amp; Flow</text>
+    <text x="440" y="652" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">en[k] = in_fire &amp; (w_addr==k)</text>
+    <text x="440" y="690" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">in_ready = (cnt!=4) | out_fire</text>
+    <text x="440" y="716" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">4-Word Zero-Bubble Pack</text>
+    <text x="440" y="770" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">io_inflight = (|cnt) &amp; ~out_v</text>
+    <text x="296" y="654" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">w_addr</text>
+    <text x="296" y="752" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">valid/r</text>
+    <text x="584" y="646" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">en[3:0]</text>
+    <text x="584" y="726" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">rdy/v</text>
+    <text x="584" y="780" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">infl</text>
+    <text x="888" y="242" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF0: buf_0 [31:0]</text>
+    <text x="888" y="262" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">Word 0: header (instType=2, sem, rep)</text>
+    <text x="888" y="282" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: in_fire &amp; (w_addr == 0)</text>
+    <text x="888" y="368" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF1: buf_1 [31:0]</text>
+    <text x="888" y="388" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">Word 1: sram (addr, stride, isAccum)</text>
+    <text x="888" y="408" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: in_fire &amp; (w_addr == 1)</text>
+    <text x="888" y="494" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF2: buf_2 [31:0]</text>
+    <text x="888" y="514" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">Word 2: mem_lo (32b AXI4 base addr)</text>
+    <text x="888" y="534" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: in_fire &amp; (w_addr == 2)</text>
+    <text x="888" y="620" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF3: buf_3 [31:0]</text>
+    <text x="888" y="640" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">Word 3: mem_hi (stride2[14:0], size)</text>
+    <text x="888" y="660" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: in_fire &amp; (w_addr == 3)</text>
+    <text x="1260" y="298" text-anchor="middle" font-family="Consolas, monospace" font-size="12.0" font-weight="800" fill="#0f172a">U1: 128-bit Concat</text>
+    <text x="1260" y="322" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#1d4ed8">{buf_3..buf_0}</text>
+    <text x="1260" y="370" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">[127:64] = mem (64b)</text>
+    <text x="1260" y="396" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">[63:32]  = sram (32b)</text>
+    <text x="1260" y="422" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">[31:0]   = hdr (32b)</text>
+    <text x="1260" y="554" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">0-Cycle Wire Concat</text>
+    <text x="1150" y="320" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">b0</text>
+    <text x="1150" y="418" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">b1</text>
+    <text x="1150" y="516" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">b2</text>
+    <text x="1150" y="614" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">b3</text>
+    <text x="1370" y="466" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">out128</text>
+    <text x="204" y="258" text-anchor="end" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#047857">io_in_valid</text>
+    <text x="204" y="306" text-anchor="end" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#047857">io_out_ready</text>
+    <text x="204" y="848" text-anchor="end" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#1d4ed8">io_in_bits[31:0]</text>
+    <text x="456" y="396" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">out_fire</text>
+    <text x="1456" y="712" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">io_out_valid / in_ready</text>
+    <text x="1456" y="766" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">io_inflight (cnt==1..3)</text>
+    <text x="1456" y="452" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#0f172a">io_out_bits[127:0]</text>
+    <text x="1456" y="478" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">{buf_3,buf_2,buf_1,buf_0}</text>
+  </g>
+</svg>

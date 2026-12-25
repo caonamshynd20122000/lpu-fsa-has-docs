@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Decoder — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-DEC-014</span>
+    <span class="tb-title">Decoder — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="decoder_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Bộ Giải Mã Lệnh Ba Luồng (Decoder) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả bộ định tuyến và giải nén lệnh 32-bit từ Queue512 thành MatrixInstruction (96b), DMAInstruction (128b) và Fence (32b).</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-DEC-014</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (214.29 MHz)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>Decoder</code> (chứa <code>InstructionMerger mx</code> + <code>InstructionMerger_1 dma</code>)</td>
+        <th>Khối cha / Số lượng</th><td><code>AXI4FSA</code> (1 thực thể đặt giữa <code>Queue512_UInt32</code> và <code>MxQ/DMAQ</code>)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/hdl/verilog/fsa/Decoder.sv</code>, <code>InstructionMerger.sv</code>, <code>InstructionMerger_1.sv</code>, <code>Decoder.scala:36–95</code></td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan Bộ Giải Mã Lệnh Ba Luồng (Decoder)</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D và Ánh Xạ Phần Tử</a></li>
+      <li><a href="#sec3">3. Đặc Tả 54 Cổng Giao Tiếp và Ba Loại Lệnh FSA ISA</a></li>
+      <li><a href="#sec4">4. Cơ Chế Định Tuyến Theo instType[2:0] và Khóa Inflight</a></li>
+      <li><a href="#sec5">5. Giải Nén Trường Bit Cho Matrix (96b), DMA (128b) và Fence (32b)</a></li>
+      <li><a href="#sec6">6. Luồng Giải Mã Chuỗi Lệnh Hỗn Hợp (DMA → Matrix → Fence)</a></li>
+      <li><a href="#sec7">7. Ràng Buộc Giao Thức Với Sequencer và Firmware</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan Bộ Giải Mã Lệnh Ba Luồng (Decoder)</h2>
+    <p><code>Decoder</code> (<code>LPU/hdl/verilog/fsa/Decoder.sv:1–164</code>, sinh từ <code>Decoder.scala:36–95</code>) là bộ giải mã tiền xử lý (frontend decoder) đặt ngay sau hàng đợi lệnh thô 512 từ <code>Queue512_UInt32</code> bên trong <code>AXI4FSA</code>. Bản thân <code>Decoder</code> thuần tổ hợp (<code>0 FF</code> riêng), bọc hai bộ ghép <code>InstructionMerger mx</code> (3 từ → 96b) và <code>InstructionMerger_1 dma</code> (4 từ → 128b), cộng một đường bỏ qua 0 chu kỳ cho lệnh đơn từ <code>FENCE</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D và Ánh Xạ Phần Tử</h2>
+    <p>Hình 2.1 trình bày sơ đồ kết nối của <code>Decoder.sv</code>: bộ định tuyến <code>D0</code> đọc <code>io_in_bits[2:0]</code> khi không có gói dở dang và khóa tuyến bằng hai tín hiệu phản hồi <code>_mx_io_inflight</code>, <code>_dma_io_inflight</code> để cấp chính xác số từ cho <code>U0 (Fence)</code>, <code>U1 (mx)</code> và <code>U2 (dma)</code>.</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="decoder_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-decoder-arch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="744" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="252" y="178" width="354" height="664" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="638" y="178" width="774" height="664" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 360 L 286 360" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arr-navy)"/>
+    <path d="M 572 356 L 664 356 L 664 270 L 714 270" fill="none" stroke="#047857" stroke-width="2.2"/>
+    <path d="M 572 474 L 714 474" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 572 606 L 664 606 L 664 708 L 714 708" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1360 526 L 1388 526 L 1388 588 L 620 588 L 620 854 L 242 854 L 242 474 L 286 474" fill="none" stroke="#047857" stroke-width="1.7"/>
+    <path d="M 1360 766 L 1388 766 L 1388 868 L 226 868 L 226 588 L 286 588" fill="none" stroke="#047857" stroke-width="1.7"/>
+    <path d="M 1360 270 L 1628 270" fill="none" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1360 440 L 1628 440" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+    <path d="M 1360 678 L 1628 678" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="560" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1090" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="204" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="D0" data-kind="DEC" data-nin="3" data-box="286,286,286,376" x="286" y="286" width="286" height="376" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+    <rect data-gate="U0" data-kind="BUS" data-nin="1" data-box="714,214,646,114" x="714" y="214" width="646" height="114" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="1" data-box="714,368,646,200" x="714" y="368" width="646" height="200" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect data-gate="U2" data-kind="ALU" data-nin="1" data-box="714,608,646,200" x="714" y="608" width="646" height="200" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D Decoder Frontend Instruction Router &amp; Unpacker (Decoder.sv · Decoder.scala:36 · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">32-bit Raw Word Stream (from Queue512_UInt32) -&gt; Matrix (96b) &amp; DMA (128b)</text>
+    <text x="584" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Unpacked Field Buses (io_outMx_bits, io_outDMA_bits, io_outFence_bits)</text>
+    <text x="1114" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">instType[2:0] Steering &amp; Inflight Lockout (0:FENCE, 1:MATRIX, 2:DMA)</text>
+    <text x="338" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">Decoder (Frontend)</text>
+    <text x="268" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">TYPE STEERING &amp; INFLIGHT LOCK</text>
+    <text x="656" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">INSTRUCTION MERGERS &amp; BITFIELD UNPACKERS</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM Queue512_UInt32</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO MxQ / DMAQ / Fence</text>
+    <text x="429" y="318" text-anchor="middle" font-family="Consolas, monospace" font-size="12.2" font-weight="800" fill="#047857">D0: Packet Router</text>
+    <text x="429" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">Inspects io_in_bits[2:0]</text>
+    <text x="429" y="368" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">when !mx_infl &amp; !dma_infl</text>
+    <text x="429" y="434" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">3&#x27;d0 -&gt; FENCE (1 word, 0c)</text>
+    <text x="429" y="464" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">3&#x27;d1 -&gt; mx (3 words -&gt; 96b)</text>
+    <text x="429" y="494" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#0f172a">3&#x27;d2 -&gt; dma (4 words -&gt; 128b)</text>
+    <text x="429" y="594" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">assert(!(mx_infl &amp; dma_infl))</text>
+    <text x="429" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">Backpressure -&gt; io_in_ready</text>
+    <text x="296" y="364" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">in[31:0]</text>
+    <text x="296" y="478" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">mx_infl</text>
+    <text x="296" y="592" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">dma_inf</text>
+    <text x="562" y="360" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">to_f</text>
+    <text x="562" y="478" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">to_mx</text>
+    <text x="562" y="610" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">to_dma</text>
+    <text x="1037" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">U0: 1-Word Fence Bypass (0-Cycle Combinational)</text>
+    <text x="1037" y="276" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#334155">io_outFence_bits_{matrix, dma, stop} &lt;- io_in_bits[5:3]</text>
+    <text x="1037" y="304" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">Synchronizes CPU / Sequencer Barrier &amp; Done State</text>
+    <text x="724" y="274" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">f_w0</text>
+    <text x="1350" y="274" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">fence_o</text>
+    <text x="1037" y="400" text-anchor="middle" font-family="Consolas, monospace" font-size="11.8" font-weight="800" fill="#1d4ed8">U1: mx (InstructionMerger · 3w -&gt; 96b)</text>
+    <text x="1037" y="426" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">buf_0..2 (98 FF) + Zero-Bubble Back-to-Back</text>
+    <text x="1037" y="486" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">Unpacks: header(32b) | spad(32b) | acc(32b)</text>
+    <text x="1037" y="518" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#0f172a">-&gt; io_outMx_bits_{header, spad, acc}</text>
+    <text x="724" y="478" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">mx_w[31:0]</text>
+    <text x="1350" y="444" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">mx_96b</text>
+    <text x="1350" y="530" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">mx_infl</text>
+    <text x="1037" y="640" text-anchor="middle" font-family="Consolas, monospace" font-size="11.8" font-weight="800" fill="#0f172a">U2: dma (InstructionMerger_1 · 4w -&gt; 128b)</text>
+    <text x="1037" y="666" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">buf_0..3 (131 FF) + Zero-Bubble Back-to-Back</text>
+    <text x="1037" y="726" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">Unpacks: header(32b) | sram(32b) | mem(64b)</text>
+    <text x="1037" y="758" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#0f172a">-&gt; io_outDMA_bits_{header, sram, mem}</text>
+    <text x="724" y="712" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">dma_w[31:0]</text>
+    <text x="1350" y="682" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">dma_128b</text>
+    <text x="1350" y="770" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">dma_inf</text>
+    <text x="204" y="350" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">io_in_{v,rdy,bits[31:0]}</text>
+    <text x="980" y="862" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">mx_inflight &amp; dma_inflight lock feedback</text>
+    <text x="1456" y="260" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">io_outFence_{v,m,d,s}</text>
+    <text x="1456" y="430" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_outMx_bits (96b)</text>
+    <text x="1456" y="456" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">To Queue8_MatrixInst</text>
+    <text x="1456" y="668" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">io_outDMA_bits (128b)</text>
+    <text x="1456" y="694" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">To Queue16_DMAInst</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D khối Decoder (Decoder.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Ba loại lệnh ISA được giải mã bởi Decoder.sv.</caption>
+        <thead><tr><th><code>instType[2:0]</code></th><th>Tên loại lệnh</th><th>Độ dài</th><th>Bộ xử lý con</th><th>Đích trong <code>AXI4FSA</code></th></tr></thead>
+        <tbody>
+          <tr><td><code>3'd0</code></td><td><code>FENCE</code></td><td>1 từ (32b)</td><td><code>U0</code> (0c bypass)</td><td>FSM rào chắn toàn cục (<code>matrix / dma / stop</code>)</td></tr>
+          <tr><td><code>3'd1</code></td><td><code>MATRIX</code></td><td>3 từ (96b)</td><td><code>InstructionMerger mx</code></td><td><code>Queue8_MatrixInstruction</code> → <code>FSA</code></td></tr>
+          <tr><td><code>3'd2</code></td><td><code>DMA</code></td><td>4 từ (128b)</td><td><code>InstructionMerger_1 dma</code></td><td><code>Queue16_DMAInstruction</code> → <code>DMA</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Đặc Tả 54 Cổng Giao Tiếp và Ba Loại Lệnh FSA ISA</h2>
+    <p><code>Decoder.sv</code> có 1 giao diện vào <code>io_in_{ready,valid,bits[31:0]}</code> và 3 giao diện ra chuẩn <code>Ready/Valid</code>: <code>io_outMx_*</code> (20 trường giải nén của lệnh ma trận 96b), <code>io_outDMA_*</code> (18 trường giải nén của lệnh DMA 128b) và <code>io_outFence_{ready,valid,bits_matrix,bits_dma,bits_stop}</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Cơ Chế Định Tuyến Theo instType[2:0] và Khóa Inflight</h2>
+    <p>Do Word 1..3 của lệnh Matrix/DMA chứa địa chỉ SRAM và địa chỉ DDR4 tùy ý (3 bit thấp có thể trùng <code>0, 1, 2</code>), <code>D0</code> ưu tiên tuyệt đối hai cờ khóa <code>_mx_io_inflight</code> và <code>_dma_io_inflight</code>: nếu <code>_mx_io_inflight = 1</code>, từ hiện tại bắt buộc đi vào <code>mx</code> bất kể <code>io_in_bits[2:0]</code>; chỉ khi cả hai bộ ghép đều rảnh thì mới kiểm tra <code>io_in_bits[2:0]</code> của từ tiêu đề mới.</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Giải Nén Trường Bit Cho Matrix (96b), DMA (128b) và Fence (32b)</h2>
+    <p>Việc cắt lát bitfield (<code>_mx_io_out_bits[95:0]</code> và <code>_dma_io_out_bits[127:0]</code>) thành các cổng có tên tường minh thực hiện hoàn toàn bằng dây tổ hợp 0 chu kỳ, loại bỏ mọi logic dịch bit phức tạp ở các tầng thực thi phía sau.</p>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Luồng Giải Mã Chuỗi Lệnh Hỗn Hợp (DMA → Matrix → Fence)</h2>
+    <p>Nhờ ba hàng đợi đích tách biệt (<code>Queue8_Matrix</code>, <code>Queue16_DMA</code>, và trạng thái <code>Fence</code>), <code>Decoder</code> liên tục giải mã và đẩy trước các lệnh DMA lẫn Matrix ở tốc độ 32-bit/chu kỳ ngay cả khi một bên tạm bận — cho phép DMA chạy trước mảng Systolic nhiều <i>K</i>-tile.</p>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Ràng Buộc Giao Thức Với Sequencer và Firmware</h2>
+    <p>Cả CPU firmware lẫn hai bộ điều phối phần cứng <code>fsa_ktile_sequencer</code> và <code>fsa_attn_sequencer</code> đều phải ghi đủ số từ cho mỗi lệnh (1 từ Fence, 3 từ Matrix, 4 từ DMA) vào thanh ghi MMIO <code>0x04</code>; ghi thiếu 1 từ sẽ khiến bộ ghép giữ <code>inflight = 1</code> mãi và lệch khung mọi lệnh sau đó.</p>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Chỉ tiêu PPA của toàn khối Decoder (bao gồm mx + dma).</caption>
+        <thead><tr><th>Hạng mục</th><th>Giá trị</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>Flip-Flop</td><td><strong>229 FF</strong> (98 FF <code>mx</code> + 131 FF <code>dma</code>)</td><td>0 FF riêng ở lớp <code>Decoder</code>.</td></tr>
+          <tr><td>LUT6</td><td>~45 LUT6</td><td>Thuần bộ định tuyến 3 chiều + giải nén dây.</td></tr>
+          <tr><td>Tốc độ tiêu thụ</td><td>1 từ 32-bit / chu kỳ (6.86 Gbit/s @ 214M)</td><td>Không bao giờ là nút cổ chai của lõi FSA.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

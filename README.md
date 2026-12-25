@@ -2,7 +2,7 @@
 
 - **RTL Baseline**: Commit `78f3987` (*FSA v2 Stage 1+2 + 512b GEMV*, before `3118f67`)
 - **Highest Rule**: Every module diagram (except `PE.sv`) is freshly redrawn from scratch in the exact `fsa_pe_architecture.svg` aesthetic (1660×960, Strict 4-Layer SVG, `#1d4ed8` / `#0f172a` / `#047857`, FF clock notches, MUX trapezoids, exact RTL wire names & arrows, `9/9` automated audit PASS + `0` overlaps) with full 8-section Vietnamese HAS documentation.
-- **Progress**: **`22 / 39`** files completed (`56.4%` — Outer: `0/12`, Inner Core: `22/27` | `[v]` = Done, `[-]` = Pending)
+- **Progress**: **`27 / 39`** files completed (`69.2%` — Outer: `0/12`, Inner Core: `27/27` | `[v]` = Done, `[-]` = Pending)
 - **Web Portal**: [index.html](index.html) | [TRM Overview](LPU_FSA_Technical_Reference_Manual.html)
 
 ---
@@ -32,11 +32,11 @@
 
 | Status | # | Hierarchy | RTL File | Role & Submodules | HAS Page & SVG |
 |:---:|---:|---|---|---|---|
-| `[-]` | 13 | L1-C1 | `AXI4FSA.sv` | Top-level AXI4-Lite/MMIO wrapper integrating Frontend, DMA, FSA | `has/core/axi4fsa_architecture.html` |
-| `[-]` | 14 | L2-C1.1 | `Decoder.sv` | 96-bit Matrix & 192-bit DMA instruction decoder | `has/core/decoder_architecture.html` |
-| `[-]` | 15 | L3 | `InstructionMerger.sv` | 32-bit AXI4 raw word packer -> 96-bit MatrixInstruction | `has/core/instruction_merger_architecture.html` |
-| `[-]` | 16 | L3 | `InstructionMerger_1.sv` | 32-bit AXI4 raw word packer -> 192-bit DMAInstruction | `has/core/instruction_merger_1_architecture.html` |
-| `[-]` | 17 | L2-C1.1 | `Semaphores.sv` | 8-channel hardware acquire/release synchronization scoreboard | `has/core/semaphores_architecture.html` |
+| `[v]` | 13 | L1-C1 | `AXI4FSA.sv` | Top-level AXI4-Lite/MMIO wrapper integrating Frontend, DMA, FSA & 8x PerfCnt | [HTML](has/core/axi4fsa_architecture.html) · [SVG](has/core/axi4fsa_architecture.svg) |
+| `[v]` | 14 | L2-C1.1 | `Decoder.sv` | 96-bit Matrix, 128-bit DMA & 32-bit Fence instruction decoder | [HTML](has/core/decoder_architecture.html) · [SVG](has/core/decoder_architecture.svg) |
+| `[v]` | 15 | L3 | `InstructionMerger.sv` | 32-bit AXI4 raw word packer (3w) -> 96-bit MatrixInstruction | [HTML](has/core/instruction_merger_architecture.html) · [SVG](has/core/instruction_merger_architecture.svg) |
+| `[v]` | 16 | L3 | `InstructionMerger_1.sv` | 32-bit AXI4 raw word packer (4w) -> 128-bit DMAInstruction | [HTML](has/core/instruction_merger_1_architecture.html) · [SVG](has/core/instruction_merger_1_architecture.svg) |
+| `[v]` | 17 | L2-C1.1 | `Semaphores.sv` | 32-entry 3-bit hardware acquire/release scoreboard (3x Acq + 3x Rel) | [HTML](has/core/semaphores_architecture.html) · [SVG](has/core/semaphores_architecture.svg) |
 
 ### 2B. Core DMA Subsystem (L2–L3)
 
@@ -57,7 +57,7 @@
 | `[v]` | 25 | L3-2 | `InputDelayer.sv` | 32-lane INT8 triangular skew buffer (inputDelayer A + wInputDelayer W) | [HTML](has/core/input_delayer_architecture.html) · [SVG](has/core/input_delayer_architecture.svg) |
 | `[v]` | 26 | L3-2 | `InputDelayer_2.sv` | 32-lane INT32 triangular skew/deskew engine inside OutputDelayer | [HTML](has/core/input_delayer_2_architecture.html) · [SVG](has/core/input_delayer_2_architecture.svg) |
 | `[v]` | 27 | L3-2 | `OutputDelayer.sv` | 32-lane INT32 bottom-of-array deskew wrapper (rev_in=1, rev_out=1) | [HTML](has/core/output_delayer_architecture.html) · [SVG](has/core/output_delayer_architecture.svg) |
-| `[v]` | 28 | L3-3 | `ScratchPadSRAM.sv` | 6 KB 4-bank x 4-subbank SRAM (splitHalfRead, 2 fullRead + 8 narrowWrite) | [HTML](has/core/scratchpad_sram_architecture.html) · [SVG](has/core/scratchpad_sram_architecture.svg) |
+| `[v]` | 28 | L3-3 | `ScratchPadSRAM.sv` | 8 KB (256x32B) 4-bank x 4-subbank SRAM (splitHalfRead, 2 fullRead + 8 narrowWrite) | [HTML](has/core/scratchpad_sram_architecture.html) · [SVG](has/core/scratchpad_sram_architecture.svg) |
 | `[v]` | 29 | L3-4 | `AccumulationSRAM.sv` | 16 KB 2-bank x 16-subbank INT32 Accumulator SRAM | [HTML](has/core/accumulation_sram_architecture.html) · [SVG](has/core/accumulation_sram_architecture.svg) |
 
 ### 2D. Systolic Array, PE, Top CMP & Accumulator Leaf Units (L3 / Leaf)
@@ -69,7 +69,7 @@
 | `[v]` | 32 | Leaf | `Int8MacUnit.sv` | PE arithmetic wrapper connecting PE operands & opcodes to Int8MacCoreBB | [HTML](has/core/int8_mac_unit_architecture.html) · [SVG](has/core/int8_mac_unit_architecture.svg) |
 | `[v]` | 33 | Leaf | `Int8MacCoreBB.sv` | DSP48E2 INT8 MAC + 1-cycle in-PE INT8 EXP2 blackbox core | [HTML](has/core/int8_mac_core_bb_architecture.html) · [SVG](has/core/int8_mac_core_bb_architecture.svg) |
 | `[v]` | 34 | Leaf | `CMP.sv` (`CMP..CMP_31`) | Top-of-array 32-lane row-max tracker & oldMax-newMax emitter (CMP..CMP_31, x32) | [HTML](has/core/cmp_architecture.html) · [SVG](has/core/cmp_architecture.svg) |
-| `[v]` | 35 | Leaf | `Int32CmpUnit.sv` | Signed INT32 saturating comparator/subtractor primitive inside CMP | [HTML](has/core/int32_cmp_unit_architecture.html) · [SVG](has/core/int32_cmp_unit_architecture.svg) |
+| `[v]` | 35 | Leaf | `Int32CmpUnit.sv` | Signed INT32 comparator & 2's complement subtractor primitive inside CMP | [HTML](has/core/int32_cmp_unit_architecture.html) · [SVG](has/core/int32_cmp_unit_architecture.svg) |
 | `[v]` | 36 | L3-6 | `Accumulator.sv` | 32-column online FlashAttention-2 rescale, LSE norm & AccSRAM RMW controller | [HTML](has/core/accumulator_architecture.html) · [SVG](has/core/accumulator_architecture.svg) |
 | `[v]` | 37 | Leaf | `Int32AccUnit.sv` | Per-column accumulator wrapper combining Int32AccCoreBB + RecipRom4096x25 (x32) | [HTML](has/core/int32_acc_unit_architecture.html) · [SVG](has/core/int32_acc_unit_architecture.svg) |
 | `[v]` | 38 | Leaf | `Int32AccCoreBB.sv` | 2-stage 4-parallel-DSP48E2 scale multiplier + 0-adder PWL 2^x | [HTML](has/core/int32_acc_core_bb_architecture.html) · [SVG](has/core/int32_acc_core_bb_architecture.svg) |

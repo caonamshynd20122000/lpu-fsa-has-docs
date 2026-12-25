@@ -1,0 +1,130 @@
+<svg id="svg-axi4fsa-top" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="206" y="132" width="1248" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="238" y="176" width="514" height="344" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="782" y="176" width="640" height="344" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="238" y="544" width="574" height="326" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="842" y="544" width="580" height="326" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 284 L 268 284" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 444 264 L 482 264" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 590 272 L 618 272" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 444 318 L 464 318 L 464 366 L 796 366 L 796 322 L 820 322" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 732 250 L 820 250" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 732 288 L 762 288 L 762 378 L 500 378 L 500 442 L 520 442" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 732 324 L 748 324 L 748 354 L 254 354 L 254 442 L 268 442" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 480 442 L 492 442 L 492 530 L 254 530 L 254 662 L 282 662" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 732 442 L 824 442 L 824 788 L 886 788" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 778 642 L 886 642" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 778 714 L 886 714" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1106 296 L 1146 296" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 1390 664 L 1410 664 L 1410 530 L 1126 530 L 1126 416 L 1146 416" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 1396 356 L 1436 356 L 1436 882 L 254 882 L 254 766 L 282 766" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 778 792 L 798 792 L 798 856 L 1628 856" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+    <path d="M 1390 766 L 1628 766" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="550" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1090" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="226" y="120" width="204" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="U0" data-kind="BUS" data-nin="1" data-box="268,218,176,134" x="268" y="218" width="176" height="134" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="Q0" data-kind="FF" data-nin="1" data-box="482,218,108,108" x="482" y="218" width="108" height="108" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <polygon points="482,306 492,312 482,318" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="U1" data-kind="DEC" data-nin="1" data-box="618,218,114,128" x="618" y="218" width="114" height="128" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="Q1" data-kind="FF" data-nin="1" data-box="268,392,212,102" x="268" y="392" width="212" height="102" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+    <polygon points="268,474 278,480 268,486" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="Q2" data-kind="FF" data-nin="1" data-box="520,392,212,102" x="520" y="392" width="212" height="102" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <polygon points="520,474 530,480 520,486" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FFP" data-kind="FF" data-nin="2" data-box="820,218,286,146" x="820" y="218" width="286" height="146" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <polygon points="820,344 830,350 820,356" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="U2" data-kind="DEC" data-nin="2" data-box="1146,218,250,272" x="1146" y="218" width="250" height="272" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+    <rect data-gate="U3" data-kind="ALU" data-nin="2" data-box="282,588,496,254" x="282" y="588" width="496" height="254" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+    <rect data-gate="U4" data-kind="ALU" data-nin="3" data-box="886,588,504,254" x="886" y="588" width="504" height="254" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D AXI4FSA Top-Level Accelerator Core Architecture (AXI4FSA.sv · Frontend + Semaphores + DMA + FSA · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">32-bit MMIO Instruction Stream -&gt; Queue512 -&gt; Decoder -&gt; MxQ(8) / DMAQ(16)</text>
+    <text x="574" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">8x 64-bit AXI4 DMA Master Ports &lt;-&gt; SPAD NarrowWrite &amp; AccRAM NarrowRead</text>
+    <text x="1114" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">32-Entry Semaphores, Fence/State FSM &amp; 8x 32-bit Performance Counters</text>
+    <text x="328" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">AXI4FSA (Core Top)</text>
+    <text x="254" y="198" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">MMIO FRONTEND, QUEUE512 &amp; DECODER</text>
+    <text x="800" y="198" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">STATE FSM, 8x PERF COUNTERS &amp; SEMAPHORES</text>
+    <text x="278" y="566" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">8-CHANNEL 64b AXI4 DMA SUBSYSTEM</text>
+    <text x="860" y="566" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">32x32 INT8 FSA COMPUTE ENGINE</text>
+    <text x="356" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="10.8" font-weight="700" fill="#1d4ed8">U0: AXI4 RegNode</text>
+    <text x="356" y="272" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">0x04: Inst Push</text>
+    <text x="356" y="294" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">0x08: State[1:0]</text>
+    <text x="356" y="316" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">0x0C..30: PerfCnt</text>
+    <text x="278" y="288" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">cfg32</text>
+    <text x="434" y="268" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">raw32</text>
+    <text x="434" y="322" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">rd_r</text>
+    <text x="536" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">Q0: RawQ</text>
+    <text x="536" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">Queue512</text>
+    <text x="536" y="284" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">512x 32b</text>
+    <text x="675" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="10.8" font-weight="700" fill="#047857">U1: Dec</text>
+    <text x="675" y="274" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">mx 96b</text>
+    <text x="675" y="296" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#0f172a">dma 128b</text>
+    <text x="675" y="318" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">fence 1w</text>
+    <text x="628" y="276" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w32</text>
+    <text x="722" y="254" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">fnc</text>
+    <text x="722" y="292" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">mx</text>
+    <text x="722" y="328" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">dma</text>
+    <text x="374" y="418" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">Q1: Queue16_DMAInst</text>
+    <text x="374" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">16-Entry x 128-bit</text>
+    <text x="374" y="458" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Decouples DMA Issue</text>
+    <text x="626" y="418" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">Q2: Queue8_MatrixInst</text>
+    <text x="626" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">8-Entry x 96-bit</text>
+    <text x="626" y="458" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">+ Ehr mxAcqFlag</text>
+    <text x="963" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FFP: Global State &amp; 8x PerfCnt</text>
+    <text x="963" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">state[1:0] | enqInstCnt | deqInstCnt</text>
+    <text x="963" y="284" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">execTime, mxActive/Bubble, dmaActive, insts</text>
+    <text x="1271" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="11.8" font-weight="800" fill="#047857">U2: Semaphores</text>
+    <text x="1271" y="274" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">32x 3-bit + busy[31:0]</text>
+    <text x="1271" y="338" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">Acq 0 / Rel 0: Matrix</text>
+    <text x="1271" y="366" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">Acq 1 / Rel 1: DMA Ld</text>
+    <text x="1271" y="394" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">Acq 2 / Rel 2: DMA St</text>
+    <text x="1271" y="458" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">Zero-CPU Tile Sync</text>
+    <text x="1156" y="300" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">acq0..2</text>
+    <text x="1156" y="420" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">rel0..2</text>
+    <text x="1386" y="360" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">rdy0..2</text>
+    <text x="530" y="620" text-anchor="middle" font-family="Consolas, monospace" font-size="12.2" font-weight="800" fill="#0f172a">U3: dma (DMA · 8-Channel 64-bit AXI4)</text>
+    <text x="530" y="656" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">RequestPartitioner (1-&gt;8 Row-Interleaved)</text>
+    <text x="530" y="692" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">8x LoadQueue (16-Entry AR/R -&gt; SPAD)</text>
+    <text x="530" y="724" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#0f172a">8x StoreQueue (8-Entry AccRAM -&gt; AW/W)</text>
+    <text x="530" y="786" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">64 B/c Load + 64 B/c Store Full-Duplex</text>
+    <text x="292" y="666" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">dma128</text>
+    <text x="292" y="770" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sem_r</text>
+    <text x="768" y="646" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">sp_nw8</text>
+    <text x="768" y="718" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">acc_nr8</text>
+    <text x="768" y="796" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">axi8_o</text>
+    <text x="1138" y="620" text-anchor="middle" font-family="Consolas, monospace" font-size="12.2" font-weight="800" fill="#0f172a">U4: fsa (FSA · 32x32 INT8 Compute Core)</text>
+    <text x="1138" y="656" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">MatrixEngineController (8x FSM · 17 Ops)</text>
+    <text x="1138" y="692" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">ScratchPad (8KB) + 2x InputDelayer + SA</text>
+    <text x="1138" y="724" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#0f172a">OutputDelayer + Accumulator + AccRAM (16KB)</text>
+    <text x="1138" y="786" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">1,152 DSP48E2 · 438.3 GOPS @ 214.29 MHz</text>
+    <text x="896" y="646" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">sp_nw8</text>
+    <text x="896" y="718" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">acc_nr8</text>
+    <text x="896" y="792" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">mx96</text>
+    <text x="1380" y="668" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sem_r0</text>
+    <text x="1380" y="770" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">busy</text>
+    <text x="194" y="274" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">auto_config_in (AXI 32b)</text>
+    <text x="194" y="298" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.6" font-weight="700" fill="#475569">From axi_sys_demux / Seq</text>
+    <text x="1466" y="846" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#0f172a">auto_dma_out_0..7</text>
+    <text x="1466" y="872" font-family="Segoe UI, Inter, sans-serif" font-size="8.6" font-weight="700" fill="#475569">8x 64-bit AXI4 -&gt; WideDMA</text>
+    <text x="1466" y="756" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">state / busy / perfCnt</text>
+  </g>
+</svg>
