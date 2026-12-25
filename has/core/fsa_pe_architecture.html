@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FSA v2 Processing Element (PE) — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle {
+    margin: 0 0 16px;
+    font-size: 0.94rem;
+    color: var(--ink-soft);
+  }
+  .meta-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.81rem;
+    margin-top: 10px;
+  }
+  .meta-table th, .meta-table td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .meta-table th {
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 700;
+    width: 17%;
+    white-space: nowrap;
+  }
+
+  .toc {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 16px 22px;
+    margin-bottom: 30px;
+  }
+  .toc-hd {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #334155;
+    margin-bottom: 8px;
+  }
+  .toc-list {
+    margin: 0;
+    padding-left: 18px;
+    columns: 2;
+    column-gap: 36px;
+    font-size: 0.85rem;
+  }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+
+  section.spec-sec {
+    margin-bottom: 36px;
+    scroll-margin-top: 64px;
+  }
+  h2 {
+    font-size: 1.22rem;
+    font-weight: 800;
+    color: #0f172a;
+    border-bottom: 1.5px solid #0f172a;
+    padding-bottom: 6px;
+    margin: 0 0 14px;
+  }
+  h3 {
+    font-size: 1.0rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 22px 0 8px;
+  }
+  h4 {
+    font-size: 0.91rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin: 16px 0 6px;
+  }
+  p {
+    margin: 0 0 11px;
+    text-align: justify;
+  }
+  ul, ol {
+    margin: 0 0 12px;
+    padding-left: 24px;
+  }
+  li { margin-bottom: 5px; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #0f172a;
+  }
+  .eq-block {
+    font-family: var(--mono);
+    font-size: 0.81rem;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--accent);
+    padding: 11px 16px;
+    margin: 10px 0 14px;
+    overflow-x: auto;
+    line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px;
+    margin: 12px 0 16px;
+    font-size: 0.88rem;
+  }
+  .figure-box {
+    border: 1px solid var(--border);
+    background: #ffffff;
+    padding: 14px;
+    margin: 12px 0 16px;
+    overflow-x: auto;
+  }
+  .figure-cap {
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: #334155;
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 18px; }
+  table.spec-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.81rem;
+    line-height: 1.5;
+  }
+  table.spec-tbl caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 6px;
+  }
+  table.spec-tbl th, table.spec-tbl td {
+    border: 1px solid var(--border);
+    padding: 7px 9px;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.spec-tbl th {
+    background: #f1f5f9;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; }
+    .toc-list { columns: 1; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-PE-002</span>
+    <span class="tb-title">FSA v2 Processing Element (PE) — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="FSA_v2_PE_Hardware_Architecture_Specification.html">English HAS</a>
+    <a href="fsa_pe_architecture.html" class="active-lang">Tiếng Việt HAS</a>
+    <a href="LPU_FSA_QKV_PE_Live_Mapper.html">Mô Phỏng Sống 1:1 PE</a>
+    <a href="LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="fsa_pe_architecture.svg">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Flash Systolic Array v2 (FSA v2) — Đặc Tả Phần Tử Xử Lý (Processing Element)</h1>
+    <p class="doc-subtitle">Đặc tả vi kiến trúc cấp RTL chính xác theo chu kỳ, giao diện 10 cổng, thanh ghi trạng thái, bộ giải mã điều khiển, chế độ vận hành, tham số cấu hình và mô hình lập trình cho phần tử xử lý INT8 lưỡng hướng 2D.</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-PE-002</code></td>
+        <th>Phiên bản</th><td><code>2.0 (Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL (Bit-Exact INT8)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>PE</code>, <code>Int8MacUnit</code>, <code>Int8MacCoreBB</code></td>
+        <th>Khối cha</th><td><code>SystolicArray</code> (Lưới 32 × 32)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>PE.scala</code>, <code>PE.sv</code>, <code>Int8MacCoreBB.sv</code>, <code>SystolicArray.scala</code>, <code>ExecutionPlan.scala</code>, <code>MatrixEngineController.scala</code>, <code>ControlGen.scala</code>, <code>InputDelayer.scala</code>, <code>MatrixInstruction.scala</code>, <code>ISA.scala</code>, <code>FSA.scala</code>, <code>Configs.scala</code></td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan và Lý Thuyết Kiến Trúc</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Khối Vi Kiến Trúc 2D</a></li>
+      <li><a href="#sec3">3. Đặc Tả Giao Diện Ngoại Vi và Thanh Ghi Đường Ống Liên PE</a></li>
+      <li><a href="#sec4">4. Đặc Tả Vi Kiến Trúc Nội Bộ</a></li>
+      <li><a href="#sec5">5. Giao Diện Điều Khiển, Tạo Sóng và Tập Lệnh Ma Trận</a></li>
+      <li><a href="#sec6">6. Các Chế Độ Vận Hành và Luồng Thực Thi Theo Chu Kỳ</a></li>
+      <li><a href="#sec7">7. Cấu Hình Phần Cứng, Định Dạng Lệnh 96-Bit và Mô Hình Lập Trình</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+  <!-- ==================== SECTION 1 ==================== -->
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan và Lý Thuyết Kiến Trúc</h2>
+
+    <h3>1.1. Phạm vi và vai trò trong hệ thống</h3>
+    <p>Tài liệu Đặc Tả Kiến Trúc Phần Cứng (HAS) này quy định chi tiết vi kiến trúc, giao diện cổng vào/ra, các phần tử nhớ trạng thái, đường dữ liệu tổ hợp, giao thức điều khiển, các chế độ vận hành và ràng buộc cấu hình của một phần tử xử lý cơ bản (<code>PE[r, c]</code>) trong lõi tính toán ma trận Flash Systolic Array v2 (FSA v2). Trong cấu hình triển khai chuẩn INT8 phục vụ suy luận GPT-2 124M (<i>d</i><sub>model</sub> = 768, <i>n</i><sub>head</sub> = 12, <i>d</i><sub>head</sub> = 64), khối <code>SystolicArray</code> khởi tạo một lưới hai chiều đồng nhất gồm <code>SA_ROWS × SA_COLS = 32 × 32 = 1,024</code> PE giống hệt nhau thông qua cơ chế tái sử dụng định nghĩa phân cấp của Chisel (<code>Definition(new PE(ev))</code> và <code>Instance(peDef)</code> tại <code>SystolicArray.scala:35–36</code>).</p>
+    <p>Một lõi tăng tốc đơn phải xử lý hiệu quả đồng thời hai lớp tác vụ có mô hình luồng dữ liệu hoàn toàn khác biệt trên cùng một mảng phần cứng: (1) phép nhân ma trận dày (Linear QKV, OutProj, FFN Up/Down) với chiều tích lũy <i>K</i> lớn (768 hoặc 3072), đòi hỏi triệt tiêu hoàn toàn chu kỳ dừng nạp trọng số giữa các <i>K</i>-tile liên tiếp; và (2) FlashAttention-2 tích hợp trực tiếp trong mảng, bao gồm tính điểm tương quan <i>S</i> = <i>Q</i>·<i>K</i><sup>T</sup>, trích xuất cực đại theo hàng <i>m</i> = rowmax(<i>S</i>), tính hàm mũ cơ số 2 <i>P</i> = 2<sup>(<i>S</i> − <i>m</i>)·scale</sup>, cộng tổng mẫu số <i>L</i> = rowsum(<i>P</i>), và nhân ma trận giá trị <i>O</i> = <i>P</i>·<i>V</i> mà không ghi trung gian <i>S</i> hay <i>P</i> ra bộ nhớ ngoài.</p>
+
+    <h3>1.2. Ba cơ chế kiến trúc cốt lõi</h3>
+    <p>Để hợp nhất phép nhân ma trận dày và FlashAttention-2 trực tuyến trên một cấu trúc PE gọn nhẹ và đạt tần số hoạt động cao, FSA v2 kết hợp ba cơ chế kiến trúc sau:</p>
+    <ol>
+      <li><strong>Thực thi giữ trọng số tại chỗ (Weight-Stationary trên <code>FF2: reg_0</code>):</strong> Mỗi <code>PE[r, c]</code> khóa một toán hạng 8-bit có dấu (trọng số <i>W</i>[<i>k</i>][<i>r</i>, <i>c</i>] trong GEMM, phần tử truy vấn <i>Q</i>[<i>r</i>, <i>c</i>] trong Attention Score, hoặc xác suất <i>P</i>[<i>r</i>, <i>c</i>] trong Attention Value) tại thanh ghi <code>reg_0</code> trong suốt 32 chu kỳ tính toán của một khối tile. Dòng dữ liệu đầu vào <i>A</i>, <i>K</i> hoặc <i>V</i> truyền ngang từ trái sang phải, còn tổng tích lũy cục bộ 32-bit truyền theo chiều dọc qua các hàng. Cơ chế này giảm 32 lần băng thông đọc trọng số so với kiến trúc giữ đầu ra tại chỗ.</li>
+      <li><strong>Đệm đôi trọng số tách rời (Shadow Double-Buffering trên <code>FF1: regShadow</code> và bus trọng số riêng):</strong> Trong kiến trúc Weight-Stationary cổ điển (FSA v1), nạp trọng số dùng chung đường ngang <code>l_input</code> / <code>r_output</code> với dòng Activation (<code>load_reg_li = 1</code>), buộc quá trình MAC phải dừng 32 chu kỳ sau mỗi <i>K</i>-tile để nạp trọng số mới — giới hạn lưu lượng Prefill ở 64 chu kỳ/<i>K</i>-tile (hiệu suất mảng dưới 50%). FSA v2 tách rời hoàn toàn việc nạp trọng số bằng thanh ghi bóng 8-bit <code>regShadow</code> nối với một bus riêng (<code>w_input</code> → <code>w_output</code>), được cấp dữ liệu từ cổng đọc thứ hai của ScratchPad (<code>spRAM.fullRead(1)</code> qua <code>wInputDelayer</code>). Trong khi <code>FF2</code> cung cấp <i>W</i>[<i>k</i>] cho phép nhân suốt 32 chu kỳ MAC, <code>FF1</code> đồng thời dịch chuyển toàn bộ <i>W</i>[<i>k</i>+1] dọc theo hàng. Ở nhịp đầu tiên của tile tiếp theo, xung 1 chu kỳ <code>swap_shadow</code> chuyển đầu vào bộ nhân sang đọc trực tiếp từ <code>FF1</code> đồng thời chép <code>FF1 → FF2</code> tại cạnh lên clock, đạt tốc độ duy trì chính xác <strong>32.0 chu kỳ mỗi <i>K</i>-tile</strong> (~95% hiệu suất PE) với 0 chu kỳ trống.</li>
+      <li><strong>Tích lũy dọc lưỡng hướng 2D (Chiều xuống <code>↓</code> và chiều lên <code>↑</code>):</strong> Phía trên hàng <code>r = 0</code> là dãy 32 đơn vị so sánh <code>CMP[0..31]</code> đảm nhiệm tìm cực đại theo hàng, che mặt nạ nhân quả và phát hằng số Softmax; phía dưới hàng <code>r = 31</code> là <code>OutputDelayer</code>, <code>Accumulator</code> và <code>AccRAM</code>. Trong GEMM và Attention Value (<i>O</i> = <i>P</i>·<i>V</i>), tổng tích lũy chảy từ trên xuống dưới (<code>u_input ↓ d_output</code>). Trong Attention Score (<i>S</i> = <i>Q</i>·<i>K</i><sup>T</sup>), PE đảo ngược chiều tích lũy từ dưới lên trên (<code>acc_ui = 0</code>: <code>d_input ↑ u_output</code>). Chiều tích lũy đi lên cho phép thực hiện chia 2 lượt cho <i>d</i><sub>head</sub> = 64 bằng cách đọc trực tiếp nửa điểm <i>S</i><sub>0</sub> từ <code>AccRAM</code> đẩy ngược lên hàng <code>r = 31</code>, đồng thời đưa kết quả <i>S</i> hoàn chỉnh chạm ngay dãy <code>CMP</code> ở đỉnh mảng để cập nhật cực đại hàng tức thì, sau đó dội ngược xuống lại mảng PE để thực hiện Softmax tại chỗ bên trong 1,024 PE.</li>
+    </ol>
+
+    <h3>1.3. Quy luật đồng bộ hai tốc độ truyền ngang (1 cyc/cột và 2 cyc/cột)</h3>
+    <p>Một tính chất thời gian nền tảng của lưới Systolic FSA v2 là tín hiệu điều khiển và dòng Activation truyền ngang ở vận tốc <strong>1 chu kỳ trên mỗi cột</strong>, trong khi dữ liệu trọng số bóng truyền ngang ở vận tốc <strong>2 chu kỳ trên mỗi cột</strong>. Sự chênh lệch này xuất phát trực tiếp từ số tầng Flip-Flop trên mỗi đường truyền trong <code>PE.scala</code> và <code>SystolicArray.scala:47–74</code>:</p>
+    <div class="eq-block">
+      Đường điều khiển và Activation (1 FF mỗi cột — chỉ có Pipe ngoài PE):<br/>
+      &nbsp;&nbsp;PE[r, c].in_ctrl ──(tổ hợp 0c)──&gt; PE[r, c].out_ctrl ──[Pipe(1c)]──&gt; PE[r, c+1].in_ctrl<br/>
+      &nbsp;&nbsp;PE[r, c].l_input ──(M4 = 0, 0c)──&gt; PE[r, c].r_output ──[Pipe(1c)]──&gt; PE[r, c+1].l_input<br/>
+      &nbsp;&nbsp;Chu kỳ tới PE[r, c]: &nbsp;T<sub>ctrl</sub>(r, c) = T<sub>start</sub> + r + c<br/><br/>
+      Đường nạp trọng số bóng (2 FF mỗi cột — gồm FF1 trong PE và Pipe ngoài PE):<br/>
+      &nbsp;&nbsp;PE[r, c].w_input ──[FF1: regShadow (1c)]──&gt; PE[r, c].w_output ──[Pipe(1c)]──&gt; PE[r, c+1].w_input<br/>
+      &nbsp;&nbsp;Chu kỳ phần tử thứ s ∈ [0..31] tới PE[r, c].w_input: &nbsp;T<sub>W</sub>(r, c, s) = 1 + r + 2·c + s
+    </div>
+    <p>Vì ScratchPad đọc các cột trọng số theo chiều địa chỉ giảm dần (<code>stride = -1</code> từ cột 31 về cột 0, nên chỉ số dòng <i>s</i> mang phần tử đích cho cột <code>colDest = 31 − s</code>), hiệu vận tốc đúng bằng 1 chu kỳ/cột làm mỗi cột <i>c</i> chốt chính xác phần tử đích của mình đúng vào chu kỳ thứ 32 của cửa sổ <code>load_shadow</code>. Tại <code>PE[r, c]</code>, sóng nghiêng <code>load_shadow</code> kéo dài từ <code>T = 1 + r + c</code> đến chu kỳ cuối <code>T<sub>last</sub> = 32 + r + c</code>. Thay <code>T<sub>last</sub></code> vào phương trình đường trọng số ta thu được:</p>
+    <div class="eq-block">
+      s<sub>last</sub> = T<sub>last</sub> − 1 − r − 2·c = (32 + r + c) − 1 − r − 2·c = 31 − c<br/>
+      colDest(s<sub>last</sub>) = 31 − s<sub>last</sub> = 31 − (31 − c) = c &nbsp;&nbsp;(khớp chính xác cho mọi r, c ∈ [0..31])
+    </div>
+    <p>Do đó, mặc dù phần tử trọng số đầu tiên <code>W[0][r, 31]</code> cần <code>2 × 31 = 62</code> chu kỳ để truyền từ cột 0 tới cột 31 (chạm <code>PE[0, 31].w_input</code> tại <code>T = 63</code>, trong khi sóng điều khiển <code>load_shadow</code> đã chạm cột 31 từ <code>T = 32</code>), nó vẫn cập bến đúng vào chu kỳ thứ 32 của cửa sổ chốt tại cột 31 và được chuyển vào <code>FF2</code> ở <code>T = 64</code> đồng bộ tuyệt đối với nhịp Activation <code>m = 0</code>. Nếu bỏ tầng <code>Pipe(1c)</code> ngoài PE thì đường tổ hợp dài 32 cột sẽ vi phạm timing; ngược lại nếu bỏ tầng <code>FF1</code> trong PE thì trọng số sẽ di chuyển cùng tốc độ 1 cyc/cột với điều khiển khiến toàn bộ 32 cột chốt cùng một giá trị <code>W[r, 0]</code>. Tỉ lệ truyền 2:1 vừa là điều kiện cần để đóng timing tần số cao, vừa là điều kiện toán học duy nhất để nạp trọng số kiểu sóng nghiêng không có chu kỳ trống.</p>
+  </section>
+
+  <!-- ==================== SECTION 2 ==================== -->
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Khối Vi Kiến Trúc 2D</h2>
+    <p>Hình 2.1 trình bày sơ đồ mạch mức RTL đầy đủ 4 hướng của một phần tử xử lý <code>PE[r, c]</code> ánh xạ trực tiếp 1:1 từ <code>PE.scala:39–162</code> và <code>Int8MacCoreBB.sv:1–97</code>. Vị trí các cổng phản ánh chính xác tô-pô lưới Systolic 2D: các bus dịch ngang và điều khiển đi vào từ láng giềng bên trái <code>PE[r, c-1]</code> và đi ra sang láng giềng bên phải <code>PE[r, c+1]</code>; đường tích lũy chiều xuống đi vào từ hàng trên <code>PE[r-1, c]</code> và đi ra hàng dưới <code>PE[r+1, c]</code>; đường tích lũy chiều lên đi vào từ hàng dưới <code>PE[r+1, c]</code> và đi ra hàng trên <code>PE[r-1, c]</code>. Năm thanh ghi đường ống 1 chu kỳ liên PE (<code>pipe_no_reset</code>) nằm ngay ngoài ranh giới PE trong <code>SystolicArray.scala</code> và được đặc tả tại Mục 3.2.</p>
+    <div class="figure-box">
+<svg id="svg-pe-arch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="176" y="132" width="1308" height="716" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="214" y="182" width="492" height="316" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="760" y="182" width="684" height="574" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 36 250 L 244 250" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 388 232 L 1624 232" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 410 232 L 410 380 L 438 380" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <circle cx="410" cy="232" r="3.6" fill="#1d4ed8"/>
+    <path d="M 734 232 L 734 358 L 804 358" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <circle cx="734" cy="232" r="3.6" fill="#1d4ed8"/>
+    <path d="M 508 406 L 552 406" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 688 406 L 804 406" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 716 406 L 716 268 L 1182 268 L 1182 438 L 1258 438" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <circle cx="716" cy="406" r="3.5" fill="#0f172a"/>
+    <path d="M 876 382 L 952 382" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 36 500 L 952 500" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 392 500 L 392 434 L 438 434" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <circle cx="392" cy="500" r="3.5" fill="#0f172a"/>
+    <path d="M 920 500 L 920 312 L 1198 312 L 1198 480 L 1258 480" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <circle cx="920" cy="500" r="3.5" fill="#0f172a"/>
+    <path d="M 1330 457 L 1624 457" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 748 56 L 748 572 L 804 572" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 748 572 L 508 572 L 508 690 L 536 690" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <circle cx="748" cy="572" r="3.6" fill="#0f172a"/>
+    <path d="M 748 572 L 748 688 L 1224 688 L 1224 632 L 1258 632" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 782 916 L 782 622 L 804 622" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 782 718 L 1240 718 L 1240 334 L 1258 334" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+    <circle cx="782" cy="718" r="3.5" fill="#0f172a"/>
+    <path d="M 876 596 L 952 596" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 692 666 L 904 666 L 904 632 L 952 632" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1162 500 L 1212 500 L 1212 292 L 1258 292" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 1212 500 L 1212 590 L 1258 590" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <circle cx="1212" cy="500" r="3.8" fill="#0f172a"/>
+    <path d="M 1330 311 L 1386 311 L 1386 56" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1330 609 L 1386 609 L 1386 916" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 36 804 L 1624 804" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 473 335 L 473 360" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 840 311 L 840 338" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 840 529 L 840 554" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1294 251 L 1294 274" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1294 395 L 1294 420" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1294 547 L 1294 572" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="220" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="526" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="196" y="120" width="112" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FF1" data-kind="FF" data-nin="1" data-box="244,224,144,84" x="244" y="224" width="144" height="84" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2.0"/>
+    <polygon points="244,288 254,294 244,300" fill="none" stroke="#1e293b" stroke-width="1.4"/>
+    <polygon data-gate="M1" data-kind="MUX" data-nin="2" data-sel="top" data-box="438,354,70,104" points="438,354 508,366 508,446 438,458" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+    <rect data-gate="FF2" data-kind="FF" data-nin="1" data-box="552,364,136,84" x="552" y="364" width="136" height="84" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2.0"/>
+    <polygon points="552,428 562,434 552,440" fill="none" stroke="#1e293b" stroke-width="1.4"/>
+    <rect data-gate="FF3" data-kind="FF" data-nin="1" data-box="536,648,156,84" x="536" y="648" width="156" height="84" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+    <polygon points="536,712 546,718 536,724" fill="none" stroke="#1e293b" stroke-width="1.4"/>
+    <polygon data-gate="M2" data-kind="MUX" data-nin="2" data-sel="top" data-box="804,332,72,100" points="804,332 876,344 876,420 804,432" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon data-gate="M3" data-kind="MUX" data-nin="2" data-sel="top" data-box="804,548,72,96" points="804,548 876,560 876,632 804,644" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="4" data-box="952,354,210,296" x="952" y="354" width="210" height="296" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <polygon data-gate="M6" data-kind="MUX" data-nin="2" data-sel="top" data-box="1258,268,72,86" points="1258,268 1330,280 1330,342 1258,354" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+    <polygon data-gate="M4" data-kind="MUX" data-nin="2" data-sel="top" data-box="1258,414,72,86" points="1258,414 1330,426 1330,488 1258,500" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+    <polygon data-gate="M5" data-kind="MUX" data-nin="2" data-sel="top" data-box="1258,566,72,86" points="1258,566 1330,578 1330,640 1258,652" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D Processing Element (PE) Architecture (PE.scala + Int8MacCoreBB.sv · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Weight / Shadow (8b)</text>
+    <text x="244" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Activation A (8b) &amp; Partial Sum (32b ↓/↑)</text>
+    <text x="550" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Control (PECtrl 13-bit)</text>
+    <text x="252" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">PE [r, c]</text>
+    <text x="230" y="204" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">WEIGHT &amp; SHADOW STORAGE</text>
+    <text x="778" y="204" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">COMPUTE &amp; 2D ROUTING</text>
+    <text x="24" y="164" font-family="Segoe UI, Inter, sans-serif" font-size="10.5" font-weight="800" fill="#64748b">FROM PE[r, c-1] (LEFT)</text>
+    <text x="1504" y="164" font-family="Segoe UI, Inter, sans-serif" font-size="10.5" font-weight="800" fill="#64748b">TO PE[r, c+1] (RIGHT)</text>
+    <text x="316" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="11.8" font-weight="800" fill="#1d4ed8">FF1: regShadow</text>
+    <text x="316" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#334155">8-bit (Shadow Reg)</text>
+    <text x="316" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#047857">EN: load_shadow</text>
+    <text x="472" y="401" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#0f172a">M1</text>
+    <text x="472" y="419" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#475569">MUX</text>
+    <text x="446" y="384" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">0</text>
+    <text x="446" y="438" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">1</text>
+    <text x="620" y="390" text-anchor="middle" font-family="Consolas, monospace" font-size="11.8" font-weight="800" fill="#0f172a">FF2: reg</text>
+    <text x="620" y="410" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#334155">8-bit (Stationary)</text>
+    <text x="620" y="430" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#047857">EN: swap/load</text>
+    <text x="614" y="674" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">FF3: expReg</text>
+    <text x="614" y="694" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">32b + clamped13</text>
+    <text x="614" y="714" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">Softmax only</text>
+    <text x="838" y="378" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#1d4ed8">M2</text>
+    <text x="838" y="396" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">in_a</text>
+    <text x="812" y="363" font-family="Consolas, monospace" font-size="9.5" font-weight="800" fill="#1d4ed8">1</text>
+    <text x="812" y="410" font-family="Consolas, monospace" font-size="9.5" font-weight="800" fill="#0f172a">0</text>
+    <text x="838" y="592" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#0f172a">M3</text>
+    <text x="838" y="610" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#475569">in_c</text>
+    <text x="812" y="576" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">1</text>
+    <text x="812" y="626" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">0</text>
+    <text x="1057" y="396" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="800" fill="#0f172a">U1: Int8MacCoreBB</text>
+    <text x="1057" y="424" text-anchor="middle" font-family="Consolas, monospace" font-size="10.8" font-weight="700" fill="#1d4ed8">out = in_a × in_b + in_c</text>
+    <text x="1057" y="454" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#334155">INT8 × INT8 → INT32 MAC</text>
+    <text x="1057" y="534" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#334155">32-bit EXP_ADD (Sat.)</text>
+    <text x="1057" y="558" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#334155">1-cyc Local LUT EXP2</text>
+    <text x="962" y="386" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">in_a</text>
+    <text x="962" y="502" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">in_b</text>
+    <text x="962" y="600" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">in_c</text>
+    <text x="962" y="636" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#475569">in_exp</text>
+    <text x="1152" y="504" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">out_mac</text>
+    <text x="1292" y="314" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#0f172a">M6</text>
+    <text x="1266" y="295" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#0f172a">1</text>
+    <text x="1266" y="337" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#0f172a">0</text>
+    <text x="1292" y="460" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#0f172a">M4</text>
+    <text x="1266" y="441" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#1d4ed8">1</text>
+    <text x="1266" y="483" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#0f172a">0</text>
+    <text x="1292" y="612" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#0f172a">M5</text>
+    <text x="1266" y="593" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#0f172a">1</text>
+    <text x="1266" y="635" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#0f172a">0</text>
+    <text x="166" y="240" text-anchor="end" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#1d4ed8">w_input[7:0]</text>
+    <text x="1500" y="222" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#1d4ed8">w_output[7:0]</text>
+    <text x="560" y="220" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1d4ed8">regShadow (shift right)</text>
+    <text x="774" y="424" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#0f172a">reg</text>
+    <text x="900" y="372" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#1d4ed8">in_a</text>
+    <text x="166" y="490" text-anchor="end" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#0f172a">l_input[7:0]</text>
+    <text x="218" y="518" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#0f172a">Activation A (from left PE)</text>
+    <text x="1500" y="447" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#0f172a">r_output[7:0]</text>
+    <text x="760" y="80" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#0f172a">u_input[31:0] ↓</text>
+    <text x="760" y="98" font-family="Segoe UI, Inter, sans-serif" font-size="10" font-weight="700" fill="#475569">From PE[r-1, c] above (GEMM)</text>
+    <text x="794" y="886" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#0f172a">d_input[31:0] ↑</text>
+    <text x="794" y="904" font-family="Segoe UI, Inter, sans-serif" font-size="10" font-weight="700" fill="#475569">From PE[r+1, c] below (Attn Score)</text>
+    <text x="914" y="586" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#0f172a">in_c</text>
+    <text x="844" y="656" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#475569">expReg/13b</text>
+    <text x="1400" y="80" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#0f172a">u_output[31:0] ↑</text>
+    <text x="1400" y="98" font-family="Segoe UI, Inter, sans-serif" font-size="10" font-weight="700" fill="#475569">To PE[r-1, c] above (Attn Score)</text>
+    <text x="1400" y="886" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#0f172a">d_output[31:0] ↓</text>
+    <text x="1400" y="904" font-family="Segoe UI, Inter, sans-serif" font-size="10" font-weight="700" fill="#475569">To PE[r+1, c] below (GEMM/Value)</text>
+    <text x="166" y="794" text-anchor="end" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#047857">in_ctrl[12:0]</text>
+    <text x="1500" y="794" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#047857">out_ctrl[12:0]</text>
+    <text x="480" y="792" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#047857">PECtrl pass-through (io.out_ctrl := io.in_ctrl)</text>
+    <text x="473" y="330" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#047857">swap/load</text>
+    <text x="840" y="306" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="800" fill="#047857">swap_shadow</text>
+    <text x="840" y="524" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#047857">acc_ui</text>
+    <text x="1294" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">mac &amp;&amp; !acc_ui</text>
+    <text x="1294" y="390" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">load_reg_li</text>
+    <text x="1294" y="542" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">mac &amp;&amp; acc_ui</text>
+  </g>
+</svg>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D chuẩn 4 hướng của 1 Processing Element (PE.scala + Int8MacCoreBB.sv, FSA v2).</div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3 ==================== -->
+  <section class="spec-sec" id="sec3">
+    <h2>3. Đặc Tả Giao Diện Ngoại Vi và Thanh Ghi Đường Ống Liên PE</h2>
+
+    <h3>3.1. Đặc tả danh sách cổng vào/ra</h3>
+    <p>Ở mức mã nguồn Chisel (<code>PE.scala:43–55</code>), cả mười cổng giao tiếp của PE đều được khai báo theo chuẩn <code>Valid[T]</code> cùng một chân xung nhịp đồng bộ <code>clock</code> (module <code>PE</code> không có chân reset). Khi tổng hợp xuống SystemVerilog (<code>PE.sv:46–85</code>), trình biên dịch CIRCT tự động lược bỏ tín hiệu <code>.valid</code> của bốn cổng dữ liệu đầu vào (<code>u_input</code>, <code>d_input</code>, <code>l_input</code>, <code>w_input</code>) do mọi điều kiện cho phép ghi thanh ghi và bật hợp lệ đầu ra đều phụ thuộc duy nhất vào tín hiệu <code>io_in_ctrl_valid</code> (tên nội bộ <code>fire</code>). Tại các biên ngoài của mảng trong <code>SystolicArray.scala:55–91</code>, các vector dữ liệu <code>pe_data</code>, <code>w_data</code> và <code>bottom_data</code> được gắn cứng <code>.valid := true.B</code>.</p>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 3.1 — Đặc tả đầy đủ các cổng I/O của module PE (PE.scala:43–55, PE.sv:46–85).</caption>
+        <thead>
+          <tr>
+            <th>Cạnh</th>
+            <th>Tên cổng RTL</th>
+            <th>Chiều</th>
+            <th>Độ rộng</th>
+            <th>Kiểu dữ liệu</th>
+            <th>Kết nối trong lưới (<code>SystolicArray.scala</code>)</th>
+            <th>Biểu thức <code>.valid</code> và chức năng</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Toàn cục</td>
+            <td><code>clock</code></td>
+            <td>IN</td>
+            <td>1</td>
+            <td>Clock</td>
+            <td>Miền xung nhịp FSA (214–250 MHz)</td>
+            <td>Xung nhịp cạnh lên đồng bộ cho toàn bộ 62 Flip-Flop nội bộ. Không có chân reset bên trong <code>PE</code>.</td>
+          </tr>
+          <tr>
+            <td>Trái</td>
+            <td><code>io_w_input_bits</code></td>
+            <td>IN</td>
+            <td>8</td>
+            <td>INT8 có dấu</td>
+            <td><code>c = 0</code>: <code>wInputDelayer.out(r)</code><br/><code>c &gt; 0</code>: <code>Pipe(PE[r, c-1].w_output)</code></td>
+            <td>Đầu vào dòng trọng số bóng nạp vào <code>FF1: regShadow</code>. Hoạt động song song không xung đột với <code>l_input</code>.</td>
+          </tr>
+          <tr>
+            <td>Trái</td>
+            <td><code>io_l_input_bits</code></td>
+            <td>IN</td>
+            <td>8</td>
+            <td>INT8 có dấu</td>
+            <td><code>c = 0</code>: <code>inputDelayer.out(r)</code><br/><code>c &gt; 0</code>: <code>Pipe(PE[r, c-1].r_output)</code></td>
+            <td>Đầu vào toán hạng ngang chính mang Activation <i>A</i>, khóa <i>K</i>, giá trị <i>V</i>, hằng số (<code>ONE</code>, <code>AttentionScale</code>), hoặc trọng số chế độ v1 (<code>load_reg_li</code>). Nối thẳng tới <code>U1.in_b</code>.</td>
+          </tr>
+          <tr>
+            <td>Trái</td>
+            <td><code>io_in_ctrl</code><br/>(<code>valid</code> + 13b)</td>
+            <td>IN</td>
+            <td>14</td>
+            <td><code>Valid[PECtrl]</code></td>
+            <td><code>c = 0</code>: <code>peCtrlD1(r)</code> (<code>FSA.scala:150</code>)<br/><code>c &gt; 0</code>: <code>Pipe(PE[r, c-1].out_ctrl)</code></td>
+            <td>Bus điều khiển chính. Khi <code>io_in_ctrl_valid == 0</code>, toàn bộ thanh ghi giữ nguyên trạng thái và cả năm tín hiệu <code>.valid</code> đầu ra kéo về <code>0</code>.</td>
+          </tr>
+          <tr>
+            <td>Phải</td>
+            <td><code>io_w_output</code><br/>(<code>valid</code> + 8b)</td>
+            <td>OUT</td>
+            <td>9</td>
+            <td><code>Valid[INT8]</code></td>
+            <td><code>c &lt; 31</code>: qua <code>Pipe(1c)</code> → <code>PE[r, c+1].w_input</code><br/><code>c = 31</code>: không nối</td>
+            <td><code>bits = regShadow</code>; <code>valid = fire &amp;&amp; load_shadow</code>.<br/>Dịch byte trọng số bóng cũ sang phải tạo thành chuỗi dịch 2 FF/cột.</td>
+          </tr>
+          <tr>
+            <td>Phải</td>
+            <td><code>io_r_output</code><br/>(<code>valid</code> + 8b)</td>
+            <td>OUT</td>
+            <td>9</td>
+            <td><code>Valid[INT8]</code></td>
+            <td><code>c &lt; 31</code>: qua <code>Pipe(1c)</code> → <code>PE[r, c+1].l_input</code><br/><code>c = 31</code>: không nối</td>
+            <td><code>bits = load_reg_li ? reg_0 : l_input</code>;<br/><code>valid = fire &amp;&amp; (load_reg_li || flow_lr)</code>.<br/>Chuyển tiếp Activation ngang (hoặc trọng số v1) sang cột <code>c + 1</code>.</td>
+          </tr>
+          <tr>
+            <td>Phải</td>
+            <td><code>io_out_ctrl</code><br/>(<code>valid</code> + 13b)</td>
+            <td>OUT</td>
+            <td>14</td>
+            <td><code>Valid[PECtrl]</code></td>
+            <td><code>c &lt; 31</code>: qua <code>Pipe(1c)</code> → <code>PE[r, c+1].in_ctrl</code><br/><code>c = 31</code>: không nối</td>
+            <td><code>io.out_ctrl := io.in_ctrl</code> (nối thẳng tổ hợp 0 chu kỳ trong PE; độ trễ 1 chu kỳ/cột nằm ở thanh ghi <code>Pipe</code> ngoài PE).</td>
+          </tr>
+          <tr>
+            <td>Trên ↓</td>
+            <td><code>io_u_input_bits</code></td>
+            <td>IN</td>
+            <td>32</td>
+            <td>INT32 có dấu</td>
+            <td><code>r = 0</code>: <code>Pipe(CMP[c].d_output)</code><br/><code>r &gt; 0</code>: <code>Pipe(PE[r-1, c].d_output)</code></td>
+            <td>Đầu vào tích lũy và phát quảng bá chiều xuống: nhận <code>0</code> từ <code>CMP</code> trong GEMM, tổng cục bộ từ hàng <code>r − 1</code>, hoặc <i>S</i>, <code>−max</code>, <code>oldMax − newMax</code> khi chạy Softmax.</td>
+          </tr>
+          <tr>
+            <td>Trên ↑</td>
+            <td><code>io_u_output</code><br/>(<code>valid</code> + 32b)</td>
+            <td>OUT</td>
+            <td>33</td>
+            <td><code>Valid[INT32]</code></td>
+            <td><code>r = 0</code>: qua <code>Pipe(1c)</code> → <code>CMP[c].d_input</code><br/><code>r &gt; 0</code>: qua <code>Pipe(1c)</code> → <code>PE[r-1, c].d_input</code></td>
+            <td><code>bits = (mac &amp;&amp; !acc_ui) ? out_mac : d_input</code>;<br/><code>valid = fire &amp;&amp; ((mac &amp;&amp; !acc_ui) || flow_du)</code>.<br/>Đẩy tổng tích lũy ngược lên trên hướng tới dãy <code>CMP</code> trong Attention Score.</td>
+          </tr>
+          <tr>
+            <td>Dưới ↓</td>
+            <td><code>io_d_output</code><br/>(<code>valid</code> + 32b)</td>
+            <td>OUT</td>
+            <td>33</td>
+            <td><code>Valid[INT32]</code></td>
+            <td><code>r &lt; 31</code>: qua <code>Pipe(1c)</code> → <code>PE[r+1, c].u_input</code><br/><code>r = 31</code>: qua <code>Pipe(1c)</code> → <code>acc_out(c)</code></td>
+            <td><code>bits = (mac &amp;&amp; acc_ui) ? out_mac : u_input</code>;<br/><code>valid = fire &amp;&amp; ((mac &amp;&amp; acc_ui) || flow_ud)</code>.<br/>Đẩy kết quả MAC đi xuống (GEMM, Attention Value, tổng hàng <i>L</i>) hoặc xả thẳng tới <code>OutputDelayer</code> và <code>AccRAM</code>.</td>
+          </tr>
+          <tr>
+            <td>Dưới ↑</td>
+            <td><code>io_d_input_bits</code></td>
+            <td>IN</td>
+            <td>32</td>
+            <td>INT32 có dấu</td>
+            <td><code>r = 31</code>: <code>io.bottom_data(c)</code> (<code>AccRAM</code>)<br/><code>r &lt; 31</code>: <code>Pipe(PE[r+1, c].u_output)</code></td>
+            <td>Đầu vào tích lũy chiều lên: đưa <i>S</i><sub>0</sub> từ <code>AccRAM</code> vào hàng 31 ở Pass 2 của <i>d</i><sub>head</sub> = 64 Attention Score, hoặc đưa 0 ở Pass 1.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3.2. Các tầng thanh ghi đường ống liên PE (<code>pipe_no_reset</code>)</h3>
+    <p>Trong <code>SystolicArray.scala:39–41</code>, cả năm kênh đầu ra của mỗi PE (<code>out_ctrl</code>, <code>r_output</code>, <code>w_output</code>, <code>d_output</code>, <code>u_output</code>) trước khi sang PE kế tiếp đều đi qua một tầng thanh ghi 1 chu kỳ khởi tạo bằng hàm <code>pipe_no_reset(in) = withReset(false.B) { Pipe(in) }</code>. Năm tầng đường ống biên này bổ sung <code>14 + 9 + 9 + 33 + 33 = 98</code> Flip-Flop mỗi PE (~100,352 Flip-Flop trên toàn lưới 32×32) và đảm nhiệm ba vai trò kỹ thuật quan trọng:</p>
+    <ul>
+      <li><strong>Cô lập đường găng theo từng bước đơn:</strong> Mọi đường mạch tổ hợp xuyên qua PE — đặc biệt là đường nhân-cộng INT8×INT8→INT32 trong <code>U1</code> qua bộ chọn <code>M5</code>/<code>M6</code> — đều kết thúc tại một Flip-Flop chuyên dụng ngay biên PE láng giềng, giữ độ trễ đường găng không phụ thuộc vào kích thước mảng.</li>
+      <li><strong>Loại bỏ mạng phân phối Reset trên ~100 nghìn Flip-Flop:</strong> Việc không gắn chân reset lên các thanh ghi đường ống dữ liệu và điều khiển biên giúp triệt tiêu nghẽn định tuyến reset toàn chip. Khi reset hệ thống, <code>MatrixEngineController</code> xóa toàn bộ cờ FSM về <code>0</code> và đẩy <code>pe_ctrl.valid = 0</code> quét sạch cả 32 cột trong 32 chu kỳ. Chỉ chuỗi điều khiển của hàng <code>CMP</code> có trạng thái lưu giữ mới giữ nguyên reset tường minh (<code>SystolicArray.scala:46</code>).</li>
+      <li><strong>Lập lịch tĩnh không tín hiệu phản áp (Backpressure-Free):</strong> Lưới PE không có đường bắt tay ngược <code>ready</code> theo cả hai chiều. Mọi xung đột tài nguyên giữa các lệnh gối đầu đều được giải quyết tĩnh ngay tại đầu vào mảng bởi <code>MatrixEngineController</code> thông qua cờ <code>conflictFree</code>, loại bỏ hoàn toàn đường dừng toàn cục trải dài qua 1,024 PE.</li>
+    </ul>
+  </section>
+
+  <!-- ==================== SECTION 4 ==================== -->
+  <section class="spec-sec" id="sec4">
+    <h2>4. Đặc Tả Vi Kiến Trúc Nội Bộ</h2>
+
+    <h3>4.1. Các thanh ghi trạng thái nội bộ</h3>
+    <p>Mỗi PE chứa năm thanh ghi nội bộ với tổng cộng <strong>62 Flip-Flop</strong> (<code>PE.scala:59–122</code>, <code>PE.sv:75–121</code>). Toàn bộ năm thanh ghi đều lấy mẫu theo cạnh lên <code>posedge clock</code>, không có chân reset, và giữ nguyên giá trị cũ khi <code>io_in_ctrl_valid == 0</code> hoặc điều kiện cho phép ghi bằng <code>0</code>. Bảng 4.1 mô tả chính xác bản đồ thanh ghi, độ rộng bit, mức độ ưu tiên ghi và phương trình trạng thái kế tiếp.</p>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 4.1 — Đặc tả các thanh ghi trạng thái nội bộ của 1 PE (62 Flip-Flop/PE; PE.sv:75–121).</caption>
+        <thead>
+          <tr>
+            <th>Ký hiệu</th>
+            <th>Tên RTL</th>
+            <th>Độ rộng</th>
+            <th>Điều kiện ghi &amp; Thứ tự ưu tiên</th>
+            <th>Phương trình trạng thái kế tiếp và chức năng</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>FF1</code></td>
+            <td><code>regShadow</code></td>
+            <td>8-bit</td>
+            <td><code>fire &amp;&amp; load_shadow</code><br/>(độc lập với <code>FF2</code>/<code>FF3</code>)</td>
+            <td><code>regShadow &lt;= io_w_input_bits</code>.<br/>Thanh ghi bóng đệm trọng số kiêm tầng dịch ngang 1 chu kỳ. Lưu trữ trước <i>W</i>[<i>k</i>+1] (hoặc <i>Q</i><sub>1</sub> cho Pass 2 Attention) mà không ảnh hưởng phép tính hiện hành trên <code>FF2</code>.</td>
+          </tr>
+          <tr>
+            <td><code>FF2</code></td>
+            <td><code>reg_0</code></td>
+            <td>8-bit</td>
+            <td>Trong khối <code>if (fire)</code> theo 4 mức ưu tiên:<br/>1. <code>load_reg_li</code><br/>2. <code>swap_shadow</code><br/>3. <code>load_reg_ui</code><br/>4. <code>out_exp2 &amp;&amp; !exp2Done</code></td>
+            <td>1. <code>io_l_input_bits</code> (nạp trọng số chế độ v1)<br/>2. <code>regShadow</code> (chuyển trọng số từ thanh ghi bóng trong 1 chu kỳ)<br/>3. <code>sat8(io_u_input_bits)</code> (kẹp bão hòa có dấu về <code>[-128, +127]</code>)<br/>4. <code>macUnit.out_elemType</code> (ghi xác suất Softmax 8-bit <i>P</i> ∈ [0, 127])<br/><em>Tối ưu timing FSA v2:</em> Loại bỏ hoàn toàn nhánh chết <code>update_reg → reg_0</code> đối với cấu hình INT8 (<code>HasExpClampedIO</code>), cắt đường găng từ bộ nhân tới mạch kẹp bão hòa 8-bit trên toàn bộ 1,024 PE.</td>
+          </tr>
+          <tr>
+            <td><code>FF3a</code></td>
+            <td><code>expReg</code></td>
+            <td>32-bit</td>
+            <td>Khi <code>fire &amp;&amp; !load_reg_li &amp;&amp; !swap_shadow</code>:<br/>1. <code>load_reg_ui</code><br/>2. <code>update_reg</code></td>
+            <td>1. <code>io_u_input_bits</code> (chốt đầy đủ điểm tương quan Attention <i>S</i> 32-bit có dấu)<br/>2. <code>macUnit.out_exp</code> (chốt <code>S − max</code> bão hòa sau <code>EXP_ADD</code> hoặc <code>s1Clamped</code> sau <code>EXP_S1</code>).</td>
+          </tr>
+          <tr>
+            <td><code>FF3b</code></td>
+            <td><code>expClamped13</code></td>
+            <td>13-bit<br/>(Có dấu)</td>
+            <td>Đồng bộ với điều kiện ghi của <code>expReg</code></td>
+            <td>Bản sao kẹp trước 13-bit của <code>expReg</code> trong miền <code>[-2049, +2049]</code> (<code>13'h17FF</code> tới <code>13'h0801</code>). Tính song song khi <code>load_reg_ui</code> bằng phép rút gọn 20 bit cao <code>uBits[30:11]</code> và cập nhật từ <code>macUnit.out_exp_clamped13</code> khi <code>update_reg = 1</code>. Loại bỏ 5 tầng logic tổ hợp trên đường găng của <code>EXP_S1</code> và <code>EXP2</code> ở chu kỳ kế tiếp.</td>
+          </tr>
+          <tr>
+            <td><code>FF4</code></td>
+            <td><code>exp2Done</code></td>
+            <td>1-bit</td>
+            <td><code>fire</code> (luôn cập nhật khi hợp lệ)</td>
+            <td><code>exp2Done &lt;= ctrl.exp2 &amp;&amp; (exp2Done || macUnit.out_exp2)</code>.<br/>Cờ chốt đơn lần ngăn ghi lặp vào <code>reg_0</code> trong chế độ quét PWL nhiều chu kỳ (dùng cho FP16/BF16). Ở chế độ INT8, <code>out_exp2</code> lên <code>1</code> ngay chu kỳ đầu nên phép ghi hoàn tất trong 1 chu kỳ; khi <code>ctrl.exp2 = 0</code>, cờ tự xóa về <code>0</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.2. Các bộ chọn kênh tổ hợp (MUX M1–M6) và bộ giải mã lệnh</h3>
+    <p>Sáu bộ chọn kênh tổ hợp (<code>M1</code> đến <code>M6</code>) định tuyến toán hạng giữa các thanh ghi nội bộ, khối tính toán <code>U1</code> và các cổng I/O bốn cạnh (<code>PE.scala:102–161</code>). Bảng 4.2 liệt kê biểu thức chọn kênh, giá trị ngõ vào và vai trò chức năng của từng bộ MUX.</p>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 4.2 — Bảng chân trị các bộ chọn kênh tổ hợp nội bộ (M1–M6; PE.scala:102–161).</caption>
+        <thead>
+          <tr>
+            <th>Tên MUX</th>
+            <th>Độ rộng</th>
+            <th>Biểu thức chọn (Select)</th>
+            <th>Ngõ <code>0</code></th>
+            <th>Ngõ <code>1</code></th>
+            <th>Hành vi chức năng</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>M1</code></td>
+            <td>8-bit</td>
+            <td><code>load_reg_li</code> (ưu tiên trên <code>swap_shadow</code>)</td>
+            <td><code>FF1: regShadow</code></td>
+            <td><code>io_l_input_bits</code></td>
+            <td>Chọn nguồn ghi vào thanh ghi trọng số chính <code>FF2: reg_0</code> (cùng các nhánh ưu tiên thấp hơn cho <code>load_reg_ui</code> và <code>exp2</code>). Khi <code>swap_shadow = 1</code> đồng thời với <code>load_shadow = 1</code>, đặc tính kích cạnh lên của D-FF bảo đảm <code>FF2</code> lấy đúng giá trị trước cạnh của <code>FF1</code> trong khi <code>FF1</code> nạp byte mới từ <code>w_input</code> mà không xảy ra tranh chấp dữ liệu.</td>
+          </tr>
+          <tr>
+            <td><code>M2</code></td>
+            <td>8-bit</td>
+            <td><code>swap_shadow</code></td>
+            <td><code>FF2: reg_0</code></td>
+            <td><code>FF1: regShadow</code></td>
+            <td>Cấp toán hạng <code>U1.in_a</code>. Tại nhịp đầu tiên (<code>m = 0</code>) của một tile mới, trọng số <i>W</i>[<i>k</i>] vẫn đang nằm ở <code>FF1</code> trước cạnh lên clock; bật <code>M2 = 1</code> dẫn thẳng từ <code>FF1</code> vào bộ nhân để thực hiện MAC <code>m = 0</code> ngay trong chu kỳ chuyển đổi với 0 chu kỳ trễ. Từ nhịp <code>m = 1..31</code>, <code>swap_shadow = 0</code> trả <code>M2</code> về <code>FF2</code>, giải phóng <code>FF1</code> cho việc dịch <i>W</i>[<i>k</i>+1].</td>
+          </tr>
+          <tr>
+            <td><code>M3</code></td>
+            <td>32-bit</td>
+            <td><code>acc_ui</code></td>
+            <td><code>io_d_input_bits ↑</code></td>
+            <td><code>io_u_input_bits ↓</code></td>
+            <td>Cấp toán hạng <code>U1.in_c</code>. Chọn tổng tích lũy chiều lên từ hàng <code>r + 1</code> (<code>0</code>, Attention Score) hoặc chiều xuống từ hàng <code>r − 1</code> (<code>1</code>, GEMM, Attention Value, tổng hàng và <code>EXP_ADD</code>).</td>
+          </tr>
+          <tr>
+            <td><code>M4</code></td>
+            <td>8-bit</td>
+            <td><code>load_reg_li</code></td>
+            <td><code>io_l_input_bits</code></td>
+            <td><code>FF2: reg_0</code></td>
+            <td>Cấp dữ liệu ra <code>io_r_output_bits</code>. Trong mọi chế độ chạy luồng của FSA v2 (<code>flow_lr = 1, load_reg_li = 0</code>), chuyển tiếp nguyên vẹn <code>l_input</code> tới thanh ghi đường ống bên phải.</td>
+          </tr>
+          <tr>
+            <td><code>M5</code></td>
+            <td>32-bit</td>
+            <td><code>mac &amp;&amp; acc_ui</code></td>
+            <td><code>io_u_input_bits ↓</code></td>
+            <td><code>U1.out_mac</code></td>
+            <td>Cấp dữ liệu ra <code>io_d_output_bits</code>. Xuất kết quả MAC khi tích lũy chiều xuống (<code>1</code>) hoặc truyền thẳng <code>u_input</code> trong chế độ chuyển tiếp chiều xuống (<code>flow_ud = 1, mac = 0</code>).</td>
+          </tr>
+          <tr>
+            <td><code>M6</code></td>
+            <td>32-bit</td>
+            <td><code>mac &amp;&amp; !acc_ui</code></td>
+            <td><code>io_d_input_bits ↑</code></td>
+            <td><code>U1.out_mac</code></td>
+            <td>Cấp dữ liệu ra <code>io_u_output_bits</code>. Xuất kết quả MAC khi tích lũy chiều lên (<code>1</code>) hoặc truyền thẳng <code>d_input</code> trong chế độ chuyển tiếp chiều lên (<code>flow_du = 1, mac = 0</code>).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Mã lệnh số học 3-bit <code>in_cmd[2:0]</code> cấp cho khối <code>U1</code> được giải mã tổ hợp từ ba bit điều khiển theo thứ tự ưu tiên nghiêm ngặt tại <code>PE.scala:145–147</code>:</p>
+    <div class="eq-block">
+      in_cmd[2:0] = ctrl.exp2 ? 3'h1 (MacCMD.EXP2) :<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ctrl.exp_add ? 3'h2 (MacCMD.EXP_ADD) :<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ctrl.exp_s1 ? 3'h3 (MacCMD.EXP_S1) : 3'h0 (MacCMD.MAC)
+    </div>
+
+    <h3>4.3. Các chế độ tính toán số học của khối <code>U1: Int8MacCoreBB</code></h3>
+    <p>Khối thực thi số học trung tâm <code>Int8MacCoreBB</code> (<code>Int8MacCoreBB.sv:1–97</code>, được bọc bởi <code>Int8MacUnit</code> trong <code>Int8ArithmeticImpl.scala:133–149</code>) là mạch tổ hợp thuần có độ trễ nội bộ 0 chu kỳ; đầu ra được chốt trực tiếp tại các tầng thanh ghi ngay sau nó (thanh ghi <code>Pipe(1c)</code> ngoài PE đối với <code>out_mac</code>, hoặc thanh ghi <code>FF2</code>/<code>FF3</code> nội bộ đối với nhánh Softmax). Để đóng timing ở tần số cao mà không thay đổi độ trễ theo chu kỳ, FSA v2 chia <code>U1</code> thành ba nhánh dữ liệu song song độc lập: (a) bộ nhân-cộng chính phục vụ <code>MAC</code> và <code>EXP_S1</code>, (b) bộ cộng bão hòa 32-bit tách riêng phục vụ <code>EXP_ADD</code>, và (c) mạch xấp xỉ tuyến tính từng đoạn 9-bit cục bộ phục vụ <code>EXP2</code>. Chi tiết bốn chế độ tính toán được đặc tả dưới đây.</p>
+
+    <h4>4.3.1. Chế độ <code>3'h0</code> — Nhân-cộng có dấu INT8 (<code>MacCMD.MAC</code>)</h4>
+    <p>Trong chế độ MAC chuẩn, bộ nhân nhận hai toán hạng 8-bit mở rộng dấu <code>in_a</code> (từ <code>M2</code>) và <code>in_b</code> (từ <code>l_input</code>), tính tích có dấu chính xác 16-bit rồi cộng với toán hạng tích lũy 32-bit mở rộng dấu <code>in_c</code> (từ <code>M3</code>). 32 bit thấp của kết quả được đưa thẳng ra <code>out_mac[31:0]</code> mà không qua bất kỳ bộ chọn kênh Softmax hay mạch kẹp bão hòa hậu xử lý nào, giúp cực tiểu hóa độ trễ tổ hợp trước <code>M5</code>/<code>M6</code> và thanh ghi đường ống biên:</p>
+    <div class="eq-block">
+      out_mac[31:0] = (sext<sub>32</sub>(in_a[7:0]) × sext<sub>32</sub>(in_b[7:0]) + in_c[31:0])[31:0]
+    </div>
+
+    <h4>4.3.2. Chế độ <code>3'h2</code> — Trừ cực đại hàng bão hòa 32-bit (<code>MacCMD.EXP_ADD</code>)</h4>
+    <p>Ở bước Softmax đầu tiên trong PE, điểm tương quan 32-bit <i>S</i> lưu trong <code>in_exp</code> (<code>FF3a</code>) được cộng với giá trị đối của cực đại hàng <code>−max</code> đi tới trên chân <code>in_c</code> (<code>u_input</code> qua <code>M3 = 1</code>). Thay vì ghép phép cộng 32-bit vào bộ nhân chính, FSA v2 sử dụng một bộ cộng bão hòa 33-bit mở rộng dấu độc lập (<code>Int8MacCoreBB.sv:67–71</code>). Khi tràn dương (<code>sum33[32:31] == 2'b01</code>), kết quả kẹp về <code>0x7FFFFFFF</code>; khi tràn âm (<code>sum33[32:31] == 2'b10</code>), kết quả kẹp về <code>0x80000000</code>. Đồng thời, mạch kiểm tra 20 bit cao <code>addResult[30:11]</code> để sinh song song giá trị kẹp trước 13-bit <code>add_clamped13[12:0]</code> trong khoảng <code>[-2049, +2049]</code> (<code>13'h17FF</code> khi tràn âm, <code>13'h0801</code> khi tràn dương), cấp đồng thời cho <code>out_exp</code> và <code>out_exp_clamped13</code> để chốt vào <code>FF3a</code> và <code>FF3b</code>.</p>
+
+    <h4>4.3.3. Chế độ <code>3'h3</code> — Nhân hệ số tỷ lệ Softmax dấu phẩy tĩnh (<code>MacCMD.EXP_S1</code>)</h4>
+    <p>Ở chế độ nhân hệ số, bộ nhân chuyển toán hạng đầu tiên từ <code>in_a[7:0]</code> sang hiệu đã kẹp trước 13-bit <code>in_exp_clamped13[12:0]</code> (từ <code>FF3b</code>) và tắt phép cộng <code>in_c</code>. Toán hạng thứ hai <code>in_b[7:0]</code> nhận hằng số tỷ lệ cố định lúc biên dịch <code>AttentionScale = round(2<sup>7</sup> / (ln(2)·√d<sub>k</sub>))</code> ở định dạng có dấu <code>Q1.7</code> (với GPT-2 <i>d</i><sub>k</sub> = 64, <code>AttentionScale = 23</code>). Tích thu được biểu diễn <code>(S − max) · log<sub>2</sub>(e) / √d<sub>k</sub></code> ở định dạng dấu phẩy tĩnh có dấu <code>Q5.7</code> (128 mức trên mỗi đơn vị nguyên). Mạch ngõ ra kẹp chặt tích này về miền không dương <code>[-2048, 0]</code> (tương ứng số mũ thực trong <code>[-16.0, 0.0]</code>): giá trị dương bị bão hòa về <code>32'h00000000</code>, giá trị nhỏ hơn <code>-2048</code> bão hòa về <code>32'hFFFFF800</code>, còn các giá trị hợp lệ được giữ nguyên và đưa ra <code>out_exp</code> cùng <code>out_exp_clamped13</code> (<code>Int8MacCoreBB.sv:60–64</code>).</p>
+
+    <h4>4.3.4. Chế độ <code>3'h1</code> — Xấp xỉ hàm mũ cơ số 2 trong 1 chu kỳ (<code>MacCMD.EXP2</code>)</h4>
+    <p>Trong kiến trúc dấu phẩy động cũ, tính 2<sup>x</sup> phải quét lần lượt 16 cặp hệ số góc và tung độ gốc từ ScratchPad và CMP trong 16 chu kỳ. Với cấu hình INT8, FSA v2 thay thế chuỗi quét 16 chu kỳ bằng một <strong>mạch xấp xỉ tuyến tính từng đoạn (PWL) 9-bit cục bộ hoạt động trong 1 chu kỳ duy nhất</strong>, lấy đầu vào trực tiếp từ <code>in_exp_clamped13</code> (<code>Int8MacCoreBB.sv:79–89</code>). Đầu vào được kẹp về <code>u ∈ [-2048, 0]</code> rồi dịch dương thêm 2048 bằng phép đảo bit dấu MSB để tạo giá trị không dấu 12-bit <code>u_T ∈ [0, 2048]</code>, sau đó tách thành chỉ số đoạn nguyên 4-bit <code>k ∈ [0..15]</code> và phần lẻ 8-bit <code>frac8 ∈ [0..128]</code> (trường hợp biên <code>u_T == 2048</code> ánh xạ về <code>k = 15, frac8 = 128</code>). Vì với mọi <code>k &lt; 8</code> (<i>x</i> &lt; −8.0) ta có 2<sup>x</sup> &lt; 2<sup>−8</sup>, làm tròn thành 0 trên thang xác suất 8-bit <code>Q1.7</code>, mạch lập tức xuất <code>8'h00</code> khi <code>!k[3]</code>. Với <code>k ∈ [8..15]</code> (<i>x</i> ∈ [−8.0, 0.0]), mạch tính trực tiếp giá trị làm tròn theo công thức:</p>
+    <div class="eq-block">
+      pwl_hi_term = (k[2:0] ≤ 1) ? {6'h0, frac8[7:6]} : (frac8 &gt;&gt; (7 − k[2:0]))<br/>
+      pwl_sum9    = (9'h1 &lt;&lt; k[2:0]) + pwl_hi_term<br/>
+      p8_sum      = pwl_sum9[8:1] + pwl_sum9[0] &nbsp;&nbsp;(làm tròn nửa lên)<br/>
+      out_elemType = (!k[3]) ? 8'h00 : (p8_sum[7] ? 8'h7F : p8_sum) &nbsp;&nbsp;∈ [0, 127] (xác suất Q1.7 P)
+    </div>
+    <p>Đồng thời <code>out_exp2</code> lên mức <code>1</code> (<code>isExp2 = 1</code>), cho phép thanh ghi <code>FF2: reg_0</code> chốt thẳng xác suất 8-bit <i>P</i> trong đúng 1 chu kỳ, tiết kiệm 15 chu kỳ cho mỗi khối Attention trong khi vẫn duy trì độ chính xác 100% bit-exact so với chuẩn tham chiếu 16 đoạn.</p>
+  </section>
+
+  <!-- ==================== SECTION 5 ==================== -->
+  <section class="spec-sec" id="sec5">
+    <h2>5. Giao Diện Điều Khiển, Tạo Sóng và Tập Lệnh Ma Trận</h2>
+
+    <h3>5.1. Định nghĩa 13 bit bus điều khiển <code>PECtrl</code></h3>
+    <p>Mọi trạng thái vận hành của PE được quy định bởi vector 13 bit <code>PECtrl</code> trong <code>PE.scala:9–36</code> đi kèm tín hiệu hợp lệ 1 bit <code>in_ctrl.valid</code>. Bảng 5.1 đặc tả từng bit điều khiển, khối mạch chịu tác động và ràng buộc phát đồng thời.</p>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 5.1 — Đặc tả vector điều khiển 13-bit PECtrl (PE.scala:9–36).</caption>
+        <thead>
+          <tr>
+            <th>Nhóm</th>
+            <th>Chỉ số bit</th>
+            <th>Tên tín hiệu</th>
+            <th>Tác động phần cứng bên trong PE</th>
+            <th>Quy tắc phát đồng thời &amp; Ràng buộc</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td rowspan="3">Nạp &amp; Chuyển trọng số</td>
+            <td>11</td>
+            <td><code>load_shadow</code></td>
+            <td>Bật ghi <code>FF1: regShadow</code> (<code>w_input → FF1</code>) và bật <code>w_output.valid</code>.</td>
+            <td>Độc lập hoàn toàn với <code>mac</code>, <code>acc_ui</code>, <code>flow_lr</code>, <code>swap_shadow</code>; cho phép phát đồng thời từ FSM slot khác khi đang chạy GEMM.</td>
+          </tr>
+          <tr>
+            <td>12</td>
+            <td><code>swap_shadow</code></td>
+            <td>Đặt <code>M2 = 1</code> (<code>FF1 → U1.in_a</code>) và <code>M1 = 0</code> kèm <code>FF2.EN = 1</code> (<code>FF1 → FF2</code>).</td>
+            <td>Chỉ bật đúng 1 chu kỳ tại nhịp <code>m = 0</code> của tile mới. Loại trừ lẫn nhau với <code>load_reg_li</code>.</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><code>load_reg_li</code></td>
+            <td>Đặt <code>M1 = 1</code> kèm <code>FF2.EN = 1</code> (<code>l_input → FF2</code>) và <code>M4 = 1</code> (<code>FF2 → r_output</code>).</td>
+            <td>Chế độ nạp trọng số kế thừa FSA v1. Chiếm dụng <code>l_input</code>/<code>r_output</code> nên không thể chạy chồng lấn với MAC.</td>
+          </tr>
+          <tr>
+            <td rowspan="2">MAC &amp; Chiều dọc</td>
+            <td>0</td>
+            <td><code>mac</code></td>
+            <td>Chọn xuất <code>out_mac</code> qua <code>M5</code> (nếu <code>acc_ui = 1</code>) hoặc <code>M6</code> (nếu <code>acc_ui = 0</code>).</td>
+            <td>Mặc định chọn <code>U1.in_cmd = 3'h0</code> khi cả ba bit <code>exp2</code>, <code>exp_add</code>, <code>exp_s1</code> đều bằng <code>0</code>.</td>
+          </tr>
+          <tr>
+            <td>1</td>
+            <td><code>acc_ui</code></td>
+            <td>Chọn chiều tích lũy dọc: <code>1</code> = đi xuống (<code>M3 = 1, M5 = 1</code>); <code>0</code> = đi lên (<code>M3 = 0, M6 = 1</code>).</td>
+            <td>Bằng <code>1</code> cho GEMM, Attention Value, tổng hàng <i>L</i> và <code>EXP_ADD</code>; bằng <code>0</code> cho Attention Score đi lên.</td>
+          </tr>
+          <tr>
+            <td rowspan="3">Chuyển tiếp thẳng</td>
+            <td>4</td>
+            <td><code>flow_lr</code></td>
+            <td>Bật <code>r_output.valid</code>; khi <code>load_reg_li = 0</code>, nối <code>l_input → M4(0) → r_output</code>.</td>
+            <td>Bật trong mọi chu kỳ truyền ngang Activation, <i>K</i>, <i>V</i> hoặc hằng số ScratchPad.</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td><code>flow_ud</code></td>
+            <td>Bật <code>d_output.valid</code>; khi <code>!(mac &amp;&amp; acc_ui)</code>, nối <code>u_input → M5(0) → d_output</code>.</td>
+            <td>Dùng truyền thẳng <i>S</i> đi xuống sau Attention Score và đẩy <code>−max</code>, <code>oldMax − newMax</code> từ <code>CMP</code>.</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td><code>flow_du</code></td>
+            <td>Bật <code>u_output.valid</code>; khi <code>!(mac &amp;&amp; !acc_ui)</code>, nối <code>d_input → M6(0) → u_output</code>.</td>
+            <td>Dùng truyền thẳng <i>S</i><sub>0</sub> từ <code>AccRAM</code> đi lên hoặc đẩy 0 đi lên trước pha cộng hàm mũ.</td>
+          </tr>
+          <tr>
+            <td rowspan="5">Softmax tại chỗ</td>
+            <td>3</td>
+            <td><code>load_reg_ui</code></td>
+            <td>Chốt <code>u_input</code> vào <code>FF3a</code>, <code>clamp13(u_input)</code> vào <code>FF3b</code> và <code>sat8(u_input)</code> vào <code>FF2</code>.</td>
+            <td>Phát theo dạng <code>parallel(2·rows+1, 1)</code> để chốt đồng thời toàn bộ 1,024 phần tử ma trận <i>S</i> khi đã vào đúng hàng.</td>
+          </tr>
+          <tr>
+            <td>9</td>
+            <td><code>exp_add</code></td>
+            <td>Chọn <code>U1.in_cmd = 3'h2</code> (bộ cộng bão hòa 32-bit <code>in_exp + in_c</code>).</td>
+            <td>Phát cùng <code>update_reg</code>, <code>acc_ui</code>, <code>flow_ud</code>, <code>flow_lr</code> ở chu kỳ <code>2·rows + 2</code>.</td>
+          </tr>
+          <tr>
+            <td>10</td>
+            <td><code>exp_s1</code></td>
+            <td>Chọn <code>U1.in_cmd = 3'h3</code> (nhân <code>expClamped13 × AttentionScale</code>, kẹp về <code>[-2048, 0]</code>).</td>
+            <td>Phát cùng <code>update_reg</code>, <code>flow_ud</code>, <code>flow_lr</code> ở chu kỳ <code>2·rows + 3</code>.</td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td><code>update_reg</code></td>
+            <td>Cho phép chốt <code>U1.out_exp</code> và <code>U1.out_exp_clamped13</code> vào <code>FF3a</code>/<code>FF3b</code>.</td>
+            <td>Không ghi <code>FF2: reg_0</code> trong cấu hình INT8. Bị chặn nếu <code>load_reg_li</code> hoặc <code>swap_shadow</code> đang bật.</td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td><code>exp2</code></td>
+            <td>Chọn <code>U1.in_cmd = 3'h1</code>; bật <code>out_exp2 = 1</code> ghi <i>P</i> vào <code>FF2</code> và đặt <code>FF4</code>.</td>
+            <td>Chỉ phát đúng 1 chu kỳ (<code>flow_down(2·rows+4, 1)</code>) ở cấu hình INT8.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.2. Cơ chế tạo dạng sóng điều khiển và phân xử đa FSM</h3>
+    <p>Khối <code>MatrixEngineController</code> (<code>MatrixEngineController.scala:217–281</code>) khởi tạo <strong><code>nFsm = 8</code> máy trạng thái hữu hạn độc lập</strong> (<code>MatrixControlFSM</code>) quản lý vòng tròn bằng con trỏ <code>enq_ptr[2:0]</code>. Mỗi FSM dùng hai bộ đếm độc lập — <code>computeTimer</code> cho điều khiển PE, CMP, ScratchPad và <code>accumTimer</code> cho điều khiển Accumulator, AccRAM — đồng thời sinh 13 bit <code>PECtrl</code> cho cả 32 hàng qua <code>ControlGen(32)</code> (<code>ControlGen.scala:10–190</code>) theo ba hình học sóng:</p>
+    <ul>
+      <li><strong><code>parallel(start, repeat)</code>:</strong> Phát xung đồng thời trên cả 32 hàng trong khoảng <code>computeTimer ∈ [start, start + repeat)</code>, không có độ trễ lệch hàng.</li>
+      <li><strong><code>flow_down(start, repeat)</code>:</strong> Đưa xung gốc qua chuỗi thanh ghi dịch 31 tầng từ hàng 0 xuống hàng 31 sao cho hàng <i>r</i> nhận xung tại <code>start + r</code> kéo dài <code>repeat</code> chu kỳ (tổng biên độ <code>repeat + 31</code> chu kỳ), khớp chính xác với dữ liệu nghiêng chiều xuống từ <code>InputDelayer</code>.</li>
+      <li><strong><code>flow_up(start, repeat)</code>:</strong> Đảo ngược thứ tự lấy mẫu từ chuỗi thanh ghi dịch để hàng đáy <code>r = 31</code> nhận xung đầu tiên ở <code>start</code> và hàng đỉnh <code>r = 0</code> nhận ở <code>start + 31</code>, khớp với chiều tích lũy đi lên của Attention Score.</li>
+    </ul>
+    <p>Tại ngõ ra bộ điều khiển, vector <code>io.pe_ctrl(r)</code> là phép OR từng bit giữa cả 8 FSM (<code>MatrixEngineController.scala:264–271</code>), kèm ràng buộc kiểm chứng đảm bảo không bao giờ có hai FSM cùng bật một bit <code>PECtrl</code> trên cùng một hàng tại cùng một chu kỳ. Vì <code>LOAD_SHADOW_SKEWED</code> chỉ sử dụng bit <code>load_shadow</code> còn <code>GEMM_SWAP</code> chỉ sử dụng <code>swap_shadow</code>, <code>mac</code>, <code>acc_ui</code>, <code>flow_lr</code>, kiến trúc 8 FSM cho phép đồng thời tới 3 lệnh <code>GEMM_SWAP</code> (thời gian sống 96 chu kỳ) và 2 lệnh <code>LOAD_SHADOW_SKEWED</code> (64 chu kỳ) chạy gối đầu liên tục không tắc nghẽn.</p>
+
+    <h3>5.3. Bảng danh mục 17 lệnh ma trận được hỗ trợ (<code>MxFunc 0–16</code>)</h3>
+    <p>Bảng 5.2 tổng hợp đầy đủ 17 kế hoạch thực thi được khai báo trong <code>ISA.scala:67–86</code> và <code>ExecutionPlan.scala:194–519</code> cho cấu hình chuẩn <code>32 × 32</code> INT8 (<code>isInt8 = true</code>, <code>reciprocalLatency = 3</code>).</p>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 5.2 — Danh mục đầy đủ 17 mã lệnh ma trận (ISA.MxFunc 0–16; rows = cols = 32, INT8).</caption>
+        <thead>
+          <tr>
+            <th>Op</th>
+            <th>Tên lệnh (<code>ISA.MxFunc</code>)</th>
+            <th>Lịch điều khiển PE (<code>ExecutionPlan.scala</code>)</th>
+            <th>Cổng bộ nhớ sử dụng</th>
+            <th><code>conflictFree</code></th>
+            <th>Chu kỳ (Comp / Acc)</th>
+            <th>Ứng dụng trong suy luận</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>0</code></td><td><code>LOAD_STATIONARY</code></td><td><code>load_reg_li.parallel(1, 32)</code></td><td>SPAD P0 (0..31)</td><td>31</td><td>33 / 0</td><td>Nạp trọng số tại chỗ chế độ v1 (<i>W</i> hoặc <i>Q</i><sub>0</sub> vào <code>FF2</code>).</td></tr>
+          <tr><td><code>1</code></td><td><code>ATTENTION_SCORE_COMPUTE</code></td><td><code>mac/flow_lr.up(1,32)</code>; <code>flow_ud.dn(33,32)</code>; <code>flow_du.up(36,32)</code>; <code>load_reg_ui.par(65,1)</code>; <code>exp_add(66)</code>; <code>exp_s1(67)</code>; <code>exp2(68)</code>; <code>mac.dn(69)</code></td><td>SPAD P0 + Hằng; AccRAM ghi <i>L</i> (132)</td><td>100</td><td>101 / 133</td><td>Attention Score 1 lượt (<i>d</i><sub>k</sub> ≤ 32), KV tile 0: <i>S</i> → Softmax → <i>P</i> vào <code>FF2</code>, <i>L</i> vào <code>AccRAM</code>.</td></tr>
+          <tr><td><code>2</code></td><td><code>ATTENTION_VALUE_COMPUTE</code></td><td><code>mac/acc_ui/flow_lr.flow_down(1, 32)</code></td><td>SPAD P0 (0..31); AccRAM RMW (63..95)</td><td>62</td><td>64 / 96</td><td>Tính <i>O</i> = <i>P</i>·<i>V</i> + α·<i>O</i><sub>old</sub> dùng trực tiếp <i>P</i> đang nằm trong <code>FF2</code>.</td></tr>
+          <tr><td><code>3</code></td><td><code>ATTENTION_LSE_NORM_SCALE</code></td><td>Không dùng PE (PE nghỉ)</td><td>AccRAM đọc <i>L</i> (0)</td><td>4</td><td>0 / 5</td><td>Tính hệ số nghịch đảo <code>scale = floor(2<sup>24</sup> / L)</code> qua ROM BRAM 3 chu kỳ.</td></tr>
+          <tr><td><code>4</code></td><td><code>ATTENTION_LSE_NORM</code></td><td>Không dùng PE (chỉ reset <code>CMP</code>)</td><td>AccRAM RMW (0..31)</td><td>32</td><td>1 / 33</td><td>Chuẩn hóa tại chỗ 32 hàng đầu ra <i>O</i> := (<i>O</i> × <code>scale</code>) &gt;&gt; 24.</td></tr>
+          <tr><td><code>5</code></td><td><code>GEMM</code></td><td><code>mac/acc_ui/flow_lr.flow_down(1, 32)</code></td><td>SPAD P0 (0..31); AccRAM RMW (63..95)</td><td>62</td><td>64 / 96</td><td>GEMM 32×32 chế độ v1 (64 chu kỳ/<i>K</i>-tile khi ghép với <code>Op 0</code>).</td></tr>
+          <tr><td><code>6</code></td><td><code>ATTENTION_SCORE_PRE</code></td><td><code>mac/flow_lr.up(1,32)</code>; <code>flow_ud.dn(34,32)</code></td><td>SPAD P0 (0..31); AccRAM ghi <i>S</i><sub>0</sub> (96..127)</td><td>128</td><td>97 / 129</td><td>Lượt 1 cho <i>d</i><sub>head</sub> = 64: tính nửa điểm <i>S</i><sub>0</sub> = <i>Q</i><sub>0</sub>·<i>K</i><sub>0</sub><sup>T</sup> và lưu xuống <code>AccRAM</code>.</td></tr>
+          <tr><td><code>7</code></td><td><code>ATTENTION_SCORE_ACCUM</code></td><td>Giống <code>Op 1</code> + <code>flow_du.up(1,32)</code></td><td>SPAD P0 + AccRAM đọc <i>S</i><sub>0</sub> + ghi <i>L</i></td><td>100</td><td>101 / 133</td><td>Lượt 2 chế độ v1 cho <i>d</i><sub>head</sub> = 64 (cần chạy <code>Op 0</code> nạp <i>Q</i><sub>1</sub> trước): cộng <i>S</i><sub>0</sub> + <i>Q</i><sub>1</sub>·<i>K</i><sub>1</sub><sup>T</sup> → Softmax.</td></tr>
+          <tr><td><code>8</code></td><td><code>GEMM_M1</code></td><td><code>mac/acc_ui/flow_lr.flow_down(1, 1)</code></td><td>SPAD P0 (0); AccRAM RMW (63)</td><td>31</td><td>33 / 65</td><td>GEMV 1 hàng cho Decode (<i>M</i> = 1), bỏ qua 31 hàng không dùng.</td></tr>
+          <tr><td><code>9</code></td><td><code>LOAD_SHADOW</code></td><td><code>load_shadow.parallel(1, 32)</code></td><td>SPAD P1 (0..31, <code>delay=0</code>)</td><td>31</td><td>33 / 0</td><td>Nạp trọng số bóng song song vào <code>FF1</code> (bỏ qua <code>wInputDelayer</code>) cho Decode <i>M</i> = 1 hoặc nạp trước <i>Q</i><sub>1</sub>.</td></tr>
+          <tr><td><code>10</code></td><td><code>GEMM_M1_SWAP</code></td><td><code>swap_shadow.par(1,1)</code>; <code>mac/acc_ui/flow_lr.dn(1,1)</code></td><td>SPAD P0 (0); AccRAM RMW (63)</td><td>0</td><td>33 / 65</td><td>Decode <i>M</i> = 1 tốc độ cao với tráo trọng số song song 1 chu kỳ (~33.5 cyc/<i>K</i>-tile với <code>Op 9</code>).</td></tr>
+          <tr><td><code>11</code></td><td><code>LOAD_SHADOW_SKEWED</code></td><td><code>load_shadow.flow_down(1, 32)</code></td><td>SPAD P1 (0..31, <code>delay=1</code>)</td><td>30</td><td>64 / 0</td><td>Nạp trọng số bóng nghiêng cho Prefill qua <code>wInputDelayer</code>; nhả <code>conflictFree</code> ở <code>t = 30</code> để <code>Op 12</code> vào sớm 1 nhịp.</td></tr>
+          <tr><td><code>12</code></td><td><code>GEMM_SWAP</code></td><td><code>swap_shadow.dn(2,1)</code>; <code>mac/acc_ui/flow_lr.dn(2,32)</code></td><td>SPAD P0 (1..32); AccRAM RMW (64..95)</td><td>0</td><td>65 / 97</td><td>Prefill GEMM <i>M</i> = 32 tráo trọng số nghiêng 1 chu kỳ; dịch điểm đọc SPAD sang <code>t = 1</code> để <code>Op 11(k+1)</code> vào tại <code>t = 0</code> → đúng <strong>32.0 cyc/<i>K</i>-tile</strong>.</td></tr>
+          <tr><td><code>13</code></td><td><code>ATTENTION_SCORE_ACCUM_SWAP</code></td><td>Giống <code>Op 7</code> + <code>swap_shadow.up(1,1)</code></td><td>SPAD P0 + AccRAM đọc <i>S</i><sub>0</sub> + ghi <i>L</i></td><td>100</td><td>101 / 133</td><td>FSA v2 Stage 2 lượt 2 (<i>d</i><sub>k</sub> = 64, KV tile 0): chuyển trực tiếp <i>Q</i><sub>1</sub> từ <code>FF1</code> ở nhịp 0, tiết kiệm 32 chu kỳ nạp.</td></tr>
+          <tr><td><code>14</code></td><td><code>ATTENTION_SCORE_CONT</code></td><td>Giống <code>Op 1</code> (bỏ <code>CMP.RESET</code>)</td><td>SPAD P0 + AccRAM RMW <i>L</i> (132)</td><td>100</td><td>101 / 133</td><td>Nối tiếp Online FlashAttention-2 đa tile (<i>d</i><sub>k</sub> ≤ 32, KV tile ≥ 1): cập nhật tỷ lệ <i>L</i><sub>old</sub> và giữ α = 2<sup>m<sub>old</sub>−m<sub>new</sub></sup> cho <i>O</i>.</td></tr>
+          <tr><td><code>15</code></td><td><code>ATTENTION_SCORE_ACCUM_SWAP_CONT</code></td><td>Giống <code>Op 13</code> (bỏ <code>CMP.RESET</code>)</td><td>SPAD P0 + AccRAM đọc <i>S</i><sub>0</sub> + RMW <i>L</i></td><td>100</td><td>101 / 133</td><td>FSA v2 Stage 2 đa tile cho <i>d</i><sub>k</sub> = 64: hợp nhất cộng <i>S</i><sub>0</sub>, tráo bóng <i>Q</i><sub>1</sub> và cập nhật tỷ lệ Softmax trực tuyến.</td></tr>
+          <tr><td><code>16</code></td><td><code>ATTENTION_LSE_NORM_D64</code></td><td>Không dùng PE (chỉ reset <code>CMP</code>)</td><td>AccRAM đọc <i>L</i> (0) + RMW 64 hàng (4..67)</td><td>68</td><td>1 / 69</td><td>FSA v2 Stage 2 chuẩn hóa gộp cho <i>d</i><sub>head</sub> = 64: tính 2<sup>24</sup>/<i>L</i> và nhân chuẩn hóa liên tục cả 64 hàng (<i>O</i><sub>0</sub> + <i>O</i><sub>1</sub>) với 0 chu kỳ trống.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 6 ==================== -->
+  <section class="spec-sec" id="sec6">
+    <h2>6. Các Chế Độ Vận Hành và Luồng Thực Thi Theo Chu Kỳ</h2>
+    <p>Mục này đặc tả bảy chế độ vận hành chức năng của PE trên các tác vụ Prefill GEMM, Decode GEMV và FlashAttention-2. Toàn bộ các mốc chu kỳ đều được trình bày theo thời điểm tới cục bộ tại <code>PE[r, c]</code>.</p>
+
+    <h3>6.1. Chế độ 1 — Nạp khởi tạo trọng số bóng nghiêng (<code>Op 11: LOAD_SHADOW_SKEWED</code>)</h3>
+    <p>Trước khi phát lệnh <code>GEMM_SWAP</code> đầu tiên (<i>k</i> = 0), một lệnh mồi <code>LOAD_SHADOW_SKEWED</code> nạp trọng số <i>W</i>[0] vào <code>FF1: regShadow</code> trên toàn bộ 1,024 PE. Chỉ duy nhất bit <code>load_shadow = 1</code> chạy theo sóng <code>flow_down(1, 32)</code>; tất cả 12 bit còn lại bằng <code>0</code>. Cổng đọc ScratchPad thứ hai (<code>fullRead(1)</code>) đọc 32 cột của <i>W</i>[0] theo chiều địa chỉ giảm dần (<code>stride = -1</code> từ <code>base + 31</code> về <code>base</code>), đi qua <code>wInputDelayer</code> (<code>shadowDelay = true</code>) để tạo độ trễ <i>r</i> chu kỳ ở hàng <i>r</i>. Bên trong mỗi PE, <code>FF1</code> chốt <code>w_input</code> và đẩy byte cũ ra <code>w_output</code> qua thanh ghi <code>Pipe(1c)</code> biên ngoài ở tốc độ 2 chu kỳ/cột. Các khối <code>M1</code>, <code>FF2</code>, <code>M4</code>, <code>M5</code> và <code>M6</code> giữ trạng thái tắt. Đúng vào chu kỳ hoạt động cuối cùng <code>T = 32 + r + c</code>, trọng số đích <i>W</i>[0][<i>r</i>, <i>c</i>] được chốt vào <code>PE[r, c].FF1</code>.</p>
+
+    <h3>6.2. Chế độ 2 — Chuyển đổi trọng số bóng không trễ và nhịp MAC đầu tiên (<code>Op 12 || Op 11</code>, <code>m = 0</code>)</h3>
+    <p>Tại chu kỳ toàn cục <code>T = 33 + r + c</code>, hai máy trạng thái độc lập chồng lấn trên <code>PE[r, c]</code>: FSM của <code>GEMM_SWAP</code> bật <code>swap_shadow = 1, mac = 1, acc_ui = 1, flow_lr = 1</code> trong khi FSM của <code>LOAD_SHADOW_SKEWED(k+1)</code> đồng thời bật <code>load_shadow = 1</code>. Ở giai đoạn tổ hợp trước cạnh lên clock, <code>M2 = 1</code> đưa thẳng <i>W</i>[<i>k</i>][<i>r</i>, <i>c</i>] từ <code>FF1</code> vào <code>U1.in_a</code>, <code>l_input</code> đưa Activation <i>A</i>[<i>k</i>][<i>m</i>=0, <i>r</i>] vào <code>U1.in_b</code>, <code>M3 = 1</code> chọn tổng tích lũy chiều xuống từ <code>u_input</code> (khởi tạo bằng <code>0</code> bởi <code>CMP</code> tại hàng 0), <code>M5 = 1</code> xuất tổng MAC xuống <code>d_output</code>, và <code>M4 = 0</code> chuyển tiếp <i>A</i> sang <code>r_output</code>. Tại cạnh lên kết thúc chu kỳ này, <code>M1 = 0</code> chép <i>W</i>[<i>k</i>][<i>r</i>, <i>c</i>] từ <code>FF1</code> sang <code>FF2: reg_0</code> đồng thời <code>FF1</code> chốt phần tử đầu tiên của <i>W</i>[<i>k</i>+1] từ <code>w_input</code> hoàn toàn không xung đột.</p>
+
+    <h3>6.3. Chế độ 3 — Tính MAC ổn định song song với dịch trọng số bóng (<code>m = 1..31</code>)</h3>
+    <p>Trong 31 nhịp Activation tiếp theo (<code>T = 34..64 + r + c</code>), tín hiệu <code>swap_shadow</code> hạ về <code>0</code> trong khi <code>mac = 1, acc_ui = 1, flow_lr = 1</code> tiếp tục duy trì mức cao. Chân cho phép ghi <code>FF2.EN</code> tắt để giữ cố định <i>W</i>[<i>k</i>][<i>r</i>, <i>c</i>] và <code>M2</code> trở về ngõ <code>0</code> (<code>FF2</code>), duy trì lưu lượng 1 MAC/chu kỳ đi xuống. Đồng thời, nhánh bóng phía trên (<code>w_input → FF1 → w_output → Pipe(1c)</code>) tiếp tục dịch chuyển 31 phần tử còn lại của <i>W</i>[<i>k</i>+1] sang phải dưới điều khiển <code>load_shadow = 1</code> để <i>W</i>[<i>k</i>+1][<i>r</i>, <i>c</i>] kịp cập bến <code>FF1</code> đúng cuối nhịp <code>m = 31</code>. Ở <i>K</i>-tile cuối cùng của lớp (<i>k</i> = <i>K</i> − 1), không có lệnh <code>Op 11</code> kế tiếp nên <code>load_shadow = 0</code> tắt hoàn toàn nhánh trọng số.</p>
+
+    <h3>6.4. Chế độ 4 — Nhân ma trận-vector Decode một hàng với chuyển đổi song song (<code>Op 9 || Op 10</code>)</h3>
+    <p>Trong pha sinh token tuần tự (Decode, <i>M</i> = 1), mỗi <i>K</i>-tile chỉ có một hàng Activation duy nhất (<i>m</i> = 0). Lệnh <code>Op 9 (LOAD_SHADOW)</code> tắt độ trễ lệch hàng (<code>shadowDelay = false</code>) và phát <code>load_shadow.parallel(1, 32)</code> để nạp song song cả 32 hàng của <i>W</i>[<i>k</i>] vào <code>FF1</code>. Ngay sau đó, <code>Op 10 (GEMM_M1_SWAP)</code> phát <code>swap_shadow.parallel(1, 1)</code> cùng sóng MAC 1 nhịp (<code>mac/acc_ui/flow_lr.flow_down(1, 1)</code>), đọc 1 hàng Activation ở chu kỳ cục bộ 0 và bật ngay <code>conflictFree = 0</code> để <code>Op 9(k+1)</code> khởi chạy ở chu kỳ cục bộ 1, giảm độ trễ từ 95 chu kỳ xuống còn ~33.5 chu kỳ/<i>K</i>-tile.</p>
+
+    <h3>6.5. Chế độ 5 — Tích lũy Attention Score chiều lên và chuyển đổi bóng Q1 (<code>Op 6, Op 13, Op 15</code>)</h3>
+    <p>Với độ rộng head <i>d</i><sub>head</sub> = 64 của GPT-2, phép tính điểm <i>S</i> = <i>Q</i><sub>0</sub>·<i>K</i><sub>0</sub><sup>T</sup> + <i>Q</i><sub>1</sub>·<i>K</i><sub>1</sub><sup>T</sup> được chia thành hai lượt 32 cột. Ở Lượt 1 (<code>Op 6</code>), <code>Q0</code> nằm cố định trong <code>FF2</code>; bộ điều khiển đặt <code>acc_ui = 0</code> và phát <code>mac.flow_up(1, 32)</code> cùng <code>flow_lr.flow_up(1, 32)</code>. Trong mỗi PE, <code>M3 = 0</code> chọn đầu vào chiều lên <code>d_input</code> và <code>M6 = 1</code> xuất <code>out_mac</code> lên <code>u_output ↑</code>, đưa tổng tích lũy từ hàng 31 lên hàng 0 vào dãy <code>CMP</code>, rồi xả xuống lưu <i>S</i><sub>0</sub> vào <code>AccRAM</code> bằng <code>flow_ud.flow_down(34, 32)</code>. Trong lúc này <code>Q1</code> được nạp sẵn vào <code>FF1</code> bằng <code>Op 9</code>. Sang Lượt 2 (<code>Op 13</code> cho KV tile 0 hoặc <code>Op 15</code> cho KV tile ≥ 1), <code>AccRAM</code> đọc <i>S</i><sub>0</sub> đẩy lên hàng 31 (<code>bottom_data → d_input ↑</code>), còn xung <code>swap_shadow.flow_up(1, 1)</code> chuyển <code>Q1</code> từ <code>FF1</code> sang <code>FF2</code> ngay nhịp đầu mà không mất chu kỳ nạp. Điểm <i>S</i> hoàn chỉnh đi lên chạm dãy <code>CMP</code> để cập nhật <code>newMax</code> (giữ nguyên <code>oldMax</code> khi <code>isCont = true</code> ở <code>Op 15</code>).</p>
+
+    <h3>6.6. Chế độ 6 — Softmax tại chỗ 4 bước và tích lũy tổng hàng L</h3>
+    <p>Ngay sau khi hoàn tất lượt nhân chiều lên trong các lệnh <code>Op 1 / 7 / 13 / 14 / 15</code>, dãy <code>CMP</code> xả ngược ma trận điểm <i>S</i> đi xuống xuyên qua mảng (<code>flow_ud.flow_down(33, 32)</code>). Khi toàn bộ 32×32 phần tử nằm đúng vị trí PE tương ứng, bốn chu kỳ điều khiển xác định biến đổi <i>S</i> thành xác suất 8-bit <i>P</i> tại chỗ:</p>
+    <ol>
+      <li><strong>Chốt điểm tương quan (<code>t = 65</code>):</strong> <code>load_reg_ui.parallel(65, 1)</code> chốt đồng loạt điểm 32-bit <i>S</i> vào <code>FF3a (expReg)</code> và phiên bản kẹp 13-bit vào <code>FF3b (expClamped13)</code> trên cả 1,024 PE.</li>
+      <li><strong>Trừ cực đại hàng (<code>t = 66</code>):</strong> <code>CMP</code> phát <code>−max</code> đi xuống qua <code>u_input</code>; xung <code>exp_add.flow_down(66, 1)</code> đi cùng <code>update_reg = 1, acc_ui = 1, flow_ud = 1</code> chạy Chế độ <code>3'h2</code> và lưu <code>S − max</code> vào <code>FF3a/FF3b</code>.</li>
+      <li><strong>Nhân hệ số tỷ lệ dấu phẩy tĩnh (<code>t = 67</code>):</strong> <code>SPAD</code> phát hằng số <code>AttentionScale = 23</code> đi ngang qua <code>l_input</code>; xung <code>exp_s1.flow_down(67, 1)</code> đi cùng <code>update_reg = 1</code> chạy Chế độ <code>3'h3</code> và chốt giá trị <code>Q5.7</code> đã kẹp trong <code>[-2048, 0]</code> vào <code>FF3b</code>. Đồng thời <code>CMP</code> phát <code>oldMax − newMax</code> xuống <code>Accumulator</code> qua <code>flow_ud(67, 1)</code> để tính hệ số hiệu chỉnh trực tuyến.</li>
+      <li><strong>Tính hàm mũ 1 chu kỳ và tổng hàng (<code>t = 68..69</code>):</strong> Tại <code>t = 68</code>, <code>exp2.flow_down(68, 1)</code> kích hoạt Chế độ <code>3'h1</code>, tính xác suất <i>P</i> ∈ [0, 127] trong đúng 1 chu kỳ và chốt thẳng vào <code>FF2: reg_0</code>. Tại <code>t = 69</code>, <code>SPAD</code> phát hằng <code>ONE = 1</code> trên <code>l_input</code> và <code>CMP</code> bơm <code>0</code> trên <code>u_input</code> cùng <code>mac/acc_ui/flow_lr.flow_down(69, 1)</code> để cộng tổng hàng <i>L</i> = rowsum(<i>P</i>) chảy xuống <code>AccRAM</code>.</li>
+    </ol>
+
+    <h3>6.7. Chế độ 7 — Tính Attention Value (<code>Op 2</code>) và chuyển tiếp thẳng (Bypass)</h3>
+    <p>Sau khi kết thúc Chế độ 6 (<code>conflictFree = 100</code>), ma trận xác suất <i>P</i> đã nằm sẵn trong <code>FF2: reg_0</code> của toàn bộ 1,024 PE. Lệnh <code>Op 2 (ATTENTION_VALUE_COMPUTE)</code> gối đầu ngay ở <code>t = 101</code> mà không cần nạp lại thanh ghi: ma trận <i>V</i> chảy ngang qua <code>l_input</code> cùng <code>mac/acc_ui/flow_lr.flow_down(1, 32)</code> để <code>M2 = 0</code> nhân <i>P</i> × <i>V</i> chảy xuống <code>Accumulator</code> (nơi phần cứng tự động nhân hệ số α = 2<sup>m<sub>old</sub>−m<sub>new</sub></sup> vào <i>O</i><sub>old</sub> trước khi cộng và ghi <i>O</i><sub>new</sub>). Khi <code>mac = 0</code> và một trong các bit <code>flow_lr</code>, <code>flow_ud</code>, <code>flow_du</code> bằng <code>1</code>, PE hoạt động như một phần tử chuyển tiếp 1 chu kỳ thuần túy mà không làm thay đổi trạng thái của bất kỳ thanh ghi nào.</p>
+
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 6.1 — Tóm tắt trạng thái bộ MUX và thanh ghi qua 7 chế độ vận hành của PE.</caption>
+        <thead>
+          <tr>
+            <th>Chế độ vận hành</th>
+            <th>Các bit <code>PECtrl</code> mức <code>1</code></th>
+            <th><code>M1 / M2 / M3</code></th>
+            <th><code>M4 / M5 / M6</code></th>
+            <th>Cập nhật thanh ghi tại cạnh lên</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Nạp bóng nghiêng (<code>Op 11</code>)</td><td><code>load_shadow</code></td><td>Tắt / Nghỉ / Nghỉ</td><td>Tắt hết (bật <code>w_output</code>)</td><td><code>FF1 &lt;= w_input</code>; <code>FF2</code>/<code>FF3</code> giữ</td></tr>
+          <tr><td>2. Chuyển bóng + MAC <code>m=0</code> (<code>Op 12||11</code>)</td><td><code>swap_shadow, mac, acc_ui, flow_lr, load_shadow</code></td><td><code>0 / 1 (FF1) / 1 (u_in)</code></td><td><code>0 (l_in) / 1 (MAC ↓) / Tắt</code></td><td><code>FF2 &lt;= FF1</code> và <code>FF1 &lt;= w_input</code></td></tr>
+          <tr><td>3. MAC ổn định || Dịch (<code>m=1..31</code>)</td><td><code>mac, acc_ui, flow_lr, load_shadow</code></td><td>Tắt / <code>0 (FF2) / 1 (u_in)</code></td><td><code>0 (l_in) / 1 (MAC ↓) / Tắt</code></td><td><code>FF2</code> giữ; <code>FF1 &lt;= w_input</code></td></tr>
+          <tr><td>4. Decode <code>M=1</code> (<code>Op 9||10</code>)</td><td>Nhịp 0: <code>swap_shadow(par), mac, acc_ui, flow_lr</code>; Nạp: <code>load_shadow(par)</code></td><td>Nhịp 0: <code>0 / 1 / 1</code></td><td>Nhịp 0: <code>0 / 1 / Tắt</code></td><td>Chuyển song song vào <code>FF2</code>, sau đó nạp song song vào <code>FF1</code></td></tr>
+          <tr><td>5. Attn Score chiều lên (<code>Op 6/13/15</code>)</td><td><code>mac, flow_lr</code> (+ <code>swap_shadow</code> nhịp 0; <code>acc_ui = 0</code>)</td><td><code>0→Tắt / 1→0 / 0 (d_in ↑)</code></td><td><code>0 (K) / Tắt / 1 (MAC ↑)</code></td><td>Tùy chọn chuyển <code>Q1</code>; tổng chiều lên qua <code>u_output</code></td></tr>
+          <tr><td>6. Softmax tại chỗ (<code>t=65..68</code>)</td><td><code>load_reg_ui</code> → <code>exp_add, upd, acc_ui</code> → <code>exp_s1, upd</code> → <code>exp2</code></td><td><code>M3 = 1</code> tại <code>t=66</code>; <code>in_cmd: 2→3→1</code></td><td><code>0 / 0 (flow_ud) / Tắt</code></td><td><code>FF3 &lt;= S → S−max → scale</code>; <code>FF2 &lt;= P</code> (1 chu kỳ)</td></tr>
+          <tr><td>7. Attn Value / Tổng hàng / Bypass</td><td><code>mac, acc_ui, flow_lr</code> (hoặc chỉ <code>flow_*</code>)</td><td>Tắt / <code>0 (FF2=P) / 1</code></td><td><code>0 / 1 (hoặc 0) / Tắt (hoặc 0)</code></td><td>Toàn bộ thanh ghi giữ nguyên trạng thái</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 7 ==================== -->
+  <section class="spec-sec" id="sec7">
+    <h2>7. Cấu Hình Phần Cứng, Định Dạng Lệnh 96-Bit và Mô Hình Lập Trình</h2>
+
+    <h3>7.1. Các tham số cấu hình phần cứng lúc biên dịch</h3>
+    <p>Bộ sinh phần cứng Chisel của FSA tham số hóa kích thước mảng, định dạng số học, tổ chức bank ScratchPad và độ sâu điều khiển thông qua <code>FSAParams</code> (<code>FSA.scala:20–62</code>), <code>Configs</code> (<code>Configs.scala:130–176</code>) và các lớp cấu hình mục tiêu (<code>FSAConfig.scala:318–328</code>). Bảng 7.1 đặc tả cấu hình INT8 FSA v2 hiện hành (<code>AXI4FSA32X32Int8AttentionConfig</code>) cùng các tùy chọn biên dịch khác có sẵn trong kho mã nguồn.</p>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 7.1 — Tham số cấu hình phần cứng lúc biên dịch (Configs.scala, FSA.scala, FSAConfig.scala).</caption>
+        <thead>
+          <tr>
+            <th>Tham số</th>
+            <th>Giá trị FSA v2 INT8</th>
+            <th>Tùy chọn khác trong repo</th>
+            <th>Ảnh hưởng trực tiếp tới PE và hệ thống</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>saRows × saCols</code></td><td><code>32 × 32</code> (1,024 PE)</td><td><code>4×4</code>, <code>8×8</code>, <code>16×16</code>, <code>64×64</code>, <code>128×128</code></td><td>Quyết định độ sâu chuỗi dịch <code>ControlGen</code> (<code>rows − 1 = 31</code>), độ lệch tối đa của <code>InputDelayer</code> (31) và chu kỳ <i>K</i>-tile chuẩn (32 chu kỳ).</td></tr>
+          <tr><td><code>elemType / accType</code></td><td><code>SInt(8.W) / SInt(32.W)</code></td><td><code>FP16/FP32</code>, <code>BF16/FP32</code>, <code>FP32/FP32</code></td><td>Kích hoạt <code>Int8ArithmeticImpl</code> (<code>isInt8 = true</code>), gắn <code>Int8MacCoreBB</code>, thanh ghi <code>expClamped13</code> và <code>EXP2</code> 1 chu kỳ.</td></tr>
+          <tr><td><code>headDim</code></td><td><code>64</code></td><td>32, 64, 128</td><td>Xác định hằng số <code>AttentionScale = round(128 / (ln(2)·√64)) = 23</code> (Q1.7) trong <code>FSA.scala:172</code> và <code>Int32AccCoreBB</code>.</td></tr>
+          <tr><td><code>spadRows / spadBanks / nFullRead</code></td><td><code>256 / 4 bank / 2 cổng</code> (<code>splitHalfRead = true</code>)</td><td>2 bank (cấu hình nhỏ)</td><td>ScratchPad 8 KB (4 bank × 64 hàng, địa chỉ 8-bit). Chia thành Nửa 0 (Bank 0–1, hàng <code>0..127</code> → <code>fullRead(0)</code>) và Nửa 1 (Bank 2–3, hàng <code>128..255</code> → <code>fullRead(1)</code>) đạt 0 xung đột bank.</td></tr>
+          <tr><td><code>accRows / accBanks</code></td><td><code>128 / 2 bank</code></td><td><code>1 + rows</code> (mặc định 1 tile)</td><td>Accumulation SRAM 16 KB INT32 (128 × 32 × 4 B): chứa đồng thời <i>S</i><sub>0</sub> (32 hàng), <i>L</i> (1 hàng), <i>O</i><sub>0</sub> (32 hàng), <i>O</i><sub>1</sub> (32 hàng) và vùng đệm đôi xuất DMA.</td></tr>
+          <tr><td><code>nFsm / instructionQueueEntries</code></td><td><code>8 FSM / 512 mục</code></td><td>256 mục mặc định</td><td>8 slot FSM xoay vòng chứa đồng thời 3 lệnh <code>GEMM_SWAP</code> (96 chu kỳ) và 2 lệnh <code>LOAD_SHADOW_SKEWED</code> (64 chu kỳ) mà không nghẽn nạp lệnh.</td></tr>
+          <tr><td><code>nMemPorts / dmaLoadInflight / dmaStoreInflight</code></td><td><code>8 / 16 / 8</code></td><td>4 cổng (mảng nhỏ)</td><td>Bảo đảm băng thông nạp 32 byte/chu kỳ đồng thời cho cả Activation và Weight vào ScratchPad.</td></tr>
+          <tr><td><code>reciprocalLatency / accOne</code></td><td><code>3 cyc / 1 &lt;&lt; 24 (Q8.24)</code></td><td>Phụ thuộc <code>ArithmeticImpl</code></td><td>Đồng bộ chính xác độ trễ đọc ROM nghịch đảo BRAM 4096×25 trong <code>Op 3</code> và <code>Op 16</code> với đường ống RMW của <code>AccRAM</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>7.2. Định dạng lệnh ma trận 96-bit (<code>MatrixInstruction</code>)</h3>
+    <p>Mỗi phép toán ma trận được nạp vào hàng đợi lệnh FSA dưới dạng một gói <code>MatrixInstruction</code> 96-bit (12 byte) gồm ba từ 32-bit (<code>header</code>, <code>spad</code>, <code>acc</code>) theo <code>MatrixInstruction.scala:6–37</code> và <code>ISA.scala:36–60</code>. Bảng 7.2 đặc tả toàn bộ các trường bit và ngữ nghĩa thực thi.</p>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 7.2 — Đặc tả các trường bit của lệnh MatrixInstruction 96-bit (MatrixInstruction.scala, ISA.scala).</caption>
+        <thead>
+          <tr>
+            <th>Từ 32-bit</th>
+            <th>Tên trường</th>
+            <th>Độ rộng</th>
+            <th>Mã hóa và ngữ nghĩa khi thực thi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td rowspan="6">Từ 0:<br/><code>header</code></td><td><code>instType</code></td><td>3b</td><td>Đặt bằng <code>3'd1</code> (<code>InstTypes.MATRIX</code>; <code>0 = FENCE</code>, <code>2 = DMA</code>).</td></tr>
+          <tr><td><code>semId</code></td><td>5b</td><td>Chọn bộ đếm đồng bộ phần cứng <code>0..31</code> phối hợp giữa DMA ghi ScratchPad và lệnh ma trận đọc ScratchPad.</td></tr>
+          <tr><td><code>acquireValid / acquireSemValue</code></td><td>1b + 3b</td><td>Khi bật, tạm dừng phát lệnh cho tới khi semaphore <code>semId</code> đạt giá trị <code>acquireSemValue</code>.</td></tr>
+          <tr><td><code>releaseValid / releaseSemValue</code></td><td>1b + 3b</td><td>Khi bật, ghi <code>releaseSemValue</code> vào <code>semId</code> tại <code>semaphoreReleaseCycle</code>. Bộ trọng tài có đệm chờ 1-slot/FSM (<code>semRelPend</code>) chống mất xung khi hai FSM nhả cùng chu kỳ.</td></tr>
+          <tr><td><code>func</code></td><td>5b</td><td>Mã lệnh 5-bit <code>MxFunc</code> (<code>0..16</code>) chọn 1 trong 17 kế hoạch thực thi tại Bảng 5.2.</td></tr>
+          <tr><td><code>waitPrevAcc</code></td><td>1b</td><td><code>0</code>: cho phép phát lệnh kế tiếp ngay khi FSM trước bật <code>conflictFree</code> (bắt buộc cho gối đầu <code>Op 11→12</code> và <code>Op 13→2</code>). <code>1</code>: rào chắn toàn cục chờ cả 8 FSM rỗng (<code>!io.busy</code>).</td></tr>
+          <tr><td rowspan="5">Từ 1:<br/><code>spad</code> (<code>rs1</code>)</td><td><code>addr</code></td><td>20b (dùng 8b)</td><td>Địa chỉ hàng khởi đầu trong <code>ScratchPadSRAM</code>; tự động cộng thêm <code>stride</code> sau mỗi nhịp đọc.</td></tr>
+          <tr><td><code>stride</code></td><td>5b (Có dấu)</td><td>Bước nhảy hàng có dấu trong <code>[-16, +15]</code>. Đặt <code>+1</code> cho Activation/<i>K</i>/<i>V</i>; đặt <code>-1</code> bắt đầu tại <code>base + 31</code> cho nạp trọng số bóng để cột 31 vào trước và cột 0 vào sau.</td></tr>
+          <tr><td><code>revInput</code></td><td>1b</td><td>Đảo thứ tự vector 32 phần tử trước khi vào tầng trễ <code>InputDelayer</code> (chỉ áp dụng cho Port 0; Port 1 cố định bằng <code>0</code>).</td></tr>
+          <tr><td><code>delayOutput</code></td><td>1b</td><td>Bật (<code>1</code>) hoặc bỏ qua (<code>0</code>) bậc thang trễ tam giác <code>ShiftRegister(d, i)</code> trên Port 0 (Port 1 tự động lấy theo <code>ExecutionPlan.shadowDelay</code>).</td></tr>
+          <tr><td><code>revOutput</code></td><td>1b</td><td>Đảo thứ tự vector 32 phần tử sau tầng trễ; kết hợp với <code>revInput = 1</code> tạo sóng nghiêng chiều lên khớp với <code>flow_up</code>.</td></tr>
+          <tr><td rowspan="4">Từ 2:<br/><code>acc</code> (<code>rs2</code>)</td><td><code>addr</code></td><td>20b (dùng 7b)</td><td>Địa chỉ hàng khởi đầu trong <code>AccumulationSRAM</code>; tự động cộng thêm <code>stride</code> sau mỗi nhịp đọc/RMW.</td></tr>
+          <tr><td><code>stride</code></td><td>5b (Có dấu)</td><td>Bước nhảy hàng cho <code>AccRAM</code> (thường <code>+1</code>, hoặc <code>0</code> khi đọc lặp một hàng).</td></tr>
+          <tr><td><code>zero</code></td><td>1b</td><td>Đặt <code>1</code> cho <i>K</i>-tile đầu tiên (<code>k = 0</code>) để thay thế dữ liệu cũ trong <code>AccRAM</code> bằng hằng <code>0</code>; đặt <code>0</code> cho các lượt cộng tích lũy RMW <code>k ≥ 1</code>.</td></tr>
+          <tr><td><code>causal</code></td><td>1b</td><td>Đặt <code>1</code> cho các khối Attention nằm trên đường chéo của GPT-2 để bật che mặt nạ tam giác nhân quả trong dãy <code>CMP</code> trước khi tìm cực đại hàng.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>7.3. Cấu hình bộ tạo trễ và các ràng buộc lập trình phần mềm</h3>
+    <p>Bảng 7.3 tóm tắt tổ hợp cấu hình <code>spad</code> và <code>acc</code> chuẩn mà firmware hoặc bộ điều phối phần cứng (<i>K</i>-tile sequencer) phải thiết lập cho từng kịch bản thực thi.</p>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 7.3 — Cấu hình chuẩn cho InputDelayer, bước nhảy địa chỉ và phân vùng bộ nhớ.</caption>
+        <thead>
+          <tr>
+            <th>Kịch bản thực thi</th>
+            <th><code>MxFunc</code></th>
+            <th>Vùng địa chỉ SPAD</th>
+            <th><code>spad.stride</code></th>
+            <th><code>(revIn, delay, revOut)</code></th>
+            <th>Cờ rào chắn &amp; Tích lũy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Nạp trọng số bóng nghiêng (Prefill)</td><td><code>Op 11</code></td><td>Nửa 1: <code>128..255</code> (Bank 2–3)</td><td><code>-1</code> (từ <code>base+31</code>)</td><td>Cố định <code>(0, 1, 0)</code> trên Port 1</td><td><code>waitPrevAcc = 0</code></td></tr>
+          <tr><td>Tính GEMM Prefill <i>M</i> = 32</td><td><code>Op 12</code></td><td>Nửa 0: <code>0..127</code> (Bank 0–1)</td><td><code>+1</code> (từ <code>base+0</code>)</td><td><code>(0, 1, 0)</code> trên Port 0</td><td><code>waitPrevAcc = 0</code>; <code>acc.zero = (k == 0)</code></td></tr>
+          <tr><td>Nạp trọng số bóng song song (Decode)</td><td><code>Op 9</code></td><td>Nửa 1: <code>128..255</code> (Bank 2–3)</td><td><code>-1</code> (từ <code>base+31</code>)</td><td>Cố định <code>(0, 0, 0)</code> trên Port 1</td><td><code>waitPrevAcc = 0</code></td></tr>
+          <tr><td>Tính GEMV Decode <i>M</i> = 1</td><td><code>Op 10</code></td><td>Nửa 0: <code>0..127</code> (Bank 0–1)</td><td><code>+1</code> (đọc 1 hàng)</td><td><code>(0, 1, 0)</code> trên Port 0</td><td><code>waitPrevAcc = 0</code>; <code>acc.zero = (k == 0)</code></td></tr>
+          <tr><td>Attention Score chiều lên</td><td><code>Op 1/6/7/13/14/15</code></td><td>Nửa 0 (<i>K</i><sub>0</sub> / <i>K</i><sub>1</sub>)</td><td><code>+1</code></td><td><code>(1, 1, 1)</code> trên Port 0</td><td><code>acc.causal = 1</code> trên khối chéo; nạp <i>Q</i><sub>1</sub> trước qua <code>Op 9</code></td></tr>
+          <tr><td>Attention Value chiều xuống</td><td><code>Op 2</code></td><td>Nửa 0 (<i>V</i><sub>0</sub> / <i>V</i><sub>1</sub>)</td><td><code>+1</code></td><td><code>(0, 1, 0)</code> trên Port 0</td><td><code>waitPrevAcc = 0</code> (gối đầu sau Score tại <code>t = 101</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Bốn ràng buộc lập trình bắt buộc để đảm bảo thực thi xác định và không phát sinh xung đột trên FSA v2:</p>
+    <ol>
+      <li><strong>Phân đôi không gian ScratchPad (<code>splitHalfRead</code>):</strong> Dữ liệu đọc qua <code>Port 0</code> (Activation) phải đặt hoàn toàn trong vùng <code>SPAD[0..127]</code> (Bank 0–1) và trọng số đọc qua <code>Port 1</code> phải đặt hoàn toàn trong vùng <code>SPAD[128..255]</code> (Bank 2–3) khi chạy song song <code>Op 11</code> và <code>Op 12</code>. Đặt chung cùng một nửa bank sẽ gây tranh chấp cổng đọc SRAM và làm lệch đồng bộ Systolic.</li>
+      <li><strong>Xử lý độ dài chuỗi <code>M &lt; 32</code> không cần đệm số 0 (Zero-Padding):</strong> Vì các hàng Activation <code>m = 0..31</code> thực thi độc lập trên các lát thời gian tách biệt của <code>GEMM_SWAP</code>, phần mềm không cần chèn hàng 0 khi số token thực <code>M &lt; 32</code>. DMA chỉ nạp đúng <code>M</code> hàng vào <code>SPAD[0..M-1]</code>, lệnh <code>Op 12</code> vẫn chạy đủ 32 nhịp (các hàng <code>M..31</code> ghi kết quả không dùng vào <code>AccRAM[M..31]</code>), sau đó DMA Store và Epilogue chỉ trích xuất đúng <code>M</code> hàng đầu tiên.</li>
+      <li><strong>Tầng thanh ghi căn chỉnh timing +1 chu kỳ (<code>FSA.scala:144–150</code>):</strong> Cả năm bus điều khiển đi vào mảng và bộ tích lũy (<code>peCtrlD1</code>, <code>cmpCtrlD1</code>, <code>accReadD1</code>, <code>accCtrlD1</code>, <code>semReleaseD1</code>) đều được giữ chậm đồng bộ 1 chu kỳ khớp đúng độ trễ đọc 1 chu kỳ của <code>ScratchPadSRAM</code>; phần mềm không cần bù trừ độ trễ thủ công trong mã lệnh.</li>
+      <li><strong>Khung bao vòng lặp <i>K</i>-tile:</strong> Mọi chuỗi GEMM phải mở đầu bằng một lệnh mồi <code>Op 11 (k = 0)</code> trước <code>Op 12 (k = 0)</code>, phát xen kẽ <code>Op 12(k) → Op 11(k+1)</code> với <code>k = 0..K−2</code>, và kết thúc bằng <code>Op 12(K−1)</code> không kèm lệnh <code>Op 11</code> dư phía sau.</li>
+    </ol>
+  </section>
+
+  <!-- ==================== SECTION 8 ==================== -->
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <p>Bảng 8.1 đối chiếu định lượng các chỉ số hiệu năng, độ trễ, tần số và ngân sách thanh ghi giữa FSA v1 (cơ sở 100 MHz một cổng đọc) và FSA v2 (Stage 1 + Stage 2 với đệm bóng hai cổng và EXP2 cục bộ 1 chu kỳ) trên cùng một lõi đơn <code>32 × 32</code> INT8.</p>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — So sánh định lượng PPA: FSA v1 so với FSA v2 (Lõi đơn 32 × 32 INT8).</caption>
+        <thead>
+          <tr>
+            <th>Chỉ tiêu đánh giá</th>
+            <th>FSA v1 cơ sở (100 MHz)</th>
+            <th>FSA v2 (Stage 1 + Stage 2)</th>
+            <th>Mức cải thiện và nguồn gốc vi kiến trúc</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Lưu lượng Prefill GEMM (<i>M</i> = 32)</td><td>64.0 cyc / <i>K</i>-tile (&lt;50% hiệu suất)</td><td><strong>32.0 cyc / <i>K</i>-tile (~95% hiệu suất)</strong></td><td><strong>Tăng 2.00×</strong> nhờ <code>FF1: regShadow</code>, <code>fullRead(1)</code>, <code>wInputDelayer</code> và cơ chế gối đầu 8 FSM.</td></tr>
+          <tr><td>Lưu lượng Decode GEMV (<i>M</i> = 1)</td><td>95.0 cyc / <i>K</i>-tile (31 hàng thừa)</td><td><strong>33.5 cyc / <i>K</i>-tile</strong></td><td><strong>Tăng 2.84×</strong> nhờ nạp bóng song song và thực thi 1 hàng trong <code>Op 9 || Op 10</code>.</td></tr>
+          <tr><td>Độ trễ <code>EXP2</code> trong PE (Softmax)</td><td>16 chu kỳ / tile (quét PWL)</td><td><strong>1 chu kỳ / tile</strong></td><td><strong>Giảm 15 chu kỳ / tile</strong> nhờ mạch tổ hợp PWL 9-bit cục bộ trong <code>Int8MacCoreBB</code>.</td></tr>
+          <tr><td>Nạp <i>Q</i><sub>1</sub> trong Attention <i>d</i><sub>head</sub> = 64</td><td>32 chu kỳ dừng (<code>Op 0</code>)</td><td><strong>0 chu kỳ dừng</strong></td><td>Nạp trước vào <code>FF1</code> trong Lượt 1 và chuyển ngay ở nhịp 0 qua <code>Op 13 / Op 15</code>.</td></tr>
+          <tr><td>Chuẩn hóa LSE <i>d</i><sub>head</sub> = 64</td><td>3 lệnh rời (<code>Op 3 + 2× Op 4</code>)</td><td><strong>1 lệnh gộp (<code>Op 16</code>, 69 cyc)</strong></td><td>Loại bỏ hoàn toàn chu kỳ trống giữa bước tra ROM nghịch đảo BRAM và nhân 64 hàng đầu ra.</td></tr>
+          <tr><td>Tần số và đóng timing đường găng</td><td>100 MHz</td><td><strong>214 MHz đã xác thực (mục tiêu 250 MHz)</strong></td><td>Tách bộ cộng <code>EXP_ADD</code>, kẹp trước <code>expClamped13</code> (−5 tầng LUT), bỏ nhánh chết <code>update_reg→reg_0</code>, dùng <code>pipe_no_reset</code> và tầng retiming <code>peCtrlD1</code>.</td></tr>
+          <tr><td>Ngân sách Flip-Flop mỗi PE (và lưới)</td><td>54 FF nội / PE</td><td><strong>62 FF nội + 98 FF Pipe = 160 FF / PE</strong><br/>(163,840 FF toàn lưới 1,024 PE)</td><td>Tăng thêm 21 FF/PE (8b <code>regShadow</code>, 13b <code>expClamped13</code>, 9b <code>Pipe W</code>) để nhân đôi thông lượng và tăng hơn gấp đôi tần số.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note-block">
+      <strong>Năng lực tính toán đỉnh và duy trì (Lõi đơn 1,024 PE):</strong> Mỗi PE thực hiện 1 phép MAC có dấu INT8×INT8→INT32 (2 phép toán) mỗi chu kỳ. Trên các chuỗi <i>K</i>-tile dài (24 <i>K</i>-tile cho QKV <i>K</i> = 768; 96 <i>K</i>-tile cho FFN <i>K</i> = 3072), một lõi FSA v2 đơn đạt <strong>438.3 GOPS đỉnh (~416 GOPS duy trì)</strong> ở tần số đã xác thực 214 MHz và <strong>512.0 GOPS đỉnh (~486 GOPS duy trì)</strong> ở mục tiêu 250 MHz, duy trì chính xác 100% bit-exact ở INT8/INT32.
+    </div>
+  </section>
+</main>
+</body>
+</html>

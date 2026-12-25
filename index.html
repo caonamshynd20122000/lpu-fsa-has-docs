@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LPU x FSA v2 — Hardware Architecture Specifications (HAS) Portal</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --accent: #1d4ed8;
+    --ok-bg: #dcfce7;
+    --ok-ink: #14532d;
+    --ok-bd: #15803d;
+    --pend-bg: #f1f5f9;
+    --pend-ink: #475569;
+    --pend-bd: #94a3b8;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.6; }
+  .topbar { background: #0f172a; color: #f8fafc; padding: 12px 26px; border-bottom: 2px solid #1e293b;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .doc-id { font-family: var(--mono); font-size: 0.74rem; font-weight: 800; background: var(--accent);
+            color: #fff; padding: 3px 9px; border-radius: 3px; }
+  .tb-title { font-weight: 700; font-size: 0.95rem; margin-left: 10px; }
+  .tb-links a { color: #cbd5e1; text-decoration: none; font-size: 0.78rem; font-weight: 700;
+                padding: 5px 10px; border: 1px solid #334155; border-radius: 4px; margin-left: 6px; }
+  .tb-links a:hover { background: #1e293b; color: #fff; }
+  .shell { max-width: 1380px; margin: 22px auto 60px; background: var(--page); border: 1px solid var(--border);
+           padding: 32px 40px 44px; box-shadow: 0 1px 4px rgba(15,23,42,0.05); }
+  h1 { margin: 0 0 6px; font-size: 1.55rem; color: #0f172a; }
+  .sub { color: var(--ink-soft); margin: 0 0 18px; font-size: 0.92rem; }
+  .prog-wrap { background: #e2e8f0; border-radius: 6px; height: 14px; overflow: hidden; margin: 8px 0 22px; }
+  .prog-bar { background: #15803d; height: 100%; width: 5.1%; }
+  .kpi-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; font-family: var(--mono); font-size: 12.5px; }
+  .kpi { background: #f8fafc; border: 1px solid var(--border); padding: 6px 12px; border-radius: 4px; font-weight: 700; }
+  h2 { font-size: 1.15rem; color: var(--accent); border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin: 28px 0 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+  th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+  th { background: #f8fafc; color: #334155; font-weight: 700; }
+  code { font-family: var(--mono); font-size: 12px; background: #f1f5f9; padding: 1px 5px; border-radius: 3px; }
+  .st-v { font-family: var(--mono); font-weight: 800; font-size: 12px; background: var(--ok-bg); color: var(--ok-ink);
+          border: 1px solid var(--ok-bd); padding: 2px 7px; border-radius: 4px; display: inline-block; }
+  .st-p { font-family: var(--mono); font-weight: 700; font-size: 12px; background: var(--pend-bg); color: var(--pend-ink);
+          border: 1px solid var(--pend-bd); padding: 2px 7px; border-radius: 4px; display: inline-block; }
+  a.btn { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--accent); text-decoration: none;
+          border: 1px solid var(--accent); padding: 2px 8px; border-radius: 4px; margin-right: 4px; }
+  a.btn:hover { background: var(--accent); color: #fff; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div><span class="doc-id">LPU x FSA v2 · HAS</span><span class="tb-title">Hardware Architecture Specification Portal (RTL Commit 78f3987)</span></div>
+    <div class="tb-links">
+      <a href="LPU_FSA_Technical_Reference_Manual.html">TRM Overview</a>
+      <a href="has/core/fsa_pe_architecture.html">Sample HAS: PE.sv</a>
+      <a href="has/outer/fsa_uram_scratch_architecture.html">Sample HAS: URAM Scratch</a>
+    </div>
+  </div>
+  <div class="shell">
+    <h1>LPU x FSA v2 — Tiến Độ Tài Liệu Kiến Trúc Phần Cứng (HAS)</h1>
+    <p class="sub">Chuẩn tài liệu chi tiết 8 mục + sơ đồ 2D Strict 4-Layer SVG đạt 9/9 Audit giống trang mẫu <code>PE.sv</code> cho toàn bộ 12 file ngoài lõi (<code>LPU/fpga/rtl/</code>) và 27 file logic trong lõi (<code>LPU/hdl/verilog/fsa/</code>) theo commit <code>78f3987</code>.</p>
+    <div class="kpi-row">
+      <div class="kpi">Tiến độ: 2 / 39 file [v]</div>
+      <div class="kpi">Ngoài lõi: 1 / 12</div>
+      <div class="kpi">Trong lõi AXI4FSA: 1 / 27</div>
+      <div class="kpi">Branch: gh-pages</div>
+    </div>
+    <div class="prog-wrap"><div class="prog-bar"></div></div>
+
+    <h2>Phần 1 — 12 File Ngoài Lõi (<code>LPU/fpga/rtl/</code>)</h2>
+    <table>
+      <thead><tr><th>Trạng thái</th><th>#</th><th>Cấp</th><th>File RTL</th><th>Module con</th><th>Tài liệu HAS</th></tr></thead>
+      <tbody>
+        <tr><td><span class="st-p">[-]</span></td><td>01</td><td>L1-A1</td><td><code>axi4_cdc_32.sv</code></td><td><code>axi4_cdc_32</code>, <code>cdc32_async_fifo</code> (x5)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>02</td><td>L1-A2</td><td><code>axi_sys_demux.sv</code></td><td><code>axi_sys_demux</code> (1→4 MMIO Router)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>03</td><td>L1-A3</td><td><code>axi4_cdc_128.sv</code></td><td><code>axi4_cdc_128</code>, <code>cdc128_async_fifo</code> (x5)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>04</td><td>L1-A4</td><td><code>axi4_arb2_128.sv</code></td><td><code>axi4_arb2_128</code> (Quota Arbiter)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-v">[v]</span></td><td>05</td><td>L1-A5</td><td><code>fsa_uram_scratch.sv</code></td><td><code>fsa_uram_scratch</code>, <code>fsa_sram_uram_demux</code></td><td><a class="btn" href="has/outer/fsa_uram_scratch_architecture.html">HAS HTML</a><a class="btn" href="has/outer/fsa_uram_scratch_architecture.svg">SVG</a></td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>06</td><td>L1-B1</td><td><code>fsa_ktile_sequencer.sv</code></td><td><code>fsa_ktile_sequencer</code></td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>07</td><td>L1-B2</td><td><code>fsa_attn_sequencer.sv</code></td><td><code>fsa_attn_sequencer</code></td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>08</td><td>L1-D1</td><td><code>fsa_wide_dma.sv</code></td><td><code>fsa_wide_dma</code>, <code>fsa_ch_demux64</code> (x8), <code>fsa_mux2to1_128</code> (x4), <code>fsa_sram_bridge</code></td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>09</td><td>L1-D2</td><td><code>fsa_store_stream_tap.sv</code></td><td><code>fsa_store_stream_tap</code> (32 KB BRAM)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>10</td><td>L1-D3</td><td><code>fsa_epilogue_engine.sv</code></td><td><code>fsa_epilogue_engine</code>, <code>fsa_fp32_fma</code> (x4), <code>fsa_fp32_i32_cast</code> (x4)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>11</td><td>L1-E1</td><td><code>fsa_gemv_engine.sv</code></td><td><code>fsa_gemv_engine</code> (512b DDR4 + 64-MAC/cyc)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>12</td><td>L1-E2</td><td><code>fsa_uram_wcache.sv</code></td><td><code>fsa_uram_wcache</code> (27 MiB, 864×URAM288)</td><td>Đang chờ</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Phần 2 — 26 File Logic Trong Lõi + <code>CMP[0..31]</code> (<code>LPU/hdl/verilog/fsa/</code>)</h2>
+    <table>
+      <thead><tr><th>Trạng thái</th><th>#</th><th>Cấp</th><th>File RTL</th><th>Chức năng chính</th><th>Tài liệu HAS</th></tr></thead>
+      <tbody>
+        <tr><td><span class="st-p">[-]</span></td><td>13</td><td>L1-C1</td><td><code>AXI4FSA.sv</code></td><td>Top-level AXI4 wrapper (Frontend + DMA + FSA)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>14</td><td>L2-C1.1</td><td><code>Decoder.sv</code></td><td>Giải mã lệnh 96b Matrix &amp; 192b DMA</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>15</td><td>L3</td><td><code>InstructionMerger.sv</code></td><td>Ghép word 32b → 96b MatrixInstruction</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>16</td><td>L3</td><td><code>InstructionMerger_1.sv</code></td><td>Ghép word 32b → 192b DMAInstruction</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>17</td><td>L2-C1.1</td><td><code>Semaphores.sv</code></td><td>8 kênh đồng bộ acquire/release phần cứng</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>18</td><td>L2-C1.2</td><td><code>DMA.sv</code></td><td>DMA 8 kênh 64-bit AXI4</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>19</td><td>L3</td><td><code>RequestPartitioner.sv</code></td><td>Chia tile 2D sang 8 kênh DMA song song</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>20</td><td>L3</td><td><code>LoadQueue.sv</code></td><td>Kênh đọc AXI4 → ScratchPadSRAM (x8)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>21</td><td>L3</td><td><code>StoreQueue.sv</code></td><td>Kênh ghi AccumulationSRAM → AXI4 (x8)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>22</td><td>L2-C1.3</td><td><code>FSA.sv</code></td><td>Khối tính toán FSA tổng (Ctrl + Delayers + SA + Acc + SRAM)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>23</td><td>L3-1</td><td><code>MatrixEngineController.sv</code></td><td>Điều phối 17 lệnh MxFunc trên 8 MatrixControlFSM</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>24</td><td>L3-1</td><td><code>MatrixControlFSM.sv</code></td><td>Bộ phát sóng 13-bit PECtrl (x8)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>25</td><td>L3-2</td><td><code>InputDelayer.sv</code></td><td>Bộ trễ tam giác INT8 32 làn (A &amp; wInputDelayer)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>26</td><td>L3-2</td><td><code>InputDelayer_2.sv</code></td><td>Bộ trễ tam giác INT32 32 làn bên trong OutputDelayer</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>27</td><td>L3-2</td><td><code>OutputDelayer.sv</code></td><td>Khối nắn thẳng hàng đầu ra đáy mảng 32 làn</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>28</td><td>L3-3</td><td><code>ScratchPadSRAM.sv</code></td><td>SRAM 6 KB 4×4 sub-bank (splitHalfRead, 2 fullRead)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>29</td><td>L3-4</td><td><code>AccumulationSRAM.sv</code></td><td>SRAM 16 KB 2×16 sub-bank INT32</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>30</td><td>L3-5</td><td><code>SystolicArray.sv</code></td><td>Mảng 32×32 2 chiều (1,024×PE + 32×CMP)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-v">[v]</span></td><td>31</td><td>Leaf</td><td><code>PE.sv</code></td><td>Phần tử xử lý 1 PE (trang mẫu chuẩn HAS)</td><td><a class="btn" href="has/core/fsa_pe_architecture.html">HAS HTML</a><a class="btn" href="has/core/fsa_pe_architecture.svg">SVG</a></td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>32</td><td>Leaf</td><td><code>Int8MacUnit.sv</code></td><td>Wrapper số học PE → Int8MacCoreBB</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>33</td><td>Leaf</td><td><code>Int8MacCoreBB.sv</code></td><td>Lõi DSP48E2 INT8 MAC + 1-cyc in-PE EXP2</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>34</td><td>Leaf</td><td><code>CMP.sv</code> (<code>CMP..CMP_31</code>)</td><td>32 bộ so sánh Row-Max trên đỉnh mảng</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>35</td><td>Leaf</td><td><code>Int32CmpUnit.sv</code></td><td>Bộ so sánh / trừ bão hòa INT32 trong CMP</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>36</td><td>L3-6</td><td><code>Accumulator.sv</code></td><td>Bộ tích lũy 32 cột FlashAttention-2 &amp; LSE norm</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>37</td><td>Leaf</td><td><code>Int32AccUnit.sv</code></td><td>1 cột tích lũy (Int32AccCoreBB + RecipRom, x32)</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>38</td><td>Leaf</td><td><code>Int32AccCoreBB.sv</code></td><td>Nhân scale 4-DSP 2 tầng + 0-adder PWL 2^x</td><td>Đang chờ</td></tr>
+        <tr><td><span class="st-p">[-]</span></td><td>39</td><td>Leaf</td><td><code>RecipRom4096x25.sv</code></td><td>BRAM LUT nghịch đảo 4096×25-bit 2 chu kỳ</td><td>Đang chờ</td></tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

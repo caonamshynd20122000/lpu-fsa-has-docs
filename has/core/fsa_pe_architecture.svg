@@ -1,0 +1,156 @@
+<svg id="svg-pe-arch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="176" y="132" width="1308" height="716" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="214" y="182" width="492" height="316" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="760" y="182" width="684" height="574" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 36 250 L 244 250" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 388 232 L 1624 232" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 410 232 L 410 380 L 438 380" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <circle cx="410" cy="232" r="3.6" fill="#1d4ed8"/>
+    <path d="M 734 232 L 734 358 L 804 358" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <circle cx="734" cy="232" r="3.6" fill="#1d4ed8"/>
+    <path d="M 508 406 L 552 406" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 688 406 L 804 406" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 716 406 L 716 268 L 1182 268 L 1182 438 L 1258 438" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <circle cx="716" cy="406" r="3.5" fill="#0f172a"/>
+    <path d="M 876 382 L 952 382" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 36 500 L 952 500" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 392 500 L 392 434 L 438 434" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <circle cx="392" cy="500" r="3.5" fill="#0f172a"/>
+    <path d="M 920 500 L 920 312 L 1198 312 L 1198 480 L 1258 480" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <circle cx="920" cy="500" r="3.5" fill="#0f172a"/>
+    <path d="M 1330 457 L 1624 457" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 748 56 L 748 572 L 804 572" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 748 572 L 508 572 L 508 690 L 536 690" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <circle cx="748" cy="572" r="3.6" fill="#0f172a"/>
+    <path d="M 748 572 L 748 688 L 1224 688 L 1224 632 L 1258 632" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 782 916 L 782 622 L 804 622" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 782 718 L 1240 718 L 1240 334 L 1258 334" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+    <circle cx="782" cy="718" r="3.5" fill="#0f172a"/>
+    <path d="M 876 596 L 952 596" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 692 666 L 904 666 L 904 632 L 952 632" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1162 500 L 1212 500 L 1212 292 L 1258 292" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 1212 500 L 1212 590 L 1258 590" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <circle cx="1212" cy="500" r="3.8" fill="#0f172a"/>
+    <path d="M 1330 311 L 1386 311 L 1386 56" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1330 609 L 1386 609 L 1386 916" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 36 804 L 1624 804" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 473 335 L 473 360" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 840 311 L 840 338" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 840 529 L 840 554" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1294 251 L 1294 274" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1294 395 L 1294 420" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1294 547 L 1294 572" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="220" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="526" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="196" y="120" width="112" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FF1" data-kind="FF" data-nin="1" data-box="244,224,144,84" x="244" y="224" width="144" height="84" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2.0"/>
+    <polygon points="244,288 254,294 244,300" fill="none" stroke="#1e293b" stroke-width="1.4"/>
+    <polygon data-gate="M1" data-kind="MUX" data-nin="2" data-sel="top" data-box="438,354,70,104" points="438,354 508,366 508,446 438,458" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+    <rect data-gate="FF2" data-kind="FF" data-nin="1" data-box="552,364,136,84" x="552" y="364" width="136" height="84" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2.0"/>
+    <polygon points="552,428 562,434 552,440" fill="none" stroke="#1e293b" stroke-width="1.4"/>
+    <rect data-gate="FF3" data-kind="FF" data-nin="1" data-box="536,648,156,84" x="536" y="648" width="156" height="84" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+    <polygon points="536,712 546,718 536,724" fill="none" stroke="#1e293b" stroke-width="1.4"/>
+    <polygon data-gate="M2" data-kind="MUX" data-nin="2" data-sel="top" data-box="804,332,72,100" points="804,332 876,344 876,420 804,432" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon data-gate="M3" data-kind="MUX" data-nin="2" data-sel="top" data-box="804,548,72,96" points="804,548 876,560 876,632 804,644" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="4" data-box="952,354,210,296" x="952" y="354" width="210" height="296" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <polygon data-gate="M6" data-kind="MUX" data-nin="2" data-sel="top" data-box="1258,268,72,86" points="1258,268 1330,280 1330,342 1258,354" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+    <polygon data-gate="M4" data-kind="MUX" data-nin="2" data-sel="top" data-box="1258,414,72,86" points="1258,414 1330,426 1330,488 1258,500" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+    <polygon data-gate="M5" data-kind="MUX" data-nin="2" data-sel="top" data-box="1258,566,72,86" points="1258,566 1330,578 1330,640 1258,652" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D Processing Element (PE) Architecture (PE.scala + Int8MacCoreBB.sv · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Weight / Shadow (8b)</text>
+    <text x="244" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Activation A (8b) &amp; Partial Sum (32b ↓/↑)</text>
+    <text x="550" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Control (PECtrl 13-bit)</text>
+    <text x="252" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">PE [r, c]</text>
+    <text x="230" y="204" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">WEIGHT &amp; SHADOW STORAGE</text>
+    <text x="778" y="204" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">COMPUTE &amp; 2D ROUTING</text>
+    <text x="24" y="164" font-family="Segoe UI, Inter, sans-serif" font-size="10.5" font-weight="800" fill="#64748b">FROM PE[r, c-1] (LEFT)</text>
+    <text x="1504" y="164" font-family="Segoe UI, Inter, sans-serif" font-size="10.5" font-weight="800" fill="#64748b">TO PE[r, c+1] (RIGHT)</text>
+    <text x="316" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="11.8" font-weight="800" fill="#1d4ed8">FF1: regShadow</text>
+    <text x="316" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#334155">8-bit (Shadow Reg)</text>
+    <text x="316" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#047857">EN: load_shadow</text>
+    <text x="472" y="401" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#0f172a">M1</text>
+    <text x="472" y="419" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#475569">MUX</text>
+    <text x="446" y="384" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">0</text>
+    <text x="446" y="438" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">1</text>
+    <text x="620" y="390" text-anchor="middle" font-family="Consolas, monospace" font-size="11.8" font-weight="800" fill="#0f172a">FF2: reg</text>
+    <text x="620" y="410" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#334155">8-bit (Stationary)</text>
+    <text x="620" y="430" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#047857">EN: swap/load</text>
+    <text x="614" y="674" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">FF3: expReg</text>
+    <text x="614" y="694" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">32b + clamped13</text>
+    <text x="614" y="714" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">Softmax only</text>
+    <text x="838" y="378" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#1d4ed8">M2</text>
+    <text x="838" y="396" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">in_a</text>
+    <text x="812" y="363" font-family="Consolas, monospace" font-size="9.5" font-weight="800" fill="#1d4ed8">1</text>
+    <text x="812" y="410" font-family="Consolas, monospace" font-size="9.5" font-weight="800" fill="#0f172a">0</text>
+    <text x="838" y="592" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#0f172a">M3</text>
+    <text x="838" y="610" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#475569">in_c</text>
+    <text x="812" y="576" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">1</text>
+    <text x="812" y="626" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">0</text>
+    <text x="1057" y="396" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="800" fill="#0f172a">U1: Int8MacCoreBB</text>
+    <text x="1057" y="424" text-anchor="middle" font-family="Consolas, monospace" font-size="10.8" font-weight="700" fill="#1d4ed8">out = in_a × in_b + in_c</text>
+    <text x="1057" y="454" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#334155">INT8 × INT8 → INT32 MAC</text>
+    <text x="1057" y="534" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#334155">32-bit EXP_ADD (Sat.)</text>
+    <text x="1057" y="558" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#334155">1-cyc Local LUT EXP2</text>
+    <text x="962" y="386" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">in_a</text>
+    <text x="962" y="502" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">in_b</text>
+    <text x="962" y="600" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">in_c</text>
+    <text x="962" y="636" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#475569">in_exp</text>
+    <text x="1152" y="504" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">out_mac</text>
+    <text x="1292" y="314" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#0f172a">M6</text>
+    <text x="1266" y="295" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#0f172a">1</text>
+    <text x="1266" y="337" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#0f172a">0</text>
+    <text x="1292" y="460" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#0f172a">M4</text>
+    <text x="1266" y="441" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#1d4ed8">1</text>
+    <text x="1266" y="483" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#0f172a">0</text>
+    <text x="1292" y="612" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#0f172a">M5</text>
+    <text x="1266" y="593" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#0f172a">1</text>
+    <text x="1266" y="635" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#0f172a">0</text>
+    <text x="166" y="240" text-anchor="end" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#1d4ed8">w_input[7:0]</text>
+    <text x="1500" y="222" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#1d4ed8">w_output[7:0]</text>
+    <text x="560" y="220" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1d4ed8">regShadow (shift right)</text>
+    <text x="774" y="424" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#0f172a">reg</text>
+    <text x="900" y="372" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#1d4ed8">in_a</text>
+    <text x="166" y="490" text-anchor="end" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#0f172a">l_input[7:0]</text>
+    <text x="218" y="518" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#0f172a">Activation A (from left PE)</text>
+    <text x="1500" y="447" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#0f172a">r_output[7:0]</text>
+    <text x="760" y="80" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#0f172a">u_input[31:0] ↓</text>
+    <text x="760" y="98" font-family="Segoe UI, Inter, sans-serif" font-size="10" font-weight="700" fill="#475569">From PE[r-1, c] above (GEMM)</text>
+    <text x="794" y="886" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#0f172a">d_input[31:0] ↑</text>
+    <text x="794" y="904" font-family="Segoe UI, Inter, sans-serif" font-size="10" font-weight="700" fill="#475569">From PE[r+1, c] below (Attn Score)</text>
+    <text x="914" y="586" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#0f172a">in_c</text>
+    <text x="844" y="656" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#475569">expReg/13b</text>
+    <text x="1400" y="80" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#0f172a">u_output[31:0] ↑</text>
+    <text x="1400" y="98" font-family="Segoe UI, Inter, sans-serif" font-size="10" font-weight="700" fill="#475569">To PE[r-1, c] above (Attn Score)</text>
+    <text x="1400" y="886" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#0f172a">d_output[31:0] ↓</text>
+    <text x="1400" y="904" font-family="Segoe UI, Inter, sans-serif" font-size="10" font-weight="700" fill="#475569">To PE[r+1, c] below (GEMM/Value)</text>
+    <text x="166" y="794" text-anchor="end" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#047857">in_ctrl[12:0]</text>
+    <text x="1500" y="794" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#047857">out_ctrl[12:0]</text>
+    <text x="480" y="792" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#047857">PECtrl pass-through (io.out_ctrl := io.in_ctrl)</text>
+    <text x="473" y="330" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#047857">swap/load</text>
+    <text x="840" y="306" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="800" fill="#047857">swap_shadow</text>
+    <text x="840" y="524" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#047857">acc_ui</text>
+    <text x="1294" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">mac &amp;&amp; !acc_ui</text>
+    <text x="1294" y="390" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">load_reg_li</text>
+    <text x="1294" y="542" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">mac &amp;&amp; acc_ui</text>
+  </g>
+</svg>

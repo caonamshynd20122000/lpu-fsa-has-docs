@@ -1,0 +1,164 @@
+<svg id="svg-uram-scratch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 840" width="1660" height="840" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="840" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect data-role="container" x="24" y="76" width="1612" height="742" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>
+    <rect data-role="container" x="48" y="116" width="582" height="680" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+    <rect data-role="container" x="676" y="116" width="936" height="680" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <rect data-role="container" x="698" y="156" width="892" height="240" rx="8" fill="#ffffff" stroke="#fcd34d" stroke-width="1.4"/>
+    <rect data-role="container" x="698" y="418" width="892" height="358" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 170 225 L 242 225" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+    <path d="M 370 225 L 446 225" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+    <path d="M 402 225 L 402 351 L 446 351" fill="none" stroke="#d97706" stroke-width="2.0" marker-end="url(#arr-amber)"/>
+    <circle cx="402" cy="225" r="3.5" fill="#d97706"/>
+    <path d="M 602 351 L 626 351" fill="none" stroke="#d97706" stroke-width="2.0"/>
+    <path d="M 602 230 L 718 230" fill="none" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+    <path d="M 874 237 L 948 237" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+    <path d="M 874 264 L 896 264 L 896 292 L 704 292 L 704 339 L 718 339" fill="none" stroke="#059669" stroke-width="1.8"/>
+    <path d="M 874 339 L 932 339" fill="none" stroke="#d97706" stroke-width="2.0" marker-end="url(#arr-amber)"/>
+    <path d="M 1070 237 L 1148 237" fill="none" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+    <path d="M 1362 283 L 1432 283" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+    <path d="M 1568 283 L 1586 283 L 1586 462 L 1122 462 L 1122 552 L 1156 552" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+    <path d="M 170 576 L 242 576" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+    <path d="M 370 576 L 718 576" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+    <path d="M 402 576 L 402 703 L 446 703" fill="none" stroke="#2563eb" stroke-width="2.0" marker-end="url(#arr-blue)"/>
+    <circle cx="402" cy="576" r="3.5" fill="#2563eb"/>
+    <path d="M 602 703 L 626 703" fill="none" stroke="#2563eb" stroke-width="2.0"/>
+    <path d="M 874 576 L 948 576" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+    <path d="M 910 576 L 910 318 L 1148 318" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+    <circle cx="910" cy="576" r="3.5" fill="#2563eb"/>
+    <path d="M 1082 596 L 1156 596" fill="none" stroke="#059669" stroke-width="2.0" marker-end="url(#arr-green)"/>
+    <path d="M 1082 544 L 1100 544 L 1100 496 L 1208 496 L 1208 528" fill="none" stroke="#059669" stroke-width="2.0" marker-end="url(#arr-green)"/>
+    <path d="M 1260 576 L 1322 576" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+    <path d="M 1438 576 L 1474 576" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+    <path d="M 1578 576 L 1596 576 L 1596 744 L 716 744" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-green)"/>
+    <path d="M 1380 624 L 1380 682 L 796 682 L 796 624" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="48" width="16" height="10" rx="2" fill="#d97706"/>
+    <rect x="280" y="48" width="16" height="10" rx="2" fill="#2563eb"/>
+    <rect x="556" y="48" width="16" height="10" rx="2" fill="#059669"/>
+    <rect x="40" y="84" width="224" height="22" rx="5" fill="#0f172a"/>
+    <rect x="64" y="124" width="176" height="22" rx="5" fill="#d97706"/>
+    <rect x="692" y="124" width="256" height="22" rx="5" fill="#2563eb"/>
+    <rect data-gate="U1" data-kind="IO" data-nin="0" data-box="66,220,104,84" x="66" y="220" width="104" height="84" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+    <rect data-gate="U2" data-kind="DEC" data-nin="1" data-box="242,188,128,74" x="242" y="188" width="128" height="74" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+    <rect data-gate="U3" data-kind="FF" data-nin="1" data-box="446,188,156,84" x="446" y="188" width="156" height="84" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2.0"/>
+    <rect data-gate="U4" data-kind="IO" data-nin="1" data-box="446,316,156,70" x="446" y="316" width="156" height="70" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+    <rect data-gate="U5" data-kind="IO" data-nin="0" data-box="66,536,104,84" x="66" y="536" width="104" height="84" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+    <rect data-gate="U6" data-kind="DEC" data-nin="1" data-box="242,536,128,84" x="242" y="536" width="128" height="84" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+    <rect data-gate="U7" data-kind="IO" data-nin="1" data-box="446,668,156,70" x="446" y="668" width="156" height="70" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+    <rect data-gate="U8" data-kind="FF" data-nin="1" data-box="718,194,156,86" x="718" y="194" width="156" height="86" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+    <rect data-gate="U9" data-kind="FIFO" data-nin="1" data-box="718,306,156,66" x="718" y="306" width="156" height="66" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+    <rect data-gate="U10" data-kind="DEC" data-nin="1" data-box="948,194,122,86" x="948" y="194" width="122" height="86" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+    <rect data-gate="U11" data-kind="URAM" data-nin="2" data-box="1148,200,214,166" x="1148" y="200" width="214" height="166" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect data-gate="U12" data-kind="FF" data-nin="1" data-box="1432,236,136,94" x="1432" y="236" width="136" height="94" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+    <rect data-gate="U13" data-kind="CTRL" data-nin="1" data-box="718,528,156,96" x="718" y="528" width="156" height="96" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+    <rect data-gate="U14" data-kind="FF" data-nin="1" data-box="948,528,134,96" x="948" y="528" width="134" height="96" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+    <polygon points="1156,528 1260,548 1260,604 1156,624" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+    <rect data-gate="U15" data-kind="MUX" data-nin="2" data-sel="top" data-box="1156,528,104,96" x="1156" y="528" width="104" height="96" fill="none" stroke="none"/>
+    <rect data-gate="U16" data-kind="FIFO" data-nin="1" data-box="1322,528,116,96" x="1322" y="528" width="116" height="96" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <rect data-gate="U17" data-kind="FF" data-nin="1" data-box="1474,528,104,96" x="1474" y="528" width="104" height="96" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.0"/>
+    <rect x="66" y="424" width="536" height="72" rx="6" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="800" fill="#0f172a">Kiến Trúc Phần Cứng RTL: fsa_uram_scratch.sv (Domain 2 · fsa_clk_i 214.29 / 250 MHz · 128-bit AXI4)</text>
+    <text x="50" y="57" font-family="Segoe UI, Inter, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">Write Path (AW / W / WSTRB / B)</text>
+    <text x="302" y="57" font-family="Segoe UI, Inter, sans-serif" font-size="11.5" font-weight="700" fill="#1e3a8a">Read Path (AR / S0-S2 / R-FIFO / R)</text>
+    <text x="578" y="57" font-family="Segoe UI, Inter, sans-serif" font-size="11.5" font-weight="700" fill="#065f46">Address Decode &amp; Control / Flow Credit</text>
+    <text x="52" y="99" font-family="Consolas, JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#ffffff">DOMAIN_2 (fsa_clk_i 214M)</text>
+    <text x="74" y="139" font-family="Consolas, JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#ffffff">DEMUX (128b R/W Indep)</text>
+    <text x="702" y="139" font-family="Consolas, JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#ffffff">URAM_SCRATCH (1.0 MiB · 32×URAM288)</text>
+    <text x="712" y="176" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="800" fill="#b45309">WRITE PATH (1-cyc Stage S0 + 16-Byte WSTRB + 4-Deep B-FIFO)</text>
+    <text x="926" y="438" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="800" fill="#1d4ed8">READ PATH (Pre-Reserve Credit + 4-Stage Pipe S0→S1→S2→RF→r_out_q)</text>
+    <text x="118" y="247" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#92400e">U1: s_axi_W</text>
+    <text x="118" y="268" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">AW / W / B</text>
+    <text x="118" y="288" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#78350f">128b (arb)</text>
+    <text x="306" y="213" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#065f46">U2: WR_DEC</text>
+    <text x="306" y="232" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#047857">[31:20]==220</text>
+    <text x="306" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#059669">w_ord_fifo[4]</text>
+    <text x="524" y="214" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#92400e">U3: M1_SLICE</text>
+    <text x="524" y="234" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#b45309">m1_aw_mem[0:1]</text>
+    <text x="524" y="254" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#b45309">m1_w_mem[0:1]</text>
+    <text x="524" y="343" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">U4: m0_axi_W</text>
+    <text x="524" y="365" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#475569">i_cdc_sram 0x200</text>
+    <text x="118" y="563" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#1e3a8a">U5: s_axi_R</text>
+    <text x="118" y="584" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1d4ed8">AR / R</text>
+    <text x="118" y="604" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#1e40af">128b (arb)</text>
+    <text x="306" y="562" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#065f46">U6: RD_DEC</text>
+    <text x="306" y="582" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#047857">[31:20]==220</text>
+    <text x="306" y="602" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#059669">rd_out_q[4:0]</text>
+    <text x="524" y="695" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">U7: m0_axi_R</text>
+    <text x="524" y="717" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#475569">i_cdc_sram 0x200</text>
+    <text x="796" y="218" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#92400e">U8: WR_S0_FF</text>
+    <text x="796" y="238" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#b45309">wr_addr/data_s0</text>
+    <text x="796" y="258" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#b45309">wr_strb_s0[15:0]</text>
+    <text x="796" y="332" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#92400e">U9: B_FIFO[0:3]</text>
+    <text x="796" y="352" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#b45309">bid (4-deep OKAY)</text>
+    <text x="1009" y="220" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#065f46">U10: DEC 2→4</text>
+    <text x="1009" y="240" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#047857">addr_s0[15:14]</text>
+    <text x="1009" y="260" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#059669">s_wr[0..3]</text>
+    <text x="1255" y="226" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#1e3a8a">U11: URAM288 ×32</text>
+    <text x="1255" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1d4ed8">4 Slices × 256 KB = 1 MiB</text>
+    <text x="1255" y="266" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1e40af">mem_lo[16384] + mem_hi</text>
+    <text x="1255" y="286" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">cascade_height = 4</text>
+    <text x="1255" y="310" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#7c3aed">S0-1: FC1_f (384 KB)</text>
+    <text x="1255" y="330" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#7c3aed">S2-3: Vt1 (288 KB)</text>
+    <text x="1255" y="350" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="800" fill="#b45309">16-byte WSTRB + S1/S2</text>
+    <text x="1500" y="262" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#0c4a6e">U12: OREG_S12</text>
+    <text x="1500" y="282" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#0369a1">lo/hi_s1 -> s2</text>
+    <text x="1500" y="302" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#0284c7">slice_rd_s2[0:3]</text>
+    <text x="796" y="553" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#1e3a8a">U13: RD_CTRL</text>
+    <text x="796" y="573" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#1d4ed8">rd_addr / rd_rem</text>
+    <text x="796" y="593" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#059669">rf_used &lt; 8</text>
+    <text x="796" y="611" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">(0 drop credit!)</text>
+    <text x="1015" y="553" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#065f46">U14: RD_META</text>
+    <text x="1015" y="573" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#047857">S0 → S1 → S2</text>
+    <text x="1015" y="593" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#059669">sel / id / last</text>
+    <text x="1015" y="611" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">rd_v_s2_q</text>
+    <text x="1206" y="572" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#1e3a8a">U15</text>
+    <text x="1206" y="590" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1d4ed8">MUX 4→1</text>
+    <text x="1380" y="556" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#1e3a8a">U16: R_FIFO</text>
+    <text x="1380" y="576" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#1d4ed8">rf_mem[0:7]</text>
+    <text x="1380" y="596" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#1e40af">133b × 8</text>
+    <text x="1526" y="556" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#065f46">U17: r_out</text>
+    <text x="1526" y="576" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">1-entry FF</text>
+    <text x="1526" y="596" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#059669">Cut 5.35ns</text>
+    <text x="206" y="215" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#b45309">aw/w</text>
+    <text x="408" y="215" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#b45309">m1_wr</text>
+    <text x="380" y="344" text-anchor="end" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#475569">m0_wr</text>
+    <text x="656" y="218" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#92400e">m1_aw/w</text>
+    <text x="911" y="227" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#b45309">wr_s0</text>
+    <text x="804" y="287" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">wlast -> b_push</text>
+    <text x="954" y="343" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#92400e">m1_bvalid</text>
+    <text x="1109" y="227" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#b45309">s_wr/strb</text>
+    <text x="1397" y="273" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">rd_s1</text>
+    <text x="1352" y="454" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="800" fill="#1d4ed8">slice_rd_s2[0:3] (4 × 128-bit OREG)</text>
+    <text x="206" y="566" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#1d4ed8">ar_req</text>
+    <text x="536" y="564" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="800" fill="#1e3a8a">m1_axi_ar (độc lập Write!)</text>
+    <text x="380" y="696" text-anchor="end" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#475569">m0_ar</text>
+    <text x="928" y="592" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">rd_s0</text>
+    <text x="1030" y="308" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">rd_en_s0 / rd_addr_s0</text>
+    <text x="1114" y="614" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">meta_s2</text>
+    <text x="1154" y="488" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">rd_sel_s2</text>
+    <text x="1291" y="566" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">rf_wr</text>
+    <text x="1456" y="566" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">pop</text>
+    <text x="1150" y="734" text-anchor="middle" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#065f46">m1_axi_r (rvalid / rdata[127:0] / rid / rlast) → trả về DEMUX s_axi_R</text>
+    <text x="1088" y="672" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#047857">rf_cnt + rf_inflight_q &lt; 8 (Pre-Reserve Backpressure Credit)</text>
+    <text x="80" y="447" font-family="Segoe UI, Inter, sans-serif" font-size="11.5" font-weight="800" fill="#065f46">ĐIỂM MẠNH CỐT LÕI: KÊNH ĐỌC (AR/R) &amp; GHI (AW/W/B) ĐỘC LẬP 100%!</text>
+    <text x="80" y="467" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#047857">• Epilogue Mode 3: ĐỌC 384KB FC1_f từ URAM (m1) || GHI 96KB XQ sang SRAM (m0)</text>
+    <text x="80" y="485" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#047857">• Không qua CDC 100MHz cho URAM -&gt; băng thông 16 B/cyc (3.43 GB/s @ 214M)!</text>
+  </g>
+</svg>

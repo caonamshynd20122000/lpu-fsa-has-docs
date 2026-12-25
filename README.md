@@ -1,0 +1,80 @@
+# LPU x FSA v2 — Hardware Architecture Specification (HAS) Progress Tracker
+
+- **RTL Baseline**: Commit `78f3987` (*FSA v2 Stage 1+2 + 512b GEMV*, before `3118f67`)
+- **Documentation Standard**: Matches `has/core/fsa_pe_architecture.html` (8-section HAS + Strict 4-Layer 2D RTL Schematic SVG passing 9/9 automated audit + standalone Word-compatible `.svg`)
+- **Progress**: **`2 / 39`** files completed (`[v]` = Done, `[-]` = Pending)
+- **Web Portal**: [index.html](index.html) | [TRM Overview](LPU_FSA_Technical_Reference_Manual.html)
+
+---
+
+## Part 1 — Outer-Core FSA Island (`LPU/fpga/rtl/`: 12 RTL Files)
+
+| Status | # | Hierarchy | RTL File | Submodules Inside File | HAS Page & SVG |
+|:---:|---:|---|---|---|---|
+| `[-]` | 01 | L1-A1 | `axi4_cdc_32.sv` | `axi4_cdc_32`, `cdc32_async_fifo` (x5) | `has/outer/axi4_cdc_32_architecture.html` |
+| `[-]` | 02 | L1-A2 | `axi_sys_demux.sv` | `axi_sys_demux` (1->4 MMIO Router) | `has/outer/axi_sys_demux_architecture.html` |
+| `[-]` | 03 | L1-A3 | `axi4_cdc_128.sv` | `axi4_cdc_128`, `cdc128_async_fifo` (x5) | `has/outer/axi4_cdc_128_architecture.html` |
+| `[-]` | 04 | L1-A4 | `axi4_arb2_128.sv` | `axi4_arb2_128` (Quota Arbiter) | `has/outer/axi4_arb2_128_architecture.html` |
+| `[v]` | 05 | L1-A5 | `fsa_uram_scratch.sv` | `fsa_uram_scratch` (2 MiB), `fsa_sram_uram_demux` | [HTML](has/outer/fsa_uram_scratch_architecture.html) · [SVG](has/outer/fsa_uram_scratch_architecture.svg) |
+| `[-]` | 06 | L1-B1 | `fsa_ktile_sequencer.sv` | `fsa_ktile_sequencer` (GEMM K-Tile & M-Trim) | `has/outer/fsa_ktile_sequencer_architecture.html` |
+| `[-]` | 07 | L1-B2 | `fsa_attn_sequencer.sv` | `fsa_attn_sequencer` (1-Tile & 2-Tile FA2) | `has/outer/fsa_attn_sequencer_architecture.html` |
+| `[-]` | 08 | L1-D1 | `fsa_wide_dma.sv` | `fsa_wide_dma`, `fsa_ch_demux64` (x8), `fsa_mux2to1_128` (x4), `fsa_mux2to1_64`, `fsa_sram_bridge_8x64_to_128` | `has/outer/fsa_wide_dma_architecture.html` |
+| `[-]` | 09 | L1-D2 | `fsa_store_stream_tap.sv` | `fsa_store_stream_tap` (32 KB BRAM Write-Intercept) | `has/outer/fsa_store_stream_tap_architecture.html` |
+| `[-]` | 10 | L1-D3 | `fsa_epilogue_engine.sv` | `fsa_epilogue_engine`, `fsa_fp32_fma` (x4), `fsa_fp32_i32_cast` (x4), GELU LUT | `has/outer/fsa_epilogue_engine_architecture.html` |
+| `[-]` | 11 | L1-E1 | `fsa_gemv_engine.sv` | `fsa_gemv_engine` (512b DDR4 + 64-MAC/cyc + DBUF) | `has/outer/fsa_gemv_engine_architecture.html` |
+| `[-]` | 12 | L1-E2 | `fsa_uram_wcache.sv` | `fsa_uram_wcache` (27.0 MiB, 864xURAM288, 1x512b) | `has/outer/fsa_uram_wcache_architecture.html` |
+
+---
+
+## Part 2 — Inner-Core `AXI4FSA` (`LPU/hdl/verilog/fsa/`: 26 Core Logic Files + `CMP[0..31]`)
+
+### 2A. Top-Level Wrapper & Frontend / Synchronization (L1–L3)
+
+| Status | # | Hierarchy | RTL File | Role & Submodules | HAS Page & SVG |
+|:---:|---:|---|---|---|---|
+| `[-]` | 13 | L1-C1 | `AXI4FSA.sv` | Top-level AXI4-Lite/MMIO wrapper integrating Frontend, `DMA`, `FSA` | `has/core/axi4fsa_architecture.html` |
+| `[-]` | 14 | L2-C1.1 | `Decoder.sv` | 96-bit / 192-bit instruction decoder -> Matrix & DMA micro-ops | `has/core/decoder_architecture.html` |
+| `[-]` | 15 | L3 | `InstructionMerger.sv` | 32-bit AXI4 raw word packer -> 96-bit MatrixInstruction | `has/core/instruction_merger_architecture.html` |
+| `[-]` | 16 | L3 | `InstructionMerger_1.sv` | 32-bit AXI4 raw word packer -> 192-bit DMAInstruction | `has/core/instruction_merger_1_architecture.html` |
+| `[-]` | 17 | L2-C1.1 | `Semaphores.sv` | 8-channel hardware acquire/release synchronization scoreboard | `has/core/semaphores_architecture.html` |
+
+### 2B. Core DMA Subsystem (L2–L3)
+
+| Status | # | Hierarchy | RTL File | Role & Submodules | HAS Page & SVG |
+|:---:|---:|---|---|---|---|
+| `[-]` | 18 | L2-C1.2 | `DMA.sv` | Top-level 8-channel 64-bit AXI4 DMA (`RequestPartitioner` + `LoadQ`x8 + `StoreQ`x8) | `has/core/dma_architecture.html` |
+| `[-]` | 19 | L3 | `RequestPartitioner.sv` | 2D tile address/stride splitter across 8 parallel DMA channels | `has/core/request_partitioner_architecture.html` |
+| `[-]` | 20 | L3 | `LoadQueue.sv` | Per-channel AXI4 read engine -> `ScratchPadSRAM` narrowWrite (x8) | `has/core/load_queue_architecture.html` |
+| `[-]` | 21 | L3 | `StoreQueue.sv` | Per-channel `AccumulationSRAM` narrowRead -> AXI4 write engine (x8) | `has/core/store_queue_architecture.html` |
+
+### 2C. FSA Compute Datapath, Control & On-Core SRAM (L2–L3)
+
+| Status | # | Hierarchy | RTL File | Role & Submodules | HAS Page & SVG |
+|:---:|---:|---|---|---|---|
+| `[-]` | 22 | L2-C1.3 | `FSA.sv` | Compute datapath top integrating Controller, Delayers, SA, Accumulator, SRAMs | `has/core/fsa_core_architecture.html` |
+| `[-]` | 23 | L3-1 | `MatrixEngineController.sv` | Dispatches 17 `MxFunc` ops across 8 `MatrixControlFSM` + `Arbiter8_Semaphore` | `has/core/matrix_engine_controller_architecture.html` |
+| `[-]` | 24 | L3-1 | `MatrixControlFSM.sv` | Per-slot wavefront generator emitting 13-bit `PECtrl` & SRAM/Acc schedules (x8) | `has/core/matrix_control_fsm_architecture.html` |
+| `[-]` | 25 | L3-2 | `InputDelayer.sv` | 32-lane INT8 triangular skew buffer (`inputDelayer` A + `wInputDelayer` W) | `has/core/input_delayer_architecture.html` |
+| `[-]` | 26 | L3-2 | `InputDelayer_2.sv` | 32-lane INT32 triangular skew/deskew engine instantiated by `OutputDelayer` | `has/core/input_delayer_2_architecture.html` |
+| `[-]` | 27 | L3-2 | `OutputDelayer.sv` | 32-lane INT32 bottom-of-array deskew wrapper (`rev_in=1, rev_out=1`) | `has/core/output_delayer_architecture.html` |
+| `[-]` | 28 | L3-3 | `ScratchPadSRAM.sv` | 6 KB 4-bank x 4-subbank SRAM (`splitHalfRead`, 2 fullRead + 8 narrowWrite) | `has/core/scratchpad_sram_architecture.html` |
+| `[-]` | 29 | L3-4 | `AccumulationSRAM.sv` | 16 KB 2-bank x 16-subbank INT32 Accumulator SRAM (fast-path fullRead + 8 narrowRead) | `has/core/accumulation_sram_architecture.html` |
+
+### 2D. Systolic Array, PE, Top CMP & Accumulator Leaf Units (L3 / Leaf)
+
+| Status | # | Hierarchy | RTL File | Role & Submodules | HAS Page & SVG |
+|:---:|---:|---|---|---|---|
+| `[-]` | 30 | L3-5 | `SystolicArray.sv` | 32x32 bidirectional array (`1,024x PE` + `32x CMP`, `pipe_no_reset` grid) | `has/core/systolic_array_architecture.html` |
+| `[v]` | 31 | Leaf | `PE.sv` | Processing Element (shadow weight swap, 2-way vertical, 13-bit `PECtrl`, x1,024) | [HTML](has/core/fsa_pe_architecture.html) · [SVG](has/core/fsa_pe_architecture.svg) |
+| `[-]` | 32 | Leaf | `Int8MacUnit.sv` | PE arithmetic wrapper connecting `PE` operands & opcodes to `Int8MacCoreBB` | `has/core/int8_mac_unit_architecture.html` |
+| `[-]` | 33 | Leaf | `Int8MacCoreBB.sv` | DSP48E2 INT8 MAC + 1-cycle in-PE INT8 EXP2 blackbox core | `has/core/int8_mac_core_bb_architecture.html` |
+| `[-]` | 34 | Leaf | `CMP.sv` (`CMP..CMP_31`) | Top-of-array 32-lane row-max tracker & `oldMax - newMax` emitter (x32) | `has/core/cmp_architecture.html` |
+| `[-]` | 35 | Leaf | `Int32CmpUnit.sv` | Signed INT32 saturating comparator/subtractor primitive inside `CMP` | `has/core/int32_cmp_unit_architecture.html` |
+| `[-]` | 36 | L3-6 | `Accumulator.sv` | 32-column online FlashAttention-2 rescale, LSE norm & AccSRAM RMW controller | `has/core/accumulator_architecture.html` |
+| `[-]` | 37 | Leaf | `Int32AccUnit.sv` | Per-column accumulator wrapper combining `Int32AccCoreBB` + `RecipRom4096x25` (x32) | `has/core/int32_acc_unit_architecture.html` |
+| `[-]` | 38 | Leaf | `Int32AccCoreBB.sv` | 2-stage 4-parallel-DSP48E2 scale multiplier + 0-adder PWL 2^x | `has/core/int32_acc_core_bb_architecture.html` |
+| `[-]` | 39 | Leaf | `RecipRom4096x25.sv` | 2-cycle pipelined 4096x25-bit BRAM reciprocal LUT for LSE normalization | `has/core/recip_rom_4096x25_architecture.html` |
+
+---
+
+*Auto-updated periodically as each HAS page passes 9/9 SVG schematic audit and is pushed to `gh-pages`.*
