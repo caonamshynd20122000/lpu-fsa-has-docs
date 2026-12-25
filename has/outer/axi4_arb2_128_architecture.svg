@@ -1,0 +1,138 @@
+<svg id="svg-axi4-arb2-128" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="248" y="178" width="520" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="800" y="178" width="612" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 266 L 276 266" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 326 L 276 326" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 32 462 L 276 462" fill="none" stroke="#1d4ed8" stroke-width="2.0" marker-end="url(#arr-navy)"/>
+    <path d="M 32 522 L 276 522" fill="none" stroke="#0f172a" stroke-width="2.0" marker-end="url(#arr-ink)"/>
+    <path d="M 32 650 L 276 650" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 846 L 840 846 L 840 256 L 944 256" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 840 462 L 944 462" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <circle cx="840" cy="462" r="3.6" fill="#1d4ed8"/>
+    <path d="M 32 862 L 862 862 L 862 316 L 944 316" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 862 522 L 944 522" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <circle cx="862" cy="522" r="3.6" fill="#0f172a"/>
+    <path d="M 500 314 L 536 314" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 500 485 L 536 485" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 500 656 L 536 656" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 742 640 L 758 640 L 758 792 L 260 792 L 260 720 L 276 720" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 742 380 L 1112 380 L 1112 332 L 1148 332" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 742 510 L 784 510 L 784 602 L 1008 602 L 1008 546" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 784 602 L 784 686 L 914 686" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <circle cx="784" cy="602" r="3.6" fill="#047857"/>
+    <path d="M 1008 404 L 1008 340" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 784 510 L 784 404 L 1008 404" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <circle cx="784" cy="510" r="3.6" fill="#047857"/>
+    <path d="M 1072 285 L 1148 285" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1380 306 L 1628 306" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+    <path d="M 1072 491 L 1628 491" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+    <path d="M 1628 880 L 892 880 L 892 772 L 914 772" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 1380 686 L 1628 686" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 1380 772 L 1628 772" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="565" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1085" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="274" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FF_C" data-kind="FF" data-nin="2" data-box="276,218,224,152" x="276" y="218" width="224" height="152" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <polygon points="276,350 286,356 276,362" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="FF_Q" data-kind="FF" data-nin="2" data-box="276,412,224,146" x="276" y="412" width="224" height="146" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="276,538 286,544 276,550" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF_O" data-kind="FF" data-nin="2" data-box="276,602,224,156" x="276" y="602" width="224" height="156" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+    <polygon points="276,738 286,744 276,750" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="U_G" data-kind="DEC" data-nin="3" data-box="536,266,206,444" x="536" y="266" width="206" height="444" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+    <polygon data-gate="M_AW" data-kind="MUX" data-nin="2" data-sel="bottom" data-box="944,218,128,134" points="944,218 1072,230 1072,340 944,352" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon data-gate="M_W" data-kind="MUX" data-nin="2" data-sel="bottom" data-box="944,424,128,134" points="944,424 1072,436 1072,546 944,558" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="U_R" data-kind="BUS" data-nin="2" data-box="914,628,466,206" x="914" y="628" width="466" height="206" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="U_G2" data-kind="AND" data-nin="2" data-box="1148,250,232,112" x="1148" y="250" width="232" height="112" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D axi4_arb2_128 High-Priority Quota 128-Bit AXI4 Arbiter (axi4_arb2_128.sv · WideDMA vs Epilogue · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Master 0 (m0: fsa_wide_dma · HIGH PRIORITY · Quota = 8 Burst Streak)</text>
+    <text x="589" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Master 1 (m1: fsa_epilogue · &lt;=8-beat Bursts) &amp; Shared Slave Port (s_*)</text>
+    <text x="1109" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Whole-Port Ownership FSM (owner_q, fresh_q, wr/rd_out, streak &amp; blk)</text>
+    <text x="373" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">axi4_arb2_128 (Quota Arbiter)</text>
+    <text x="264" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">OWNERSHIP, OUTSTANDING &amp; QUOTA ENGINE (22 FF)</text>
+    <text x="818" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">ZERO-ID-REMAP REQUEST MUX &amp; RESPONSE DEMUX</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM m0 (WideDMA) &amp; m1 (Epi)</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO sram_uram_demux (128b)</text>
+    <text x="388" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF_C: In-Flight Counters</text>
+    <text x="388" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">wr_out_q[7:0] (+aw -b)</text>
+    <text x="388" y="284" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">rd_out_q[7:0] (+ar -rlast)</text>
+    <text x="388" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF_Q: m0_streak_q[3:0]</text>
+    <text x="388" y="458" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">Inc on m0 aw/ar while m1 req</text>
+    <text x="388" y="478" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">quota_hit = (streak &gt;= 8)</text>
+    <text x="388" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_O: owner_q &amp; fresh_q</text>
+    <text x="388" y="648" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">0=m0(WideDMA), 1=m1(Epi)</text>
+    <text x="388" y="668" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">fresh_q: &gt;=1 tx before yield</text>
+    <text x="639" y="296" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">U_G: Hold-Off</text>
+    <text x="639" y="318" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">&amp; Handover</text>
+    <text x="639" y="378" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">owner_idle =</text>
+    <text x="639" y="398" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">wr==0 &amp; rd==0</text>
+    <text x="639" y="418" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">&amp; !owner_w_v</text>
+    <text x="639" y="508" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">blk = yield &amp;</text>
+    <text x="639" y="528" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">~owner_w_v &amp;</text>
+    <text x="639" y="548" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">~fresh_q</text>
+    <text x="639" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">0 Deadlock on</text>
+    <text x="639" y="648" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Simul. AW+W!</text>
+    <text x="546" y="318" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">cnt</text>
+    <text x="546" y="489" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">q_hit</text>
+    <text x="546" y="660" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">own</text>
+    <text x="732" y="384" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">blk</text>
+    <text x="732" y="514" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">own_q</text>
+    <text x="732" y="644" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">hnd</text>
+    <text x="1010" y="282" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M_AW</text>
+    <text x="1010" y="299" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">AW/AR &amp; ~blk</text>
+    <text x="952" y="260" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">m0</text>
+    <text x="952" y="320" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">m1</text>
+    <text x="1010" y="488" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M_W</text>
+    <text x="1010" y="505" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">W (No blk!)</text>
+    <text x="952" y="466" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">m0</text>
+    <text x="952" y="526" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">m1</text>
+    <text x="1147" y="658" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">U_R: B &amp; R Response Demux (by owner_q)</text>
+    <text x="1147" y="696" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">m0_b/rvalid = s_b/rvalid &amp; ~owner_q</text>
+    <text x="1147" y="722" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#0f172a">m1_b/rvalid = s_b/rvalid &amp;  owner_q</text>
+    <text x="1147" y="748" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">s_b/rready  = owner_q ? m1 : m0</text>
+    <text x="1147" y="798" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">Zero AXI ID Remapping Required!</text>
+    <text x="924" y="690" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">own_q</text>
+    <text x="924" y="776" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s_br</text>
+    <text x="1370" y="690" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">m0_br</text>
+    <text x="1370" y="776" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m1_br</text>
+    <text x="1264" y="278" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#047857">U_G2: Hold-Off Gate</text>
+    <text x="1264" y="306" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">s_aw/arvalid &amp;= ~blk</text>
+    <text x="1264" y="330" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">m0/1_ready   &amp;= ~blk</text>
+    <text x="1158" y="289" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">req</text>
+    <text x="1158" y="336" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">~blk</text>
+    <text x="1370" y="310" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s_ax</text>
+    <text x="204" y="256" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">m0_{aw,ar,w}* (WideDMA)</text>
+    <text x="204" y="316" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">s_{b,rlast}_hs</text>
+    <text x="204" y="452" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">m0_req / aw_ar_hs</text>
+    <text x="204" y="512" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">m1_req (Epilogue)</text>
+    <text x="204" y="640" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">clk_i / rst_ni</text>
+    <text x="204" y="836" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">m0_payload (128b)</text>
+    <text x="204" y="878" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">m1_payload (128b)</text>
+    <text x="510" y="784" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">handover_to_other</text>
+    <text x="1456" y="296" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">s_aw* / s_ar*</text>
+    <text x="1456" y="481" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s_w* (128b, Unblocked)</text>
+    <text x="1456" y="870" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s_b* / s_r* (128b In)</text>
+    <text x="1456" y="676" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">m0_b* / m0_r* (128b)</text>
+    <text x="1456" y="762" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m1_b* / m1_r* (128b)</text>
+  </g>
+</svg>

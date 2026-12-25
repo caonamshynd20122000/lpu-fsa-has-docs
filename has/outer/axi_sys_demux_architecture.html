@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>axi_sys_demux — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-DEMUX-002</span>
+    <span class="tb-title">axi_sys_demux — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="axi_sys_demux_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Bộ Định Tuyến MMIO 1-Sang-4 (axi_sys_demux) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả bộ phân tách cửa sổ MMIO 8 KB (0x3000_0000..1FFF) tới K-Tile Sequencer, Epilogue Engine, Attention Sequencer, 512b GEMV và Reserved Sink.</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-DEMUX-002</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (214.29 MHz)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>axi_sys_demux</code></td>
+        <th>Khối cha / Số lượng</th><td><code>lpu_soc</code> (1 thực thể đặt ngay sau <code>axi4_cdc_32</code>)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/fpga/rtl/axi_sys_demux.sv</code> (526 dòng)</td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan Bộ Định Tuyến MMIO 1→4 (axi_sys_demux)</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D và Bản Đồ Giải Mã 8 KB</a></li>
+      <li><a href="#sec3">3. Chi Tiết 5 Vùng Địa Chỉ Trên addr[12:8]</a></li>
+      <li><a href="#sec4">4. Bộ Theo Dõi Giao Dịch Ghi/Đọc Độc Lập và Đảm Bảo Đồng Thời</a></li>
+      <li><a href="#sec5">5. Cơ Chế Xử Lý Cùng Chu Kỳ AW+W Qua Bộ Chọn w_target</a></li>
+      <li><a href="#sec6">6. Xử Lý Vùng Dự Phòng (Reserved Sink) Không Bao Giờ Treo Bus</a></li>
+      <li><a href="#sec7">7. Tương Thích Ngược Với Firmware v106/v107 và Các Động Cơ Mới</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan Bộ Định Tuyến MMIO 1→4 (<code>axi_sys_demux</code>)</h2>
+    <p><code>axi_sys_demux</code> (<code>LPU/fpga/rtl/axi_sys_demux.sv:1–526</code>) nằm ngay sau <code>axi4_cdc_32</code> bên trong miền xung 214.29 MHz, phân tách cửa sổ địa chỉ MMIO 8 KB duy nhất của SoC (<code>0x3000_0000 .. 0x3000_1FFF</code>) thành <strong>4 nhánh Master độc lập</strong> điều khiển toàn bộ đảo tăng tốc: <code>fsa_ktile_sequencer</code>, <code>fsa_epilogue_engine</code>, <code>fsa_attn_sequencer</code> và <code>fsa_gemv_engine</code>, kèm một nhánh thu dự phòng (Reserved Sink) trả <code>OKAY / 0</code> tức thì.</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D và Bản Đồ Giải Mã 8 KB</h2>
+    <p>Hình 2.1 minh họa toàn bộ kiến trúc bên trong <code>axi_sys_demux.sv</code> với bộ giải mã <code>D0</code> kiểm tra 5 bit <code>addr[12:8]</code>, hai bộ theo dõi 1-deep độc lập <code>FF_W</code> (Write) và <code>FF_R</code> (Read), bộ chọn tức thì <code>M_WT (w_target)</code> và ma trận định tuyến 5 đích <code>T0..T4</code>.</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="axi_sys_demux_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-axi-sys-demux" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="248" y="178" width="396" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="676" y="178" width="736" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 272 L 280 272" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 344 L 280 344" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 472 L 280 472" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 696 L 280 696" fill="none" stroke="#0f172a" stroke-width="2.0" marker-end="url(#arr-ink)"/>
+    <path d="M 32 848 L 702 848 L 702 248 L 744 248" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 702 376 L 744 376" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <circle cx="702" cy="376" r="3.6" fill="#1d4ed8"/>
+    <path d="M 702 504 L 744 504" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <circle cx="702" cy="504" r="3.6" fill="#1d4ed8"/>
+    <path d="M 702 632 L 744 632" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <circle cx="702" cy="632" r="3.6" fill="#1d4ed8"/>
+    <path d="M 702 760 L 744 760" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <circle cx="702" cy="760" r="3.6" fill="#1d4ed8"/>
+    <path d="M 612 272 L 628 272 L 628 404 L 262 404 L 262 526 L 280 526" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 486 456 L 522 456" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 502 404 L 502 512 L 522 512" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <circle cx="502" cy="404" r="3.6" fill="#047857"/>
+    <path d="M 566 404 L 566 432" fill="none" stroke="#047857" stroke-width="1.7"/>
+    <circle cx="566" cy="404" r="3.6" fill="#047857"/>
+    <path d="M 612 344 L 656 344 L 656 594 L 262 594 L 262 662 L 280 662" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 612 482 L 720 482 L 720 284 L 744 284" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 720 482 L 720 796 L 744 796" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 720 412 L 744 412" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <circle cx="720" cy="412" r="3.6" fill="#047857"/>
+    <path d="M 720 540 L 744 540" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <circle cx="720" cy="540" r="3.6" fill="#047857"/>
+    <path d="M 720 668 L 744 668" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <circle cx="720" cy="668" r="3.6" fill="#047857"/>
+    <path d="M 612 696 L 720 696" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <circle cx="720" cy="696" r="3.6" fill="#047857"/>
+    <path d="M 1372 262 L 1628 262" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 1372 390 L 1628 390" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1372 518 L 1628 518" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1372 646 L 1628 646" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1372 774 L 1628 774" fill="none" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="545" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1090" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="274" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="D0" data-kind="DEC" data-nin="2" data-box="280,218,332,168" x="280" y="218" width="332" height="168" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="FF_W" data-kind="FF" data-nin="2" data-box="280,424,206,148" x="280" y="424" width="206" height="148" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <polygon points="280,552 290,558 280,564" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <polygon data-gate="M_WT" data-kind="MUX" data-nin="2" data-sel="top" data-box="522,424,90,116" points="522,424 612,436 612,528 522,540" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+    <rect data-gate="FF_R" data-kind="FF" data-nin="2" data-box="280,622,332,148" x="280" y="622" width="332" height="148" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <polygon points="280,750 290,756 280,762" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="T0" data-kind="BUS" data-nin="2" data-box="744,214,628,98" x="744" y="214" width="628" height="98" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="T1" data-kind="BUS" data-nin="2" data-box="744,342,628,98" x="744" y="342" width="628" height="98" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="T2" data-kind="BUS" data-nin="2" data-box="744,470,628,98" x="744" y="470" width="628" height="98" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="T3" data-kind="BUS" data-nin="2" data-box="744,598,628,98" x="744" y="598" width="628" height="98" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="T4" data-kind="BUS" data-nin="2" data-box="744,726,628,98" x="744" y="726" width="628" height="98" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D axi_sys_demux 1-to-4 AXI4 32-Bit MMIO Router (axi_sys_demux.sv · 0x3000_0000..1FFF · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Upstream 32-bit AXI4 Slave (from axi4_cdc_32) &amp; Shared Payload Fan-Out</text>
+    <text x="569" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">4x Downstream MMIO Masters (M0:Seq, M1:Epi, M2:AttnSeq, M3:GEMV) + Rsvd Sink</text>
+    <text x="1114" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">addr[12:8] Decoder, Independent 1-Deep Wr/Rd Trackers &amp; Live w_target MUX</text>
+    <text x="373" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">axi_sys_demux (1 -&gt; 4 + Sink)</text>
+    <text x="264" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">ADDRESS DECODE &amp; 1-DEEP WR/RD TRACKERS</text>
+    <text x="694" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">4-WAY MMIO ROUTING MATRIX &amp; RESERVED SINK</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM axi4_cdc_32 (214M)</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO 4x Island Engines</text>
+    <text x="446" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#047857">D0: decode_addr(addr[12:8])</text>
+    <text x="446" y="280" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">5&#x27;d0 -&gt; SEL_M0 (0x0000..00FF)</text>
+    <text x="446" y="302" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">bit4 | 1,2 -&gt; SEL_M1 (Epilogue)</text>
+    <text x="446" y="324" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">5&#x27;d4 -&gt; SEL_M2 | 5&#x27;d5 -&gt; SEL_M3</text>
+    <text x="446" y="352" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Others -&gt; SEL_RSVD (0 / OKAY)</text>
+    <text x="290" y="276" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">aw_a</text>
+    <text x="290" y="348" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">ar_a</text>
+    <text x="602" y="276" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">aw_s</text>
+    <text x="602" y="348" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">ar_s</text>
+    <text x="383" y="450" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_W: Write Tracker</text>
+    <text x="383" y="470" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">wr_busy_q, wr_sel_q[2:0]</text>
+    <text x="383" y="490" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">wr_w_done_q, wr_id_q[3:0]</text>
+    <text x="569" y="479" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">M_WT</text>
+    <text x="569" y="496" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">w_tgt</text>
+    <text x="530" y="460" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">b</text>
+    <text x="530" y="516" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">a</text>
+    <text x="446" y="648" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF_R: Independent Read Tracker</text>
+    <text x="446" y="668" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">rd_busy_q, rd_sel_q[2:0], rd_id_q[3:0]</text>
+    <text x="446" y="688" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">100% Decoupled from Write Channel</text>
+    <text x="1058" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M0: 0x3000_0000..00FF</text>
+    <text x="1058" y="272" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">i_fsa_sequencer -&gt; AXI4FSA (v106/107 compat)</text>
+    <text x="1058" y="296" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">AW/W/AR Valid Demux + B/R Response Mux</text>
+    <text x="754" y="252" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">pay</text>
+    <text x="754" y="288" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sel</text>
+    <text x="1362" y="266" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">m_axi</text>
+    <text x="1058" y="372" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M1: 0x3000_0100..02FF &amp; 1xxx</text>
+    <text x="1058" y="400" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">i_fsa_epilogue (Always Ready even if M0 stalls)</text>
+    <text x="1058" y="424" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">AW/W/AR Valid Demux + B/R Response Mux</text>
+    <text x="754" y="380" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">pay</text>
+    <text x="754" y="416" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sel</text>
+    <text x="1362" y="394" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m_axi</text>
+    <text x="1058" y="500" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M2: 0x3000_0400..04FF</text>
+    <text x="1058" y="528" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">i_fsa_attn_sequencer (1-Tile &amp; 2-Tile FA2)</text>
+    <text x="1058" y="552" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">AW/W/AR Valid Demux + B/R Response Mux</text>
+    <text x="754" y="508" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">pay</text>
+    <text x="754" y="544" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sel</text>
+    <text x="1362" y="522" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m_axi</text>
+    <text x="1058" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M3: 0x3000_0500..05FF</text>
+    <text x="1058" y="656" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">i_fsa_gemv (512b DDR4 64-MAC/cyc Engine)</text>
+    <text x="1058" y="680" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">AW/W/AR Valid Demux + B/R Response Mux</text>
+    <text x="754" y="636" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">pay</text>
+    <text x="754" y="672" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sel</text>
+    <text x="1362" y="650" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m_axi</text>
+    <text x="1058" y="756" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">RSVD: 0x3000_03xx, 06xx..0Fxx</text>
+    <text x="1058" y="784" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">Immediate Sink: OKAY (2&#x27;b00), rdata = 32&#x27;d0</text>
+    <text x="1058" y="808" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">AW/W/AR Valid Demux + B/R Response Mux</text>
+    <text x="754" y="764" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">pay</text>
+    <text x="754" y="800" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sel</text>
+    <text x="1362" y="778" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">m_axi</text>
+    <text x="204" y="262" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">s_axi_aw* / w*</text>
+    <text x="204" y="334" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">s_axi_ar*</text>
+    <text x="204" y="462" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">aw_hs / w_hs / b_hs</text>
+    <text x="204" y="686" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">ar_hs / r_hs</text>
+    <text x="204" y="838" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">s_axi_{addr,wdata,id}</text>
+    <text x="1456" y="252" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">m0_axi_* (ktile_seq)</text>
+    <text x="1456" y="380" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m1_axi_* (epilogue)</text>
+    <text x="1456" y="508" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m2_axi_* (attn_seq)</text>
+    <text x="1456" y="636" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m3_axi_* (gemv_512b)</text>
+    <text x="1456" y="764" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">rsvd -&gt; OKAY / 32&#x27;d0</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D bộ định tuyến MMIO axi_sys_demux (axi_sys_demux.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Bản đồ giải mã cửa sổ MMIO 8 KB trong axi_sys_demux.sv (dòng 197–210).</caption>
+        <thead><tr><th>Trạng thái</th><th>Điều kiện <code>addr[12:8]</code></th><th>Dải địa chỉ</th><th>Đích kết nối</th></tr></thead>
+        <tbody>
+          <tr><td><code>SEL_M0</code></td><td><code>5'd0</code></td><td><code>0x3000_0000 .. 0x3000_00FF</code></td><td><code>i_fsa_sequencer</code> → <code>AXI4FSA</code></td></tr>
+          <tr><td><code>SEL_M1</code></td><td><code>addr[12] == 1</code> hoặc <code>5'd1, 5'd2</code></td><td><code>0x3000_0100..02FF</code> &amp; <code>0x3000_1000..1FFF</code></td><td><code>i_fsa_epilogue</code> (Thanh ghi + bảng tham số)</td></tr>
+          <tr><td><code>SEL_M2</code></td><td><code>5'd4</code></td><td><code>0x3000_0400 .. 0x3000_04FF</code></td><td><code>i_fsa_attn_sequencer</code></td></tr>
+          <tr><td><code>SEL_M3</code></td><td><code>5'd5</code></td><td><code>0x3000_0500 .. 0x3000_05FF</code></td><td><code>i_fsa_gemv</code> (512b GEMV Engine)</td></tr>
+          <tr><td><code>SEL_RSVD</code></td><td><code>5'd3</code> hoặc <code>5'd6..5'd15</code></td><td><code>0x3000_03xx</code>, <code>0x3000_0600..0FFF</code></td><td>Sink nội bộ (trả <code>OKAY / 32'd0</code>, chống treo)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Chi Tiết 5 Vùng Địa Chỉ Trên <code>addr[12:8]</code></h2>
+    <p>Hàm tổ hợp <code>decode_addr</code> chỉ kiểm tra đúng 5 bit <code>s_axi_awaddr[12:8]</code> (hoặc <code>araddr[12:8]</code>), bỏ qua các bit địa chỉ cao hơn (vốn đã được <code>xbar_main</code> của SoC giải mã cửa sổ <code>0x3000_xxxx</code>). Toàn bộ nửa trên 4 KB (<code>addr[12] == 1</code>, tức <code>0x3000_1000..1FFF</code>) được dành riêng làm cửa sổ nạp tham số/LUT cho <code>i_fsa_epilogue</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Bộ Theo Dõi Giao Dịch Ghi/Đọc Độc Lập và Đảm Bảo Đồng Thời</h2>
+    <p>Kênh ghi (<code>wr_busy_q, wr_sel_q, wr_w_done_q, wr_id_q</code>) và kênh đọc (<code>rd_busy_q, rd_sel_q, rd_id_q</code>) hoàn toàn tách rời nhau. Quan trọng hơn: khi <code>i_fsa_sequencer</code> (M0) đang bận chạy K-tile và kéo <code>m0_awready = 0</code>, CPU vẫn có thể đọc/ghi <code>i_fsa_epilogue</code> (M1) hoặc kiểm tra trạng thái <code>i_fsa_gemv</code> (M3) ở tốc độ đầy đủ với 0 chu kỳ chờ.</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Cơ Chế Xử Lý Cùng Chu Kỳ AW+W Qua Bộ Chọn <code>w_target</code></h2>
+    <div class="eq-block">
+      if (wr_busy_q &amp;&amp; !wr_w_done_q):  w_target = wr_sel_q  (AW đã đi trước)<br/>
+      else if (!wr_busy_q &amp;&amp; awvalid): w_target = aw_sel    (AW và W tới cùng chu kỳ!)
+    </div>
+    <p>Bộ chọn <code>M_WT</code> hỗ trợ cả hai chế độ AXI4 phổ biến của <code>axi4_cdc_32</code>: dữ liệu <code>W</code> đến cùng chu kỳ với địa chỉ <code>AW</code> hoặc đến sau <code>AW</code> một vài chu kỳ, và chốt <code>wr_w_done_q &lt;= w_hs</code> để chờ phản hồi <code>B</code> sạch sẽ.</p>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Xử Lý Vùng Dự Phòng (Reserved Sink) Không Bao Giờ Treo Bus</h2>
+    <p>Nếu phần mềm đọc/ghi nhầm vào các trang chưa cấp phát (ví dụ <code>0x3000_0300</code> hoặc <code>0x3000_0700</code>), <code>axi_sys_demux</code> tự động bật <code>awready = 1, wready = 1, bvalid = wr_w_done_q</code> (với <code>bid = wr_id_q, bresp = OKAY</code>) và <code>arready = 1, rvalid = 1, rdata = 0, rid = rd_id_q</code>, bảo vệ bus hệ thống RISC-V không bao giờ bị khóa cứng.</p>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Tương Thích Ngược Với Firmware v106/v107 và Các Động Cơ Mới</h2>
+    <p>Cổng <code>m2_*</code> và <code>m3_*</code> có giá trị đầu vào mặc định (<code>ready=1, valid=0</code>) ngay trong khai báo cổng SystemVerilog, cho phép các bài test đơn lẻ tắt <code>attn_seq</code> hoặc <code>gemv</code> mà không cần sửa kết nối tầng trên.</p>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Chỉ tiêu PPA của axi_sys_demux.sv.</caption>
+        <thead><tr><th>Hạng mục</th><th>Giá trị</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>Flip-Flop</td><td><strong>17 FF</strong> (9 FF ghi + 8 FF đọc)</td><td>Cực kỳ gọn nhẹ, chỉ lưu ID 4b + đích 3b + cờ busy.</td></tr>
+          <tr><td>LUT6</td><td>~110 LUT6</td><td>Bộ phân tách 1→4 tổ hợp 0 chu kỳ, trễ &lt;1.5 ns.</td></tr>
+          <tr><td>Độ trễ đi qua</td><td>0 chu kỳ (tổ hợp thuần)</td><td>Không cộng thêm bất kỳ chu kỳ chờ nào cho MMIO.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

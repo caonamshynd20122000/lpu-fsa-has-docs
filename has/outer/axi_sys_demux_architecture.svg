@@ -1,0 +1,143 @@
+<svg id="svg-axi-sys-demux" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="248" y="178" width="396" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="676" y="178" width="736" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 272 L 280 272" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 344 L 280 344" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 472 L 280 472" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 696 L 280 696" fill="none" stroke="#0f172a" stroke-width="2.0" marker-end="url(#arr-ink)"/>
+    <path d="M 32 848 L 702 848 L 702 248 L 744 248" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 702 376 L 744 376" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <circle cx="702" cy="376" r="3.6" fill="#1d4ed8"/>
+    <path d="M 702 504 L 744 504" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <circle cx="702" cy="504" r="3.6" fill="#1d4ed8"/>
+    <path d="M 702 632 L 744 632" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <circle cx="702" cy="632" r="3.6" fill="#1d4ed8"/>
+    <path d="M 702 760 L 744 760" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <circle cx="702" cy="760" r="3.6" fill="#1d4ed8"/>
+    <path d="M 612 272 L 628 272 L 628 404 L 262 404 L 262 526 L 280 526" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 486 456 L 522 456" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 502 404 L 502 512 L 522 512" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <circle cx="502" cy="404" r="3.6" fill="#047857"/>
+    <path d="M 566 404 L 566 432" fill="none" stroke="#047857" stroke-width="1.7"/>
+    <circle cx="566" cy="404" r="3.6" fill="#047857"/>
+    <path d="M 612 344 L 656 344 L 656 594 L 262 594 L 262 662 L 280 662" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 612 482 L 720 482 L 720 284 L 744 284" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 720 482 L 720 796 L 744 796" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 720 412 L 744 412" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <circle cx="720" cy="412" r="3.6" fill="#047857"/>
+    <path d="M 720 540 L 744 540" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <circle cx="720" cy="540" r="3.6" fill="#047857"/>
+    <path d="M 720 668 L 744 668" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <circle cx="720" cy="668" r="3.6" fill="#047857"/>
+    <path d="M 612 696 L 720 696" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <circle cx="720" cy="696" r="3.6" fill="#047857"/>
+    <path d="M 1372 262 L 1628 262" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 1372 390 L 1628 390" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1372 518 L 1628 518" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1372 646 L 1628 646" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1372 774 L 1628 774" fill="none" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="545" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1090" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="274" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="D0" data-kind="DEC" data-nin="2" data-box="280,218,332,168" x="280" y="218" width="332" height="168" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="FF_W" data-kind="FF" data-nin="2" data-box="280,424,206,148" x="280" y="424" width="206" height="148" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <polygon points="280,552 290,558 280,564" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <polygon data-gate="M_WT" data-kind="MUX" data-nin="2" data-sel="top" data-box="522,424,90,116" points="522,424 612,436 612,528 522,540" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+    <rect data-gate="FF_R" data-kind="FF" data-nin="2" data-box="280,622,332,148" x="280" y="622" width="332" height="148" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <polygon points="280,750 290,756 280,762" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="T0" data-kind="BUS" data-nin="2" data-box="744,214,628,98" x="744" y="214" width="628" height="98" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="T1" data-kind="BUS" data-nin="2" data-box="744,342,628,98" x="744" y="342" width="628" height="98" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="T2" data-kind="BUS" data-nin="2" data-box="744,470,628,98" x="744" y="470" width="628" height="98" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="T3" data-kind="BUS" data-nin="2" data-box="744,598,628,98" x="744" y="598" width="628" height="98" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="T4" data-kind="BUS" data-nin="2" data-box="744,726,628,98" x="744" y="726" width="628" height="98" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D axi_sys_demux 1-to-4 AXI4 32-Bit MMIO Router (axi_sys_demux.sv · 0x3000_0000..1FFF · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Upstream 32-bit AXI4 Slave (from axi4_cdc_32) &amp; Shared Payload Fan-Out</text>
+    <text x="569" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">4x Downstream MMIO Masters (M0:Seq, M1:Epi, M2:AttnSeq, M3:GEMV) + Rsvd Sink</text>
+    <text x="1114" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">addr[12:8] Decoder, Independent 1-Deep Wr/Rd Trackers &amp; Live w_target MUX</text>
+    <text x="373" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">axi_sys_demux (1 -&gt; 4 + Sink)</text>
+    <text x="264" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">ADDRESS DECODE &amp; 1-DEEP WR/RD TRACKERS</text>
+    <text x="694" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">4-WAY MMIO ROUTING MATRIX &amp; RESERVED SINK</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM axi4_cdc_32 (214M)</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO 4x Island Engines</text>
+    <text x="446" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#047857">D0: decode_addr(addr[12:8])</text>
+    <text x="446" y="280" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">5&#x27;d0 -&gt; SEL_M0 (0x0000..00FF)</text>
+    <text x="446" y="302" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">bit4 | 1,2 -&gt; SEL_M1 (Epilogue)</text>
+    <text x="446" y="324" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">5&#x27;d4 -&gt; SEL_M2 | 5&#x27;d5 -&gt; SEL_M3</text>
+    <text x="446" y="352" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Others -&gt; SEL_RSVD (0 / OKAY)</text>
+    <text x="290" y="276" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">aw_a</text>
+    <text x="290" y="348" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">ar_a</text>
+    <text x="602" y="276" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">aw_s</text>
+    <text x="602" y="348" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">ar_s</text>
+    <text x="383" y="450" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_W: Write Tracker</text>
+    <text x="383" y="470" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">wr_busy_q, wr_sel_q[2:0]</text>
+    <text x="383" y="490" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">wr_w_done_q, wr_id_q[3:0]</text>
+    <text x="569" y="479" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">M_WT</text>
+    <text x="569" y="496" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">w_tgt</text>
+    <text x="530" y="460" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">b</text>
+    <text x="530" y="516" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">a</text>
+    <text x="446" y="648" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF_R: Independent Read Tracker</text>
+    <text x="446" y="668" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">rd_busy_q, rd_sel_q[2:0], rd_id_q[3:0]</text>
+    <text x="446" y="688" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">100% Decoupled from Write Channel</text>
+    <text x="1058" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M0: 0x3000_0000..00FF</text>
+    <text x="1058" y="272" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">i_fsa_sequencer -&gt; AXI4FSA (v106/107 compat)</text>
+    <text x="1058" y="296" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">AW/W/AR Valid Demux + B/R Response Mux</text>
+    <text x="754" y="252" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">pay</text>
+    <text x="754" y="288" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sel</text>
+    <text x="1362" y="266" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">m_axi</text>
+    <text x="1058" y="372" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M1: 0x3000_0100..02FF &amp; 1xxx</text>
+    <text x="1058" y="400" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">i_fsa_epilogue (Always Ready even if M0 stalls)</text>
+    <text x="1058" y="424" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">AW/W/AR Valid Demux + B/R Response Mux</text>
+    <text x="754" y="380" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">pay</text>
+    <text x="754" y="416" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sel</text>
+    <text x="1362" y="394" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m_axi</text>
+    <text x="1058" y="500" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M2: 0x3000_0400..04FF</text>
+    <text x="1058" y="528" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">i_fsa_attn_sequencer (1-Tile &amp; 2-Tile FA2)</text>
+    <text x="1058" y="552" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">AW/W/AR Valid Demux + B/R Response Mux</text>
+    <text x="754" y="508" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">pay</text>
+    <text x="754" y="544" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sel</text>
+    <text x="1362" y="522" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m_axi</text>
+    <text x="1058" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M3: 0x3000_0500..05FF</text>
+    <text x="1058" y="656" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">i_fsa_gemv (512b DDR4 64-MAC/cyc Engine)</text>
+    <text x="1058" y="680" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">AW/W/AR Valid Demux + B/R Response Mux</text>
+    <text x="754" y="636" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">pay</text>
+    <text x="754" y="672" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sel</text>
+    <text x="1362" y="650" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m_axi</text>
+    <text x="1058" y="756" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">RSVD: 0x3000_03xx, 06xx..0Fxx</text>
+    <text x="1058" y="784" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">Immediate Sink: OKAY (2&#x27;b00), rdata = 32&#x27;d0</text>
+    <text x="1058" y="808" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">AW/W/AR Valid Demux + B/R Response Mux</text>
+    <text x="754" y="764" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">pay</text>
+    <text x="754" y="800" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sel</text>
+    <text x="1362" y="778" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">m_axi</text>
+    <text x="204" y="262" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">s_axi_aw* / w*</text>
+    <text x="204" y="334" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">s_axi_ar*</text>
+    <text x="204" y="462" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">aw_hs / w_hs / b_hs</text>
+    <text x="204" y="686" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">ar_hs / r_hs</text>
+    <text x="204" y="838" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">s_axi_{addr,wdata,id}</text>
+    <text x="1456" y="252" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">m0_axi_* (ktile_seq)</text>
+    <text x="1456" y="380" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m1_axi_* (epilogue)</text>
+    <text x="1456" y="508" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m2_axi_* (attn_seq)</text>
+    <text x="1456" y="636" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m3_axi_* (gemv_512b)</text>
+    <text x="1456" y="764" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">rsvd -&gt; OKAY / 32&#x27;d0</text>
+  </g>
+</svg>

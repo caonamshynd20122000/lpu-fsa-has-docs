@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>fsa_uram_scratch — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-URAM-005</span>
+    <span class="tb-title">fsa_uram_scratch — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="fsa_uram_scratch_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Bộ Nhớ Đệm URAM 1.0 MiB và Demux Độc Lập R/W (fsa_uram_scratch) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả 32 khối URAM288 (1.0 MiB @ 214.29 MHz, 3.43 GB/s) cho FC1_f & Vt_cache_t1 cùng bộ tách tuyến đọc/ghi độc lập fsa_sram_uram_demux.</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-URAM-005</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (214.29 MHz)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>fsa_uram_scratch</code> (1.0 MiB, 32×URAM288), <code>fsa_sram_uram_demux</code></td>
+        <th>Khối cha / Số lượng</th><td><code>lpu_soc</code> (1 thực thể nằm sau <code>axi4_arb2_128</code>)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/fpga/rtl/fsa_uram_scratch.sv</code> (565 dòng, commit 78f3987)</td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan Bộ Nhớ Đệm URAM 1.0 MiB và Demux Độc Lập R/W</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D (fsa_sram_uram_demux + fsa_uram_scratch)</a></li>
+      <li><a href="#sec3">3. Phân Bổ Vùng Nhớ 0x2200_0000 (384 KB FC1_f + 288 KB Vt_cache_t1)</a></li>
+      <li><a href="#sec4">4. Kiến Trúc 4 Lát UltraRAM (32x URAM288, cascade_height=4)</a></li>
+      <li><a href="#sec5">5. Đường Ghi Stage-0 + WSTRB 16-Byte và Đường Đọc Pipeline 4 Tầng</a></li>
+      <li><a href="#sec6">6. R-FIFO 8 Mục Dựa Trên Tín Dụng (Pre-Reserved Credit) & Thanh Ghi r_out_q</a></li>
+      <li><a href="#sec7">7. Phân Tích Khối fsa_sram_uram_demux (w_ord_fifo & Register Slice 2 Mục)</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan Bộ Nhớ Đệm URAM 1.0 MiB và Demux Độc Lập R/W</h2>
+    <p>Tệp <code>fsa_uram_scratch.sv</code> (<code>LPU/fpga/rtl/fsa_uram_scratch.sv:1–565</code>) chứa hai mô-đun quan trọng thuộc Domain 2 (214.29 MHz) giúp loại bỏ nút cổ chai băng thông 100 MHz và DDR4 cho Prefill cũng như Attention 2-tile: (1) <code>fsa_uram_scratch</code> — bộ nhớ đệm nội bộ <strong>1.0 MiB</strong> (<code>65,536 × 128-bit = 32 × URAM288</code>) gắn tại <code>0x2200_0000 .. 0x220F_FFFF</code>; và (2) <code>fsa_sram_uram_demux</code> — bộ tách tuyến AXI4 128-bit đọc/ghi độc lập cho phép đọc đồng thời từ URAM (214 MHz) trong khi ghi xuống SRAM Chisel (100 MHz) với 0 chu kỳ đình trệ.</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D (<code>fsa_sram_uram_demux</code> + <code>fsa_uram_scratch</code>)</h2>
+    <p>Hình 2.1 mô tả đồng thời cả hai mô-đun trong cùng tệp RTL: bên trái là <code>fsa_sram_uram_demux</code> với bộ giải mã <code>D0</code>, hàng đợi thứ tự ghi <code>FF_WO (w_ord_fifo)</code>, hai tầng đệm timing <code>FF_SL (m1_aw/m1_w)</code> và bộ theo dõi đọc <code>FF_RO</code>; bên phải là lõi <code>fsa_uram_scratch</code> với thanh ghi ghi S0 <code>FF_W0</code>, 4 lát UltraRAM <code>U_MEM</code>, bộ phát địa chỉ đọc <code>FF_R0</code>, bộ chọn 4→1 <code>M_SL</code>, <code>U_RF</code> (8-deep R-FIFO) và tầng chốt đầu ra <code>FF_OUT (r_out_q)</code>.</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="fsa_uram_scratch_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-fsa-uram-scratch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="206" y="132" width="1248" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="238" y="178" width="390" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="660" y="178" width="762" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 256 L 280 256" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 308 L 280 308" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 244 256 L 244 420 L 280 420" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <circle cx="244" cy="256" r="3.6" fill="#1d4ed8"/>
+    <path d="M 222 308 L 222 750 L 280 750" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <circle cx="222" cy="308" r="3.6" fill="#0f172a"/>
+    <path d="M 600 308 L 614 308 L 614 358 L 260 358 L 260 464 L 280 464" fill="none" stroke="#047857" stroke-width="1.7"/>
+    <path d="M 614 358 L 614 688 L 260 688 L 260 796 L 280 796" fill="none" stroke="#047857" stroke-width="1.7"/>
+    <circle cx="614" cy="358" r="3.6" fill="#047857"/>
+    <path d="M 600 438 L 614 438 L 614 516 L 244 516 L 244 578 L 280 578" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 244 636 L 280 636" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 244 578 L 244 636" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 600 256 L 636 256 L 636 158 L 1628 158" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 600 602 L 646 602 L 646 256 L 696 256" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 646 304 L 696 304" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <circle cx="646" cy="304" r="3.6" fill="#1d4ed8"/>
+    <path d="M 600 770 L 676 770 L 676 422 L 696 422" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 956 278 L 1004 278" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 956 416 L 1004 416" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 783 526 L 783 598" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 956 488 L 976 488 L 976 554 L 860 554 L 860 690 L 884 690" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1390 350 L 1408 350 L 1408 540 L 708 540 L 708 624 L 732 624" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 708 624 L 708 680 L 732 680" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <circle cx="708" cy="624" r="3.6" fill="#0f172a"/>
+    <path d="M 834 652 L 848 652 L 848 622 L 884 622" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1108 654 L 1164 654" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1390 654 L 1628 654" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+    <path d="M 1108 704 L 1134 704 L 1134 796 L 690 796 L 690 488 L 696 488" fill="none" stroke="#047857" stroke-width="1.7"/>
+    <path d="M 956 240 L 984 240 L 984 198 L 1628 198" fill="none" stroke="#1d4ed8" stroke-width="2.0" marker-end="url(#arr-navy)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="565" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1110" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="226" y="120" width="368" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="D0" data-kind="DEC" data-nin="2" data-box="280,216,320,122" x="280" y="216" width="320" height="122" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="FF_WO" data-kind="FF" data-nin="2" data-box="280,376,320,122" x="280" y="376" width="320" height="122" rx="4" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+    <polygon points="280,478 290,484 280,490" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="FF_SL" data-kind="FF" data-nin="2" data-box="280,536,320,134" x="280" y="536" width="320" height="134" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="280,650 290,656 280,662" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF_RO" data-kind="FF" data-nin="2" data-box="280,708,320,126" x="280" y="708" width="320" height="126" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+    <polygon points="280,814 290,820 280,826" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="FF_W0" data-kind="FF" data-nin="2" data-box="696,216,260,126" x="696" y="216" width="260" height="126" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="696,322 706,328 696,334" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="U_MEM" data-kind="SRAM" data-nin="2" data-box="1004,216,386,268" x="1004" y="216" width="386" height="268" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.4"/>
+    <rect data-gate="FF_R0" data-kind="FF" data-nin="2" data-box="696,380,260,146" x="696" y="380" width="260" height="146" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <polygon points="696,506 706,512 696,518" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <polygon data-gate="M_SL" data-kind="MUX" data-nin="2" data-sel="top" data-box="732,588,102,128" points="732,588 834,600 834,704 732,716" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="U_RF" data-kind="SRAM" data-nin="2" data-box="884,578,224,152" x="884" y="578" width="224" height="152" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="FF_OUT" data-kind="FF" data-nin="1" data-box="1164,586,226,136" x="1164" y="586" width="226" height="136" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <polygon points="1164,702 1174,708 1164,714" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D fsa_uram_scratch (1.0 MiB, 32x URAM288) &amp; fsa_sram_uram_demux (fsa_uram_scratch.sv · 214.29 MHz · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">128b Write (m1 Slices -&gt; S0 -&gt; 16B WSTRB URAM + B-FIFO)</text>
+    <text x="589" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">128b Read (4x256KB -&gt; S2 OREG -&gt; 4:1 -&gt; R-FIFO -&gt; r_out_q)</text>
+    <text x="1134" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Independent R/W Demux (0x220x vs 0x200x) &amp; Credit Ctrl</text>
+    <text x="410" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">fsa_uram_scratch.sv (Demux + 1.0 MiB URAM)</text>
+    <text x="254" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">fsa_sram_uram_demux (INDEP. R/W + 2-ENT SLICE)</text>
+    <text x="678" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">fsa_uram_scratch (1 MiB · 32x URAM288)</text>
+    <text x="24" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM axi4_arb2_128</text>
+    <text x="1466" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO axi4_cdc_128 &amp; Arb</text>
+    <text x="440" y="242" text-anchor="middle" font-family="Consolas, monospace" font-size="10.6" font-weight="700" fill="#047857">D0: Independent R/W Address Decode</text>
+    <text x="440" y="272" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">addr[31:20] == 12&#x27;h220 -&gt; m1 (URAM)</text>
+    <text x="440" y="296" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">Default 0x200x_xxxx -&gt; m0 (CDC 100M)</text>
+    <text x="440" y="320" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#047857">Simul. Read URAM || Write SRAM = 0 Stall</text>
+    <text x="290" y="260" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">aw/w</text>
+    <text x="290" y="312" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">ar</text>
+    <text x="590" y="260" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m0_o</text>
+    <text x="590" y="312" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">m1_sel</text>
+    <text x="440" y="402" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_WO: w_ord_fifo[3:0] &amp; wr_b_out[4:0]</text>
+    <text x="440" y="422" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">4-Deep Registered W-Order (0 AW-&gt;W Loop)</text>
+    <text x="440" y="442" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Up to 16 Outstanding Same-Target Writes</text>
+    <text x="440" y="562" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF_SL: m1_aw[0:1] &amp; m1_w[0:1] Slices</text>
+    <text x="440" y="582" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">2-Entry Full-Throughput Timing Isolation</text>
+    <text x="440" y="602" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Breaks Cross-Chip WideDMA/GEMV -&gt; URAM</text>
+    <text x="440" y="734" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF_RO: Independent Read Tracker</text>
+    <text x="440" y="754" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">rd_tgt_q + rd_out_q[4:0] (16 Outst.)</text>
+    <text x="440" y="774" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">m0/m1 AR Demux &amp; R Response Mux</text>
+    <text x="826" y="242" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF_W0: S0 Write Stage + B-FIFO</text>
+    <text x="826" y="262" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">wr_en/addr/data[127:0]/strb[15:0]</text>
+    <text x="826" y="282" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">4-Deep b_fifo[0:3] -&gt; OKAY</text>
+    <text x="1197" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">U_MEM: 4 x 256 KB URAM Slices (1.0 MiB)</text>
+    <text x="1197" y="272" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">32 x URAM288 (cascade_height = 4)</text>
+    <text x="1197" y="302" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">Each Slice: mem_lo[63:0] + mem_hi[63:0]</text>
+    <text x="1197" y="328" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">Native 16-Byte WSTRB Write Enable</text>
+    <text x="1197" y="372" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">0x2200_0000: Prefill FC1_f (384 KB)</text>
+    <text x="1197" y="396" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">0x2208_0000: Vt_cache_t1 (288 KB)</text>
+    <text x="1197" y="440" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">S1 Array Out -&gt; S2 OREG (lo_s2, hi_s2)</text>
+    <text x="1014" y="282" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">wr_s0</text>
+    <text x="1014" y="420" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">rd_s0</text>
+    <text x="1380" y="354" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s2[0:3]</text>
+    <text x="826" y="406" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF_R0: AR Burst &amp; S0 Read Reg</text>
+    <text x="826" y="426" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">rd_addr_q[15:0], rd_rem_q[7:0]</text>
+    <text x="826" y="446" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Credit: rf_cnt + inflight &lt; 8</text>
+    <text x="785" y="649" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M_SL</text>
+    <text x="785" y="666" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">4:1 s2</text>
+    <text x="740" y="628" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">0..1</text>
+    <text x="740" y="684" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">2..3</text>
+    <text x="996" y="606" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">U_RF: 8-Deep R-FIFO</text>
+    <text x="996" y="632" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">rf_mem[0:7] (133b)</text>
+    <text x="996" y="658" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">{last, id, data[127:0]}</text>
+    <text x="996" y="692" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">Pre-Reserved Credit</text>
+    <text x="996" y="714" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">0 Drop on Backpress.</text>
+    <text x="894" y="626" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s2_d</text>
+    <text x="894" y="694" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">v_s2</text>
+    <text x="1098" y="658" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">rf_o</text>
+    <text x="1277" y="612" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF_OUT: r_out_q (133b)</text>
+    <text x="1277" y="632" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">1-Entry Registered R Output</text>
+    <text x="1277" y="652" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Breaks Cross-SLR 5.35ns Route</text>
+    <text x="194" y="246" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">s_axi_aw* / w* (128b)</text>
+    <text x="194" y="298" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s_axi_ar* (32b)</text>
+    <text x="1466" y="148" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">m0_axi_* -&gt; axi4_cdc_128</text>
+    <text x="795" y="560" font-family="Consolas, monospace" font-size="8.6" font-weight="800" fill="#047857">rd_sel_s2_q</text>
+    <text x="1466" y="644" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m1_axi_r* (128b, 4c)</text>
+    <text x="1466" y="670" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">3.43 GB/s @ 214.29M</text>
+    <text x="980" y="788" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">rf_pop / rf_used credit</text>
+    <text x="1466" y="224" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">m1_axi_b* (4-deep OKAY)</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D khối fsa_sram_uram_demux và fsa_uram_scratch 1.0 MiB (fsa_uram_scratch.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Cấu trúc phân cấp hai mô-đun trong fsa_uram_scratch.sv (commit 78f3987).</caption>
+        <thead><tr><th>Mô-đun</th><th>Dòng RTL</th><th>Vai trò &amp; Thông số chính</th></tr></thead>
+        <tbody>
+          <tr><td><code>fsa_uram_scratch</code></td><td><code>24–285</code></td><td>1.0 MiB (4 lát × 256 KB = 32 × URAM288, <code>cascade_height=4</code>), S0 Write + 4-deep B-FIFO + 4-stage Read Pipeline + <code>r_out_q</code>.</td></tr>
+          <tr><td><code>fsa_sram_uram_demux</code></td><td><code>292–565</code></td><td>1→2 AXI4 128b Demux (<code>addr[31:20]==12'h220</code> → URAM, khác → CDC SRAM), R/W hoàn toàn độc lập, 2-entry slice cho <code>m1_aw/m1_w</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Phân Bổ Vùng Nhớ <code>0x2200_0000</code> (384 KB FC1_f + 288 KB Vt_cache_t1)</h2>
+    <ul>
+      <li><code>0x2200_0000 .. 0x2205_FFFF</code> (<strong>384 KB</strong>): Lưu trọn vẹn ma trận kích hoạt trung gian <code>FC1_f[0..31][3072]</code> dạng FP32 khi Prefill 32 token cùng lúc, xóa bỏ 100% vòng lặp chia hàng (Path A/B row-splitting) trên SRAM 1 MiB.</li>
+      <li><code>0x2208_0000 .. 0x220C_7FFF</code> (<strong>288 KB</strong>): Lưu toàn bộ <code>Vt_cache_t1[12][12][64][32]</code> dạng INT8 cho 12 tầng × 12 head của Attention tile thứ 2 (<code>pos &ge; 32</code>), thay thế hoàn toàn vùng nhớ DDR4 không cache <code>0xCA08_0000</code>.</li>
+    </ul>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Kiến Trúc 4 Lát UltraRAM (32× URAM288, <code>cascade_height=4</code>)</h2>
+    <p>Mảng 1.0 MiB được tổ chức thành 4 lát độc lập (<code>gen_uram_slice[0..3]</code>), mỗi lát rộng 128 bit (ghép song song hai mảng 64-bit <code>mem_lo[0:16383]</code> và <code>mem_hi[0:16383]</code>, mỗi mảng xếp tầng sâu 4 khối URAM288 với thuộc tính <code>(* ram_style="ultra", cascade_height=4 *)</code>). Hai bit cao <code>addr[15:14]</code> chọn lát, còn 14 bit <code>addr[13:0]</code> đánh địa chỉ 16,384 từ 128-bit trong mỗi lát.</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Đường Ghi Stage-0 + WSTRB 16-Byte và Đường Đọc Pipeline 4 Tầng</h2>
+    <p>Mọi giao dịch ghi được đăng ký qua tầng <code>S0</code> (<code>wr_en_s0, wr_addr_s0, wr_data_s0, wr_strb_s0</code>) nhằm cắt đứt đường dây từ thanh ghi AXI tới chân UltraRAM, hỗ trợ mặt nạ ghi từng byte (16-byte <code>WSTRB</code>) và đẩy <code>wr_id_q</code> vào <code>b_fifo[0:3]</code> khi gặp <code>wlast</code>. Đường đọc chạy 4 tầng ống dẫn đầy đủ lưu lượng 1 beat/chu kỳ: <code>S0</code> (chốt địa chỉ) → <code>S1</code> (đọc mảng URAM <code>lo_s1/hi_s1</code>) → <code>S2</code> (thanh ghi OREG nội khối <code>lo_s2/hi_s2</code> + MUX 4→1) → <code>U_RF</code> → <code>r_out_q</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. R-FIFO 8 Mục Dựa Trên Tín Dụng &amp; Thanh Ghi <code>r_out_q</code></h2>
+    <div class="eq-block">
+      rf_cnt       = rf_wptr_q - rf_rptr_q<br/>
+      rf_used      = rf_cnt + rf_inflight_q   // Đặt trước chỗ cho 3 beat đang trong S0..S2<br/>
+      rf_can_issue = (rf_used &lt; 4'd8)         // Đảm bảo 0% rơi dữ liệu khi s_axi_rready = 0!
+    </div>
+    <p>Ngoài ra, tầng đệm 1 mục <code>r_out_q</code> ở ngay đầu ra giúp phá vỡ đường định tuyến dài 5.35 ns xuyên ranh giới SLR từ <code>rf_rptr_q</code> về <code>axi4_arb2_128</code>, giúp toàn khối dễ dàng vượt mốc 250 MHz.</p>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Phân Tích Khối <code>fsa_sram_uram_demux</code> (<code>w_ord_fifo</code> &amp; Register Slice 2 Mục)</h2>
+    <p>Để đạt timing 214.29 MHz ở nhánh URAM (<code>m1</code>), <code>fsa_sram_uram_demux</code> bổ sung hai hàng đợi cắt đường 2 mục lưu lượng đầy đủ (<code>m1_aw_mem[0:1]</code> và <code>m1_w_mem[0:1]</code>) cô lập hoàn toàn chân vào URAM khỏi tổ hợp MUX của <code>wide_dma</code> và <code>epilogue</code>. Đồng thời hàng đợi 4 mục <code>w_ord_fifo[3:0]</code> ghi nhận đích từng giao dịch <code>AW</code> theo thứ tự, loại bỏ hoàn toàn vòng lặp tổ hợp <code>AW → W</code> mà vẫn duy trì tối đa 16 giao dịch ghi và 16 giao dịch đọc gối đầu độc lập.</p>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Chỉ tiêu PPA của fsa_uram_scratch.sv trên VCU118 (commit 78f3987).</caption>
+        <thead><tr><th>Hạng mục</th><th>Giá trị</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>UltraRAM</td><td><strong>32 × URAM288</strong> (1.0 MiB = 3.3% tổng 960 URAM)</td><td>4 lát × 8 URAM288 (<code>cascade_height=4</code>).</td></tr>
+          <tr><td>Flip-Flop</td><td>~1,850 FF (gồm R-FIFO 8×133b + 2-entry m1 slices + <code>r_out_q</code>)</td><td>Đóng timing &gt;250 MHz sạch sẽ qua ranh giới SLR.</td></tr>
+          <tr><td>Băng thông đỉnh</td><td><strong>3.43 GB/s đọc + 3.43 GB/s ghi</strong> @ 214.29 MHz</td><td>Gấp 2.14× băng thông SRAM 100 MHz qua <code>axi4_cdc_128</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

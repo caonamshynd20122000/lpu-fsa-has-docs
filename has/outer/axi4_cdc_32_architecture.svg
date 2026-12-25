@@ -1,0 +1,132 @@
+<svg id="svg-axi4-cdc-32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="248" y="178" width="300" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="580" y="178" width="500" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1112" y="178" width="300" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 266 L 276 266" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 336 L 276 336" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 485 L 276 485" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 646 L 276 646" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 32 706 L 276 706" fill="none" stroke="#0f172a" stroke-width="2.0" marker-end="url(#arr-ink)"/>
+    <path d="M 520 266 L 622 266" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 520 336 L 566 336 L 566 394 L 622 394" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 520 485 L 596 485 L 596 522 L 622 522" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 520 650 L 622 650" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 520 710 L 566 710 L 566 778 L 622 778" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1038 266 L 1140 266" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1038 394 L 1094 394 L 1094 336 L 1140 336" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1038 522 L 1064 522 L 1064 485 L 1140 485" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 1038 650 L 1140 650" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 1038 778 L 1094 778 L 1094 710 L 1140 710" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1384 266 L 1628 266" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 1384 336 L 1628 336" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 1384 485 L 1628 485" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1384 650 L 1628 650" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1384 710 L 1628 710" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="550" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1085" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="236" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FF_SW" data-kind="FF" data-nin="2" data-box="276,224,244,150" x="276" y="224" width="244" height="150" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="276,354 286,360 276,366" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF_SS" data-kind="FF" data-nin="1" data-box="276,412,244,146" x="276" y="412" width="244" height="146" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <polygon points="276,538 286,544 276,550" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="FF_SR" data-kind="FF" data-nin="2" data-box="276,596,244,150" x="276" y="596" width="244" height="150" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <polygon points="276,726 286,732 276,738" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="F_AW" data-kind="SRAM" data-nin="1" data-box="622,218,416,98" x="622" y="218" width="416" height="98" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="F_W" data-kind="SRAM" data-nin="1" data-box="622,346,416,98" x="622" y="346" width="416" height="98" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="F_AR" data-kind="SRAM" data-nin="1" data-box="622,474,416,98" x="622" y="474" width="416" height="98" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="F_B" data-kind="SRAM" data-nin="1" data-box="622,602,416,98" x="622" y="602" width="416" height="98" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="F_R" data-kind="SRAM" data-nin="1" data-box="622,730,416,98" x="622" y="730" width="416" height="98" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="FF_MR" data-kind="FF" data-nin="2" data-box="1140,224,244,150" x="1140" y="224" width="244" height="150" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="1140,354 1150,360 1140,366" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF_MS" data-kind="FF" data-nin="1" data-box="1140,412,244,146" x="1140" y="412" width="244" height="146" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <polygon points="1140,538 1150,544 1140,550" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="FF_MW" data-kind="FF" data-nin="2" data-box="1140,596,244,150" x="1140" y="596" width="244" height="150" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <polygon points="1140,726 1150,732 1140,738" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D axi4_cdc_32 Dual-Clock 32-Bit AXI4 MMIO CDC Bridge (axi4_cdc_32.sv · 100 MHz -&gt; 214.29 MHz · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Forward AXI4 Channels: AW(49b), W(37b), AR(49b) [100 -&gt; 214.29 MHz]</text>
+    <text x="574" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Return AXI4 Channels: B(6b), R(39b) [214.29 -&gt; 100 MHz]</text>
+    <text x="1109" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">3-FF Gray-Code Pointer Synchronizers (ACLK_ASYNC=1, SYNC_STAGES=3)</text>
+    <text x="354" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">axi4_cdc_32 (32b MMIO)</text>
+    <text x="264" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">SLAVE DOMAIN (100 MHz SoC)</text>
+    <text x="598" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">5x cdc32_async_fifo / axi_cdc_mmio_32</text>
+    <text x="1128" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">MASTER DOMAIN (214.29 MHz Island)</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">SLAVE (100 MHz SoC)</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">MASTER (214.29 MHz Island)</text>
+    <text x="398" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF_SW: wr_bin / wr_gray</text>
+    <text x="398" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">AW(4b), W(5b), AR(4b) WrPtr</text>
+    <text x="398" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">s_axi_aclk | wr_full check</text>
+    <text x="398" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_SS: 3-FF Gray Sync</text>
+    <text x="398" y="458" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">rd_gray_sync_q[0:2]</text>
+    <text x="398" y="478" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">wr_gray_sync_q[0:2] (B, R)</text>
+    <text x="398" y="622" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF_SR: rd_bin / rd_gray</text>
+    <text x="398" y="642" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">B(4b), R(5b) RdPtr</text>
+    <text x="398" y="662" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">s_axi_aclk | rd_empty check</text>
+    <text x="830" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">u_aw_fifo (AW: 49b x 16)</text>
+    <text x="830" y="276" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">S-&gt;M | {id,addr,len,size,burst}</text>
+    <text x="830" y="300" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Dual-Clock Mem + 3-FF Gray CDC</text>
+    <text x="632" y="270" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">wr</text>
+    <text x="1028" y="270" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">rd</text>
+    <text x="830" y="376" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">u_w_fifo  (W: 37b x 32)</text>
+    <text x="830" y="404" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">S-&gt;M | {wdata[31:0],strb,last}</text>
+    <text x="830" y="428" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Dual-Clock Mem + 3-FF Gray CDC</text>
+    <text x="632" y="398" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">wr</text>
+    <text x="1028" y="398" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">rd</text>
+    <text x="830" y="504" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">u_ar_fifo (AR: 49b x 16)</text>
+    <text x="830" y="532" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">S-&gt;M | {id,addr,len,size,burst}</text>
+    <text x="830" y="556" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Dual-Clock Mem + 3-FF Gray CDC</text>
+    <text x="632" y="526" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">wr</text>
+    <text x="1028" y="526" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">rd</text>
+    <text x="830" y="632" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">u_b_fifo  (B: 6b x 16)</text>
+    <text x="830" y="660" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">M-&gt;S | {bid[3:0], bresp[1:0]}</text>
+    <text x="830" y="684" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Dual-Clock Mem + 3-FF Gray CDC</text>
+    <text x="632" y="654" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">rd</text>
+    <text x="1028" y="654" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">wr</text>
+    <text x="830" y="760" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">u_r_fifo  (R: 39b x 32)</text>
+    <text x="830" y="788" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">M-&gt;S | {rid,rdata[31:0],resp,last}</text>
+    <text x="830" y="812" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Dual-Clock Mem + 3-FF Gray CDC</text>
+    <text x="632" y="782" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">rd</text>
+    <text x="1028" y="782" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">wr</text>
+    <text x="1262" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF_MR: rd_bin / rd_gray</text>
+    <text x="1262" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">AW(4b), W(5b), AR(4b) RdPtr</text>
+    <text x="1262" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">m_axi_aclk | rd_empty check</text>
+    <text x="1262" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_MS: 3-FF Gray Sync</text>
+    <text x="1262" y="458" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">wr_gray_sync_q[0:2] (AW,W,AR)</text>
+    <text x="1262" y="478" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">rd_gray_sync_q[0:2] (B, R)</text>
+    <text x="1262" y="622" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF_MW: wr_bin / wr_gray</text>
+    <text x="1262" y="642" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">B(4b), R(5b) WrPtr</text>
+    <text x="1262" y="662" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">m_axi_aclk | wr_full check</text>
+    <text x="204" y="256" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">s_axi_aw* (49b)</text>
+    <text x="204" y="326" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">s_axi_w* (37b)</text>
+    <text x="204" y="475" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">s_axi_aclk / rstn</text>
+    <text x="204" y="636" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">s_axi_ar* (49b)</text>
+    <text x="204" y="696" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s_axi_{b,r}ready</text>
+    <text x="1456" y="256" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">m_axi_aw* / ar*</text>
+    <text x="1456" y="326" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">m_axi_w* (37b)</text>
+    <text x="1456" y="475" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">m_axi_aclk / rstn</text>
+    <text x="1456" y="640" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">m_axi_b* (6b)</text>
+    <text x="1456" y="700" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">m_axi_r* (39b)</text>
+    <text x="204" y="720" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">s_axi_{b,r}* (6b/R)</text>
+    <text x="830" y="858" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">SYNTHESIS: Xilinx axi_clock_converter v2.1 (SYNC_STAGES=3) | SIM: 5x 3-FF Gray Async FIFO</text>
+  </g>
+</svg>

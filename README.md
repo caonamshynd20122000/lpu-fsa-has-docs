@@ -2,7 +2,7 @@
 
 - **RTL Baseline**: Commit `78f3987` (*FSA v2 Stage 1+2 + 512b GEMV*, before `3118f67`)
 - **Highest Rule**: Every module diagram (except `PE.sv`) is freshly redrawn from scratch in the exact `fsa_pe_architecture.svg` aesthetic (1660×960, Strict 4-Layer SVG, `#1d4ed8` / `#0f172a` / `#047857`, FF clock notches, MUX trapezoids, exact RTL wire names & arrows, `9/9` automated audit PASS + `0` overlaps) with full 8-section Vietnamese HAS documentation.
-- **Progress**: **`27 / 39`** files completed (`69.2%` — Outer: `0/12`, Inner Core: `27/27` | `[v]` = Done, `[-]` = Pending)
+- **Progress**: **`32 / 39`** files completed (`82.1%` — Outer: `5/12`, Inner Core: `27/27` | `[v]` = Done, `[-]` = Pending)
 - **Web Portal**: [index.html](index.html) | [TRM Overview](LPU_FSA_Technical_Reference_Manual.html)
 
 ---
@@ -11,11 +11,11 @@
 
 | Status | # | Hierarchy | RTL File | Submodules Inside File | HAS Page & SVG |
 |:---:|---:|---|---|---|---|
-| `[-]` | 01 | L1-A1 | `axi4_cdc_32.sv` | axi4_cdc_32, cdc32_async_fifo (x5) | `has/outer/axi4_cdc_32_architecture.html` |
-| `[-]` | 02 | L1-A2 | `axi_sys_demux.sv` | axi_sys_demux (1->4 MMIO Router) | `has/outer/axi_sys_demux_architecture.html` |
-| `[-]` | 03 | L1-A3 | `axi4_cdc_128.sv` | axi4_cdc_128, cdc128_async_fifo (x5) | `has/outer/axi4_cdc_128_architecture.html` |
-| `[-]` | 04 | L1-A4 | `axi4_arb2_128.sv` | axi4_arb2_128 (Quota Arbiter) | `has/outer/axi4_arb2_128_architecture.html` |
-| `[-]` | 05 | L1-A5 | `fsa_uram_scratch.sv` | fsa_uram_scratch (2 MiB), fsa_sram_uram_demux | `has/outer/fsa_uram_scratch_architecture.html` |
+| `[v]` | 01 | L1-A1 | `axi4_cdc_32.sv` | axi4_cdc_32, cdc32_async_fifo (x5) | [HTML](has/outer/axi4_cdc_32_architecture.html) · [SVG](has/outer/axi4_cdc_32_architecture.svg) |
+| `[v]` | 02 | L1-A2 | `axi_sys_demux.sv` | axi_sys_demux (1->4 MMIO Router) | [HTML](has/outer/axi_sys_demux_architecture.html) · [SVG](has/outer/axi_sys_demux_architecture.svg) |
+| `[v]` | 03 | L1-A3 | `axi4_cdc_128.sv` | axi4_cdc_128, cdc128_async_fifo (x5) | [HTML](has/outer/axi4_cdc_128_architecture.html) · [SVG](has/outer/axi4_cdc_128_architecture.svg) |
+| `[v]` | 04 | L1-A4 | `axi4_arb2_128.sv` | axi4_arb2_128 (Quota Arbiter) | [HTML](has/outer/axi4_arb2_128_architecture.html) · [SVG](has/outer/axi4_arb2_128_architecture.svg) |
+| `[v]` | 05 | L1-A5 | `fsa_uram_scratch.sv` | fsa_uram_scratch (1.0 MiB, 32xURAM288), fsa_sram_uram_demux | [HTML](has/outer/fsa_uram_scratch_architecture.html) · [SVG](has/outer/fsa_uram_scratch_architecture.svg) |
 | `[-]` | 06 | L1-B1 | `fsa_ktile_sequencer.sv` | fsa_ktile_sequencer (GEMM K-Tile & M-Trim) | `has/outer/fsa_ktile_sequencer_architecture.html` |
 | `[-]` | 07 | L1-B2 | `fsa_attn_sequencer.sv` | fsa_attn_sequencer (1-Tile & 2-Tile FA2) | `has/outer/fsa_attn_sequencer_architecture.html` |
 | `[-]` | 08 | L1-D1 | `fsa_wide_dma.sv` | fsa_wide_dma, fsa_ch_demux64 (x8), fsa_mux2to1_128 (x4), fsa_sram_bridge | `has/outer/fsa_wide_dma_architecture.html` |

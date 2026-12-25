@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>axi4_cdc_128 — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-CDC128-003</span>
+    <span class="tb-title">axi4_cdc_128 — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="axi4_cdc_128_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Cầu Vượt Miền Xung AXI4 SRAM 128-Bit (axi4_cdc_128) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả cầu nối bất đồng bộ 128-bit từ Đảo FSA 214.29 MHz về SRAM 1 MiB 100 MHz với 5 kênh FIFO mã Gray 3-FF (cdc128_async_fifo).</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-CDC128-003</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (214.29 &lt;-&gt; 100 MHz)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>axi4_cdc_128</code>, <code>cdc128_async_fifo</code> (×5), <code>axi_cdc_sram_128</code> (IP)</td>
+        <th>Khối cha / Số lượng</th><td><code>lpu_soc</code> (1 thực thể đặt sau cổng <code>m0</code> của <code>fsa_sram_uram_demux</code>)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/fpga/rtl/axi4_cdc_128.sv</code> (322 dòng)</td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan Cầu Vượt Miền Xung Dữ Liệu 128-Bit (axi4_cdc_128)</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D và 5 Kênh FIFO 128-Bit</a></li>
+      <li><a href="#sec3">3. Chiều Dòng Xung Ngược (214.29 MHz Master -> 100 MHz SRAM)</a></li>
+      <li><a href="#sec4">4. Cấu Trúc Khối Con cdc128_async_fifo (W=145b, R=135b)</a></li>
+      <li><a href="#sec5">5. Vai Trò Kết Hợp Với fsa_sram_uram_demux Để Tránh Nút Cổ Chai 100 MHz</a></li>
+      <li><a href="#sec6">6. So Sánh Băng Thông: Cầu 100 MHz (1.6 GB/s) vs URAM 214 MHz (3.43 GB/s)</a></li>
+      <li><a href="#sec7">7. Khớp Ràng Buộc Timing IP axi_cdc_sram_128 Trên VCU118</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan Cầu Vượt Miền Xung Dữ Liệu 128-Bit (<code>axi4_cdc_128</code>)</h2>
+    <p><code>axi4_cdc_128</code> (<code>LPU/fpga/rtl/axi4_cdc_128.sv:1–322</code>) là cầu nối bất đồng bộ chuẩn AXI4 rộng <strong>128-bit (16 byte/beat)</strong> vận chuyển dữ liệu giữa đảo tăng tốc Domain 2 (214.29 MHz, cổng <code>m0</code> của <code>fsa_sram_uram_demux</code>) và khối SRAM 1 MiB của hệ thống con Chisel Domain 1 (100 MHz, <code>io_fsa_sram_axi_*</code>).</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D và 5 Kênh FIFO 128-Bit</h2>
+    <p>Hình 2.1 trình bày 5 kênh FIFO bất đồng bộ song song (<code>u_aw_fifo, u_w_fifo, u_ar_fifo, u_b_fifo, u_r_fifo</code>) có kiến trúc đối xứng với <code>axi4_cdc_32</code> nhưng độ rộng đường dữ liệu tăng gấp 4 lần: kênh <code>W</code> rộng <strong>145 bit</strong> (128b data + 16b <code>wstrb</code> + 1b <code>wlast</code>) và kênh <code>R</code> rộng <strong>135 bit</strong> (4b <code>rid</code> + 128b data + 2b <code>rresp</code> + 1b <code>rlast</code>).</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="axi4_cdc_128_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-axi4-cdc-128" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="248" y="178" width="300" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="580" y="178" width="500" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1112" y="178" width="300" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 266 L 276 266" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 336 L 276 336" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 485 L 276 485" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 646 L 276 646" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 32 706 L 276 706" fill="none" stroke="#0f172a" stroke-width="2.0" marker-end="url(#arr-ink)"/>
+    <path d="M 520 266 L 622 266" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 520 336 L 566 336 L 566 394 L 622 394" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 520 485 L 596 485 L 596 522 L 622 522" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 520 650 L 622 650" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 520 710 L 566 710 L 566 778 L 622 778" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1038 266 L 1140 266" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1038 394 L 1094 394 L 1094 336 L 1140 336" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1038 522 L 1064 522 L 1064 485 L 1140 485" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 1038 650 L 1140 650" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 1038 778 L 1094 778 L 1094 710 L 1140 710" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1384 266 L 1628 266" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 1384 336 L 1628 336" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 1384 485 L 1628 485" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1384 650 L 1628 650" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1384 710 L 1628 710" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="550" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1085" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="236" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FF_SW" data-kind="FF" data-nin="2" data-box="276,224,244,150" x="276" y="224" width="244" height="150" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="276,354 286,360 276,366" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF_SS" data-kind="FF" data-nin="1" data-box="276,412,244,146" x="276" y="412" width="244" height="146" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <polygon points="276,538 286,544 276,550" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="FF_SR" data-kind="FF" data-nin="2" data-box="276,596,244,150" x="276" y="596" width="244" height="150" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <polygon points="276,726 286,732 276,738" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="F_AW" data-kind="SRAM" data-nin="1" data-box="622,218,416,98" x="622" y="218" width="416" height="98" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="F_W" data-kind="SRAM" data-nin="1" data-box="622,346,416,98" x="622" y="346" width="416" height="98" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="F_AR" data-kind="SRAM" data-nin="1" data-box="622,474,416,98" x="622" y="474" width="416" height="98" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="F_B" data-kind="SRAM" data-nin="1" data-box="622,602,416,98" x="622" y="602" width="416" height="98" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="F_R" data-kind="SRAM" data-nin="1" data-box="622,730,416,98" x="622" y="730" width="416" height="98" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="FF_MR" data-kind="FF" data-nin="2" data-box="1140,224,244,150" x="1140" y="224" width="244" height="150" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="1140,354 1150,360 1140,366" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF_MS" data-kind="FF" data-nin="1" data-box="1140,412,244,146" x="1140" y="412" width="244" height="146" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <polygon points="1140,538 1150,544 1140,550" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="FF_MW" data-kind="FF" data-nin="2" data-box="1140,596,244,150" x="1140" y="596" width="244" height="150" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <polygon points="1140,726 1150,732 1140,738" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D axi4_cdc_128 Dual-Clock 128-Bit AXI4 SRAM CDC Bridge (axi4_cdc_128.sv · 214.29 MHz -&gt; 100 MHz · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Forward AXI4 Channels: AW(49b), W(145b), AR(49b) [214.29 -&gt; 100 MHz]</text>
+    <text x="574" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Return AXI4 Channels: B(6b), R(135b) [100 -&gt; 214.29 MHz]</text>
+    <text x="1109" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">3-FF Gray-Code Pointer Synchronizers (ACLK_ASYNC=1, SYNC_STAGES=3)</text>
+    <text x="354" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">axi4_cdc_128 (128b SRAM)</text>
+    <text x="264" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">SLAVE DOMAIN (214.29 MHz Island)</text>
+    <text x="598" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">5x cdc128_async_fifo / axi_cdc_sram_128</text>
+    <text x="1128" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">MASTER DOMAIN (100 MHz Chisel SRAM)</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">SLAVE (214.29 MHz Island)</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">MASTER (100 MHz Chisel SRAM)</text>
+    <text x="398" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF_SW: wr_bin / wr_gray</text>
+    <text x="398" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">AW(4b), W(5b), AR(4b) WrPtr</text>
+    <text x="398" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">s_axi_aclk | wr_full check</text>
+    <text x="398" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_SS: 3-FF Gray Sync</text>
+    <text x="398" y="458" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">rd_gray_sync_q[0:2]</text>
+    <text x="398" y="478" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">wr_gray_sync_q[0:2] (B, R)</text>
+    <text x="398" y="622" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF_SR: rd_bin / rd_gray</text>
+    <text x="398" y="642" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">B(4b), R(5b) RdPtr</text>
+    <text x="398" y="662" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">s_axi_aclk | rd_empty check</text>
+    <text x="830" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">u_aw_fifo (AW: 49b x 16)</text>
+    <text x="830" y="276" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">S-&gt;M | {id,addr,len,size,burst}</text>
+    <text x="830" y="300" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Dual-Clock Mem + 3-FF Gray CDC</text>
+    <text x="632" y="270" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">wr</text>
+    <text x="1028" y="270" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">rd</text>
+    <text x="830" y="376" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">u_w_fifo  (W: 145b x 32)</text>
+    <text x="830" y="404" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">S-&gt;M | {wdata[127:0],strb,last}</text>
+    <text x="830" y="428" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Dual-Clock Mem + 3-FF Gray CDC</text>
+    <text x="632" y="398" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">wr</text>
+    <text x="1028" y="398" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">rd</text>
+    <text x="830" y="504" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">u_ar_fifo (AR: 49b x 16)</text>
+    <text x="830" y="532" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">S-&gt;M | {id,addr,len,size,burst}</text>
+    <text x="830" y="556" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Dual-Clock Mem + 3-FF Gray CDC</text>
+    <text x="632" y="526" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">wr</text>
+    <text x="1028" y="526" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">rd</text>
+    <text x="830" y="632" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">u_b_fifo  (B: 6b x 16)</text>
+    <text x="830" y="660" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">M-&gt;S | {bid[3:0], bresp[1:0]}</text>
+    <text x="830" y="684" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Dual-Clock Mem + 3-FF Gray CDC</text>
+    <text x="632" y="654" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">rd</text>
+    <text x="1028" y="654" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">wr</text>
+    <text x="830" y="760" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">u_r_fifo  (R: 135b x 32)</text>
+    <text x="830" y="788" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">M-&gt;S | {rid,rdata[127:0],resp,last}</text>
+    <text x="830" y="812" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Dual-Clock Mem + 3-FF Gray CDC</text>
+    <text x="632" y="782" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">rd</text>
+    <text x="1028" y="782" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">wr</text>
+    <text x="1262" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF_MR: rd_bin / rd_gray</text>
+    <text x="1262" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">AW(4b), W(5b), AR(4b) RdPtr</text>
+    <text x="1262" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">m_axi_aclk | rd_empty check</text>
+    <text x="1262" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_MS: 3-FF Gray Sync</text>
+    <text x="1262" y="458" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">wr_gray_sync_q[0:2] (AW,W,AR)</text>
+    <text x="1262" y="478" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">rd_gray_sync_q[0:2] (B, R)</text>
+    <text x="1262" y="622" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF_MW: wr_bin / wr_gray</text>
+    <text x="1262" y="642" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">B(4b), R(5b) WrPtr</text>
+    <text x="1262" y="662" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">m_axi_aclk | wr_full check</text>
+    <text x="204" y="256" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">s_axi_aw* (49b)</text>
+    <text x="204" y="326" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">s_axi_w* (145b)</text>
+    <text x="204" y="475" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">s_axi_aclk / rstn</text>
+    <text x="204" y="636" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">s_axi_ar* (49b)</text>
+    <text x="204" y="696" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s_axi_{b,r}ready</text>
+    <text x="1456" y="256" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">m_axi_aw* / ar*</text>
+    <text x="1456" y="326" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">m_axi_w* (145b)</text>
+    <text x="1456" y="475" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">m_axi_aclk / rstn</text>
+    <text x="1456" y="640" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">m_axi_b* (6b)</text>
+    <text x="1456" y="700" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">m_axi_r* (135b)</text>
+    <text x="204" y="720" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">s_axi_{b,r}* (6b/R)</text>
+    <text x="830" y="858" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">SYNTHESIS: Xilinx axi_clock_converter v2.1 (SYNC_STAGES=3) | SIM: 5x 3-FF Gray Async FIFO</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D cầu vượt miền xung 128-bit axi4_cdc_128 (axi4_cdc_128.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Thông số 5 kênh FIFO bất đồng bộ trong axi4_cdc_128.sv.</caption>
+        <thead><tr><th>Thực thể</th><th>Kênh</th><th>Hướng xung</th><th>Độ rộng tải</th><th>Độ sâu</th></tr></thead>
+        <tbody>
+          <tr><td><code>u_aw_fifo</code></td><td>AW</td><td>214.29 → 100 MHz</td><td>49 bit</td><td>16 (<code>ADDR_BITS=4</code>)</td></tr>
+          <tr><td><code>u_w_fifo</code></td><td>W</td><td>214.29 → 100 MHz</td><td><strong>145 bit</strong> (<code>wdata[127:0], wstrb[15:0], wlast</code>)</td><td>32 (<code>ADDR_BITS=5</code>)</td></tr>
+          <tr><td><code>u_ar_fifo</code></td><td>AR</td><td>214.29 → 100 MHz</td><td>49 bit</td><td>16 (<code>ADDR_BITS=4</code>)</td></tr>
+          <tr><td><code>u_b_fifo</code></td><td>B</td><td>100 → 214.29 MHz</td><td>6 bit</td><td>16 (<code>ADDR_BITS=4</code>)</td></tr>
+          <tr><td><code>u_r_fifo</code></td><td>R</td><td>100 → 214.29 MHz</td><td><strong>135 bit</strong> (<code>rid[3:0], rdata[127:0], rresp[1:0], rlast</code>)</td><td>32 (<code>ADDR_BITS=5</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Chiều Dòng Xung Ngược (214.29 MHz Master → 100 MHz SRAM)</h2>
+    <p>Khác với <code>axi4_cdc_32</code> (nhận ở 100 MHz, xuất ở 214.29 MHz), <code>axi4_cdc_128</code> có phía Slave chạy nhanh hơn phía Master gấp 2.14× (214.29 MHz → 100 MHz). Vì vậy các FIFO kênh dữ liệu <code>u_w_fifo</code> và <code>u_r_fifo</code> được cấp độ sâu <strong>32 beat (512 byte)</strong> — đủ chứa trọn một burst 32 beat của <code>fsa_wide_dma</code> hoặc 4 burst liên tiếp của <code>fsa_epilogue_engine</code> để hấp thụ chênh lệch tốc độ xung mà không gây giật nhịp.</p>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Cấu Trúc Khối Con <code>cdc128_async_fifo</code> (W=145b, R=135b)</h2>
+    <p>Trong mô phỏng Verilator, <code>cdc128_async_fifo</code> áp dụng đồng bộ hóa con trỏ Gray 3-FF giống hệt <code>cdc32_async_fifo</code>; trong tổng hợp Vivado (<code>`ifdef SYNTHESIS</code>), lõi AMD/Xilinx IP <code>axi_cdc_sram_128</code> tự động ánh xạ hai kênh rộng 145b/135b vào LUTRAM phân tán (hoặc BRAM nếu cần) kèm ràng buộc <code>set_bus_skew</code> nghiêm ngặt.</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Vai Trò Kết Hợp Với <code>fsa_sram_uram_demux</code> Để Tránh Nút Cổ Chai 100 MHz</h2>
+    <p>Nhờ <code>fsa_sram_uram_demux</code> đặt phía trước cầu này, chỉ những giao dịch nhắm vào SRAM chia sẻ với CPU (<code>0x2000_0000 .. 0x200F_FFFF</code>: kết quả cuối, input token, KV cache t0) mới phải vượt cầu sang 100 MHz. Mọi buffer nóng kích thước lớn (<code>FC1_f</code> 384 KB, <code>Vt_cache_t1</code> 288 KB ở <code>0x2200_0000</code>) ở lại hoàn toàn trong Domain 2 qua <code>fsa_uram_scratch</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. So Sánh Băng Thông: Cầu 100 MHz (1.6 GB/s) vs URAM 214 MHz (3.43 GB/s)</h2>
+    <p>Tại giới hạn 100 MHz × 16 B/beat, <code>axi4_cdc_128</code> cung cấp băng thông lý thuyết tối đa <strong>1.60 GB/s mỗi chiều</strong> (3.20 GB/s song công). Khi chạy song song với <code>fsa_uram_scratch</code> (3.43 GB/s mỗi chiều @ 214.29 MHz), tổng băng thông cục bộ cho <code>fsa_epilogue_engine</code> đạt tới 5.0 GB/s khi vừa đọc URAM vừa ghi SRAM.</p>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Khớp Ràng Buộc Timing IP <code>axi_cdc_sram_128</code> Trên VCU118</h2>
+    <p>Lõi IP đóng timing 214.29 MHz thoải mái do mỗi tầng chỉ có thanh ghi con trỏ 5-bit và mảng LUTRAM 32-entry không có logic cộng dồn sâu; mọi thuộc tính <code>ASYNC_REG</code> được tự động bảo vệ qua bước <code>phys_opt_design</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Chỉ tiêu PPA của axi4_cdc_128 trên VCU118.</caption>
+        <thead><tr><th>Hạng mục</th><th>Giá trị</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>Bộ nhớ FIFO (5 kênh)</td><td>~10.9 Kbit LUTRAM (0 BRAM)</td><td><code>W</code> 32×145b + <code>R</code> 32×135b + <code>AW/AR/B</code>.</td></tr>
+          <tr><td>Flip-Flop / LUT6</td><td>~980 FF / ~820 LUT6</td><td>Nhỏ hơn 0.1% tài nguyên XCVU9P.</td></tr>
+          <tr><td>Băng thông đỉnh</td><td>1.60 GB/s đọc + 1.60 GB/s ghi</td><td>Bị giới hạn bởi phía SRAM Chisel 100 MHz.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
