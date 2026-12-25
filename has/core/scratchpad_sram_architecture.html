@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ScratchPadSRAM — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-SPAD-028</span>
+    <span class="tb-title">ScratchPadSRAM — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="scratchpad_sram_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Bộ Nhớ Đệm Đầu Vào Phân Bank Đôi (ScratchPadSRAM) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả SRAM 8 KB tổ chức 4 Bank × 4 SubBank với cơ chế splitHalfRead ({addr[7], addr[0]}), 2 cổng đọc 256-bit không xung đột và 8 cổng ghi DMA 64-bit.</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-SPAD-028</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (0 Bank Conflict)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>ScratchPadSRAM</code> (16× <code>banks_subBanks_sram_mem_*</code>)</td>
+        <th>Khối cha / Số lượng</th><td><code>FSA</code> (1 thực thể cấp dữ liệu cho <code>inputDelayer</code> &amp; <code>wInputDelayer</code>)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/hdl/verilog/fsa/ScratchPadSRAM.sv</code>, <code>BankedSRAM.scala:97–165</code>, <code>FSA.sv</code></td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan và Đột Phá Split-Half Read 0 Xung Đột</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D và Tổ Chức 4 Bank × 4 SubBank</a></li>
+      <li><a href="#sec3">3. Đặc Tả 165 Cổng Giao Tiếp (2 Full-Read + 8 Narrow-Write)</a></li>
+      <li><a href="#sec4">4. Hàm Ánh Xạ Địa Chỉ {addr[7], addr[0]} và Trọng Tài Đọc/Ghi</a></li>
+      <li><a href="#sec5">5. Cơ Chế Chốt Chỉ Số Bank (bankIdxReg_0/1) Đọc Đồng Bộ 1 Chu Kỳ</a></li>
+      <li><a href="#sec6">6. Luồng Truy Cập Song Song Trong Prefill (Op 11 || Op 12) và DMA</a></li>
+      <li><a href="#sec7">7. Quy Ước Phân Vùng Bộ Nhớ Bắt Buộc Cho Phần Mềm / Sequencer</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan và Đột Phá Split-Half Read 0 Xung Đột</h2>
+    <p><code>ScratchPadSRAM</code> (<code>LPU/hdl/verilog/fsa/ScratchPadSRAM.sv:1–1204</code>, sinh từ <code>BankedSRAM.scala:97–165</code>) là bộ nhớ đệm đầu vào <strong>8 KB (256 hàng × 32 byte/hàng)</strong> cấp dữ liệu đồng thời cho cả hai luồng đầu vào của mảng Systolic 32×32 (<code>Activation A</code> và <code>Shadow Weight W</code>) đồng thời nhận dữ liệu nạp song song từ 8 kênh <code>LoadQueue</code> của bộ <code>DMA</code>.</p>
+    <p>Để đạt đúng <strong>32.0 chu kỳ/<i>K</i>-tile</strong> trong FSA v2, <code>ScratchPadSRAM</code> được cấu hình <code>nFullRead = 2</code> kết hợp chế độ <strong><code>splitHalfRead = true</code></strong>: bit cao nhất <code>addr[7]</code> được ghép cùng bit thấp nhất <code>addr[0]</code> làm chỉ số bank 2-bit <code>{addr[7], addr[0]}</code>, tách tuyệt đối không gian địa chỉ thành Nửa 0 (<code>rows 0..127 → Bank 0, 1</code>) và Nửa 1 (<code>rows 128..255 → Bank 2, 3</code>) giúp hai cổng đọc 256-bit chạy song song với <strong>0 xung đột bank</strong>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D và Tổ Chức 4 Bank × 4 SubBank</h2>
+    <p>Hình 2.1 trình bày sơ đồ kiến trúc 1:1 của <code>ScratchPadSRAM.sv</code> gồm bộ giải mã/trọng tài đọc <code>D1</code>, trọng tài ghi ưu tiên 8 kênh <code>D2</code>, 4 bank × 4 sub-bank (16 khối macro <code>banks_subBanks_sram_mem_0..15</code>, mỗi macro 64-bit) và hai bộ MUX ngõ ra 256-bit điều khiển bởi <code>bankIdxReg_0/1</code>.</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="scratchpad_sram_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-scratchpad-sram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="756" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="252" y="178" width="304" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="586" y="178" width="520" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1136" y="178" width="276" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 288 L 282 288" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 32 380 L 282 380" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 610 L 282 610" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 32 724 L 282 724" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 526 288 L 570 288 L 570 260 L 636 260" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 570 288 L 570 418 L 636 418" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <circle cx="570" cy="288" r="3.6" fill="#0f172a"/>
+    <path d="M 526 380 L 596 380 L 596 582 L 636 582" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 596 582 L 596 740 L 636 740" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <circle cx="596" cy="582" r="3.6" fill="#1d4ed8"/>
+    <path d="M 526 610 L 610 610 L 610 304 L 636 304" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 610 462 L 636 462" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <circle cx="610" cy="462" r="3.6" fill="#0f172a"/>
+    <path d="M 526 724 L 622 724 L 622 626 L 636 626" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 622 724 L 622 784 L 636 784" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <circle cx="622" cy="724" r="3.6" fill="#0f172a"/>
+    <path d="M 1060 280 L 1152 280 L 1152 656 L 1226 656" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1152 344 L 1226 344" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <circle cx="1152" cy="344" r="3.6" fill="#0f172a"/>
+    <path d="M 1060 438 L 1168 438 L 1168 382 L 1226 382" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1168 438 L 1168 694 L 1226 694" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <circle cx="1168" cy="438" r="3.6" fill="#0f172a"/>
+    <path d="M 1060 602 L 1184 602 L 1184 420 L 1226 420" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 1184 602 L 1184 732 L 1226 732" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <circle cx="1184" cy="602" r="3.6" fill="#1d4ed8"/>
+    <path d="M 1060 760 L 1200 760 L 1200 458 L 1226 458" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 1200 760 L 1200 770 L 1226 770" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <circle cx="1200" cy="760" r="3.6" fill="#1d4ed8"/>
+    <path d="M 1206 245 L 1226 245" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1396 245 L 1404 245 L 1404 294 L 1284 294 L 1284 324" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1206 557 L 1226 557" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1396 557 L 1404 557 L 1404 604 L 1284 604 L 1284 636" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1342 400 L 1628 400" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+    <path d="M 1342 712 L 1628 712" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arr-navy)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="510" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1100" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="212" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="D1" data-kind="DEC" data-nin="2" data-box="282,224,244,226" x="282" y="224" width="244" height="226" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="D2" data-kind="DEC" data-nin="2" data-box="282,530,244,272" x="282" y="530" width="244" height="272" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="BK0" data-kind="SRAM" data-nin="2" data-box="636,216,424,128" x="636" y="216" width="424" height="128" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="BK1" data-kind="SRAM" data-nin="2" data-box="636,374,424,128" x="636" y="374" width="424" height="128" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="BK2" data-kind="SRAM" data-nin="2" data-box="636,538,424,128" x="636" y="538" width="424" height="128" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="BK3" data-kind="SRAM" data-nin="2" data-box="636,696,424,128" x="636" y="696" width="424" height="128" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="FFB0" data-kind="FF" data-nin="1" data-box="1226,214,170,62" x="1226" y="214" width="170" height="62" rx="4" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+    <polygon points="1226,256 1236,262 1226,268" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <polygon data-gate="M0" data-kind="MUX" data-nin="4" data-sel="top" data-box="1226,316,116,168" points="1226,316 1342,328 1342,472 1226,484" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="FFB1" data-kind="FF" data-nin="1" data-box="1226,526,170,62" x="1226" y="526" width="170" height="62" rx="4" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+    <polygon points="1226,568 1236,574 1226,580" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <polygon data-gate="M1" data-kind="MUX" data-nin="4" data-sel="top" data-box="1226,628,116,168" points="1226,628 1342,640 1342,784 1226,796" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D ScratchPadSRAM Split-Half 4-Bank x 4-SubBank Architecture (ScratchPadSRAM.sv · BankedSRAM.scala · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Port 1 Weight Shadow Read (fullRead_1: Half 1 -&gt; Bank 2/3, 256b)</text>
+    <text x="534" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Port 0 Activation Read (fullRead_0: Half 0 -&gt; Bank 0/1, 256b) &amp; 8x 64b DMA Writes</text>
+    <text x="1124" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Split-Half Bank Decoder {addr[7], addr[0]} &amp; Priority Arbiters</text>
+    <text x="342" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">ScratchPadSRAM (8 KB)</text>
+    <text x="268" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">BANK DEC &amp; PRIORITY ARB</text>
+    <text x="604" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">4 BANKS x 4 SUBBANKS (16x 64b SRAM)</text>
+    <text x="1154" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">REGISTERED READ MUX</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">READ &amp; DMA WRITE PORTS</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO InputDelayer A / W</text>
+    <text x="404" y="252" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#047857">D1: Split-Half Read Arb</text>
+    <text x="404" y="276" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">bank = {addr[7], addr[0]}</text>
+    <text x="404" y="332" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">FR0: Half 0 (Bank 0,1)</text>
+    <text x="404" y="354" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">FR1: Half 1 (Bank 2,3)</text>
+    <text x="404" y="412" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">FR0 &gt; FR1 -&gt; 0 Conflict!</text>
+    <text x="292" y="292" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">FR0[7:0]</text>
+    <text x="292" y="384" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">FR1[7:0]</text>
+    <text x="516" y="292" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">r_b01</text>
+    <text x="516" y="384" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">r_b23</text>
+    <text x="404" y="558" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#047857">D2: 8x NarrowWrite Arb</text>
+    <text x="404" y="582" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">Fixed Priority 0 &gt; 1 &gt;..&gt; 7</text>
+    <text x="404" y="634" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">bank = {addr[7], addr[0]}</text>
+    <text x="404" y="656" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">sub  = subBankIdx[1:0]</text>
+    <text x="404" y="754" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">NW0 always ready</text>
+    <text x="404" y="776" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">NW1..7 ready out</text>
+    <text x="292" y="614" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">NW0..3</text>
+    <text x="292" y="728" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">NW4..7</text>
+    <text x="516" y="614" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">w_b01</text>
+    <text x="516" y="728" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w_b23</text>
+    <text x="848" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">BK0: Bank 0 (Even, addr[7]=0)</text>
+    <text x="848" y="268" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#334155">4x SubBanks (mem_0..3 · 256b)</text>
+    <text x="848" y="322" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">1R1W Sync BRAM/LUTRAM (1c Read)</text>
+    <text x="646" y="264" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">R0_addr</text>
+    <text x="646" y="308" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">W0_64b</text>
+    <text x="1050" y="284" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">R0_256b</text>
+    <text x="848" y="402" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">BK1: Bank 1 (Odd,  addr[7]=0)</text>
+    <text x="848" y="426" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#334155">4x SubBanks (mem_4..7 · 256b)</text>
+    <text x="848" y="480" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">1R1W Sync BRAM/LUTRAM (1c Read)</text>
+    <text x="646" y="422" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">R0_addr</text>
+    <text x="646" y="466" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">W0_64b</text>
+    <text x="1050" y="442" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">R0_256b</text>
+    <text x="848" y="566" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">BK2: Bank 2 (Even, addr[7]=1)</text>
+    <text x="848" y="590" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#334155">4x SubBanks (mem_8..11 · 256b)</text>
+    <text x="848" y="644" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">1R1W Sync BRAM/LUTRAM (1c Read)</text>
+    <text x="646" y="586" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">R0_addr</text>
+    <text x="646" y="630" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">W0_64b</text>
+    <text x="1050" y="606" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">R0_256b</text>
+    <text x="848" y="724" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">BK3: Bank 3 (Odd,  addr[7]=1)</text>
+    <text x="848" y="748" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#334155">4x SubBanks (mem_12..15 · 256b)</text>
+    <text x="848" y="802" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">1R1W Sync BRAM/LUTRAM (1c Read)</text>
+    <text x="646" y="744" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">R0_addr</text>
+    <text x="646" y="788" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">W0_64b</text>
+    <text x="1050" y="764" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">R0_256b</text>
+    <text x="1311" y="241" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF: bankIdxReg_0</text>
+    <text x="1311" y="261" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">2b {a[7],a[0]}</text>
+    <text x="1286" y="397" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M0</text>
+    <text x="1286" y="414" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">FR0 256b</text>
+    <text x="1234" y="348" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">0</text>
+    <text x="1234" y="386" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">1</text>
+    <text x="1234" y="424" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">2</text>
+    <text x="1234" y="462" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">3</text>
+    <text x="1311" y="553" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF: bankIdxReg_1</text>
+    <text x="1311" y="573" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">2b {a[7],a[0]}</text>
+    <text x="1286" y="709" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M1</text>
+    <text x="1286" y="726" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">FR1 256b</text>
+    <text x="1234" y="660" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">0</text>
+    <text x="1234" y="698" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">1</text>
+    <text x="1234" y="736" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">2</text>
+    <text x="1234" y="774" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">3</text>
+    <text x="204" y="278" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">io_fullRead_0_{v,addr}</text>
+    <text x="204" y="304" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">Port 0: Rows 0..127</text>
+    <text x="204" y="370" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">io_fullRead_1_{v,addr}</text>
+    <text x="204" y="396" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">Port 1: Rows 128..255</text>
+    <text x="204" y="600" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">io_narrowWrite_0..3</text>
+    <text x="204" y="626" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">4x 64b (LoadQ 0..3)</text>
+    <text x="204" y="714" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">io_narrowWrite_4..7</text>
+    <text x="204" y="740" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">4x 64b (LoadQ 4..7)</text>
+    <text x="1456" y="390" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">io_fullRead_0_data[0..31]</text>
+    <text x="1456" y="416" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">256b -&gt; inputDelayer A</text>
+    <text x="1456" y="702" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">io_fullRead_1_data[0..31]</text>
+    <text x="1456" y="728" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">256b -&gt; wInputDelayer W</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D khối ScratchPadSRAM (ScratchPadSRAM.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Tổ chức 16 khối SRAM con bên trong ScratchPadSRAM.sv.</caption>
+        <thead><tr><th>Bank</th><th><code>{addr[7], addr[0]}</code></th><th>Phạm vi hàng</th><th>4 SubBank (mỗi cái 64b = 8 byte)</th><th>Độ rộng hàng</th><th>Vai trò chuẩn FSA v2</th></tr></thead>
+        <tbody>
+          <tr><td><code>Bank 0</code></td><td><code>2'b00</code></td><td>Hàng chẵn <code>0, 2..126</code></td><td><code>mem_0 .. mem_3</code></td><td>256-bit (32 B)</td><td>Nửa 0 — Activation <i>A</i> / <i>K</i> / <i>V</i> (<code>fullRead_0</code>)</td></tr>
+          <tr><td><code>Bank 1</code></td><td><code>2'b01</code></td><td>Hàng lẻ <code>1, 3..127</code></td><td><code>mem_4 .. mem_7</code></td><td>256-bit (32 B)</td><td>Nửa 0 — Activation <i>A</i> / <i>K</i> / <i>V</i> (<code>fullRead_0</code>)</td></tr>
+          <tr><td><code>Bank 2</code></td><td><code>2'b10</code></td><td>Hàng chẵn <code>128..254</code></td><td><code>mem_8 .. mem_11</code></td><td>256-bit (32 B)</td><td>Nửa 1 — Trọng số bóng <i>W</i> / <i>Q</i><sub>1</sub> (<code>fullRead_1</code>)</td></tr>
+          <tr><td><code>Bank 3</code></td><td><code>2'b11</code></td><td>Hàng lẻ <code>129..255</code></td><td><code>mem_12 .. mem_15</code></td><td>256-bit (32 B)</td><td>Nửa 1 — Trọng số bóng <i>W</i> / <i>Q</i><sub>1</sub> (<code>fullRead_1</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Đặc Tả 165 Cổng Giao Tiếp (2 Full-Read + 8 Narrow-Write)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 3.1 — Danh sách các nhóm cổng I/O của ScratchPadSRAM (ScratchPadSRAM.sv:46–215).</caption>
+        <thead><tr><th>Nhóm cổng RTL</th><th>Chiều</th><th>Độ rộng</th><th>Bắt tay <code>ready</code></th><th>Kết nối trong <code>FSA.sv</code></th></tr></thead>
+        <tbody>
+          <tr><td><code>io_fullRead_0_{valid,addr,data_0..31}</code></td><td>In / Out</td><td>1b, 8b, 256b</td><td>Luôn sẵn sàng (ưu tiên 0)</td><td><code>MatrixEngineController → inputDelayer</code> (A)</td></tr>
+          <tr><td><code>io_fullRead_1_{valid,addr,ready,data_0..31}</code></td><td>In / Out</td><td>1b, 8b, 1b, 256b</td><td><code>ready = 0</code> chỉ khi trùng bank với FR0</td><td><code>MatrixEngineController → wInputDelayer</code> (W)</td></tr>
+          <tr><td><code>io_narrowWrite_0..7_{valid,addr,subBankIdx,data_0..7}</code></td><td>Input</td><td>8× (1b+8b+2b+64b)</td><td><code>NW0</code> luôn sẵn sàng; <code>NW1..7</code> có chân <code>ready</code></td><td>Từ 8 kênh <code>DMA.LoadQueue_0..7</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Hàm Ánh Xạ Địa Chỉ {addr[7], addr[0]} và Trọng Tài Đọc/Ghi</h2>
+    <div class="eq-block">
+      bankIdx_FR0 = {io_fullRead_0_addr[7], io_fullRead_0_addr[0]}<br/>
+      bankIdx_FR1 = {io_fullRead_1_addr[7], io_fullRead_1_addr[0]}<br/>
+      readFire_0(b)  = io_fullRead_0_valid &amp; (bankIdx_FR0 == b)<br/>
+      readFire_1(b)  = io_fullRead_1_valid &amp; (bankIdx_FR1 == b) &amp; ~readFire_0(b)<br/>
+      R0_addr(b, s)  = (readFire_0 ? FR0_addr : 8'h0) | (readFire_1 ? FR1_addr : 8'h0)
+    </div>
+    <p>Trên cổng ghi <code>W0</code> (hoàn toàn độc lập với cổng đọc <code>R0</code> nhờ kiến trúc SRAM 1R1W), 8 kênh <code>io_narrowWrite_0..7</code> phân xử bằng bộ mã hóa ưu tiên cố định phẳng (flat prefix-OR priority encoder chỉ 3 tầng LUT6): kênh <i>k</i> ghi thành công vào <code>(bank, subBank)</code> nếu không có kênh <i>j &lt; k</i> nào ghi cùng cặp <code>(bank, subBank)</code> trong cùng chu kỳ.</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Cơ Chế Chốt Chỉ Số Bank (bankIdxReg_0/1) Đọc Đồng Bộ 1 Chu Kỳ</h2>
+    <p>Vì các macro <code>banks_subBanks_sram_mem</code> có độ trễ đọc đồng bộ đúng <strong>1 chu kỳ xung nhịp</strong>, chỉ số bank <code>{addr[7], addr[0]}</code> được chốt vào hai thanh ghi 2-bit <code>bankIdxReg</code> và <code>bankIdxReg_1</code> tại cùng cạnh lên phát lệnh đọc. Ở chu kỳ tiếp theo, <code>M0</code> và <code>M1</code> dùng <code>bankIdxReg / bankIdxReg_1</code> để ghép 4 sub-bank (4 × 64-bit = 32 byte) của đúng bank tương ứng ra <code>io_fullRead_0_data</code> và <code>io_fullRead_1_data</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Luồng Truy Cập Song Song Trong Prefill (Op 11 || Op 12) và DMA</h2>
+    <p>Trong một chu kỳ Prefill GEMM ổn định, <strong>ba tác vụ băng thông tối đa chạy hoàn toàn đồng thời</strong> trên <code>ScratchPadSRAM</code> không hề gây stall nhau: (1) <code>fullRead_0</code> đọc 32 B Activation từ Bank 0/1; (2) <code>fullRead_1</code> đọc 32 B Trọng số bóng từ Bank 2/3; và (3) 8 kênh <code>DMA.LoadQueue</code> ghi tới 64 B/chu kỳ vào vùng đệm đôi khác của cả 4 bank qua cổng <code>W0</code> độc lập (tổng băng thông đồng thời đạt <strong>128 B/chu kỳ = 27.4 GB/s @ 214.29 MHz</strong>).</p>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Quy Ước Phân Vùng Bộ Nhớ Bắt Buộc Cho Phần Mềm / Sequencer</h2>
+    <p>Cả <code>fsa_ktile_sequencer</code> lẫn <code>fsa_attn_sequencer</code> đều tuân thủ nghiêm ngặt bản đồ địa chỉ đôi: Nửa 0 (<code>0x00..0x7F</code>: Ping <code>0..31</code>, Pong <code>32..63</code> cho Activation/<i>K</i>/<i>V</i>) và Nửa 1 (<code>0x80..0xFF</code>: Ping <code>128..159</code>, Pong <code>160..191</code> cho Trọng số <i>W</i> / <i>Q</i><sub>1</sub>). Vi phạm quy ước này (để cả A và W cùng nằm ở <code>addr[7] = 0</code>) sẽ làm <code>io_fullRead_1_ready = 0</code> ở các chu kỳ chẵn/lẻ trùng nhau.</p>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Chỉ tiêu PPA của ScratchPadSRAM trên VCU118 @ 214.29 MHz.</caption>
+        <thead><tr><th>Hạng mục PPA</th><th>Giá trị</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>Dung lượng thực dùng</td><td><strong>8 KB</strong> (256 hàng × 32 byte)</td><td>Tổ chức 4 Bank × 4 SubBank (16 macro 64-bit 1R1W).</td></tr>
+          <tr><td>Tài nguyên nhớ FPGA</td><td>16× RAMB18E2 (hoặc LUTRAM SDP)</td><td>Đọc 1 chu kỳ, ghi độc lập không cản cổng đọc.</td></tr>
+          <tr><td>Băng thông đọc đỉnh</td><td><strong>64 B/chu kỳ</strong> (2 × 256-bit @ 214M = 13.7 GB/s)</td><td>0 xung đột khi <code>splitHalfRead</code> tách <code>addr[7]</code>.</td></tr>
+          <tr><td>Băng thông ghi DMA đỉnh</td><td><strong>64 B/chu kỳ</strong> (8 × 64-bit khi khác sub-bank)</td><td>Đủ sức nạp song song cả Activation + Weight đệm đôi.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

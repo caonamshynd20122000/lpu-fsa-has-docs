@@ -1,0 +1,157 @@
+<svg id="svg-scratchpad-sram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="756" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="252" y="178" width="304" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="586" y="178" width="520" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1136" y="178" width="276" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 288 L 282 288" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 32 380 L 282 380" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 610 L 282 610" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 32 724 L 282 724" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 526 288 L 570 288 L 570 260 L 636 260" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 570 288 L 570 418 L 636 418" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <circle cx="570" cy="288" r="3.6" fill="#0f172a"/>
+    <path d="M 526 380 L 596 380 L 596 582 L 636 582" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 596 582 L 596 740 L 636 740" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <circle cx="596" cy="582" r="3.6" fill="#1d4ed8"/>
+    <path d="M 526 610 L 610 610 L 610 304 L 636 304" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 610 462 L 636 462" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <circle cx="610" cy="462" r="3.6" fill="#0f172a"/>
+    <path d="M 526 724 L 622 724 L 622 626 L 636 626" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 622 724 L 622 784 L 636 784" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <circle cx="622" cy="724" r="3.6" fill="#0f172a"/>
+    <path d="M 1060 280 L 1152 280 L 1152 656 L 1226 656" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1152 344 L 1226 344" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <circle cx="1152" cy="344" r="3.6" fill="#0f172a"/>
+    <path d="M 1060 438 L 1168 438 L 1168 382 L 1226 382" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1168 438 L 1168 694 L 1226 694" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <circle cx="1168" cy="438" r="3.6" fill="#0f172a"/>
+    <path d="M 1060 602 L 1184 602 L 1184 420 L 1226 420" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 1184 602 L 1184 732 L 1226 732" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <circle cx="1184" cy="602" r="3.6" fill="#1d4ed8"/>
+    <path d="M 1060 760 L 1200 760 L 1200 458 L 1226 458" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 1200 760 L 1200 770 L 1226 770" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <circle cx="1200" cy="760" r="3.6" fill="#1d4ed8"/>
+    <path d="M 1206 245 L 1226 245" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1396 245 L 1404 245 L 1404 294 L 1284 294 L 1284 324" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1206 557 L 1226 557" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1396 557 L 1404 557 L 1404 604 L 1284 604 L 1284 636" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1342 400 L 1628 400" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+    <path d="M 1342 712 L 1628 712" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arr-navy)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="510" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1100" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="212" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="D1" data-kind="DEC" data-nin="2" data-box="282,224,244,226" x="282" y="224" width="244" height="226" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="D2" data-kind="DEC" data-nin="2" data-box="282,530,244,272" x="282" y="530" width="244" height="272" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="BK0" data-kind="SRAM" data-nin="2" data-box="636,216,424,128" x="636" y="216" width="424" height="128" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="BK1" data-kind="SRAM" data-nin="2" data-box="636,374,424,128" x="636" y="374" width="424" height="128" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="BK2" data-kind="SRAM" data-nin="2" data-box="636,538,424,128" x="636" y="538" width="424" height="128" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="BK3" data-kind="SRAM" data-nin="2" data-box="636,696,424,128" x="636" y="696" width="424" height="128" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="FFB0" data-kind="FF" data-nin="1" data-box="1226,214,170,62" x="1226" y="214" width="170" height="62" rx="4" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+    <polygon points="1226,256 1236,262 1226,268" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <polygon data-gate="M0" data-kind="MUX" data-nin="4" data-sel="top" data-box="1226,316,116,168" points="1226,316 1342,328 1342,472 1226,484" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="FFB1" data-kind="FF" data-nin="1" data-box="1226,526,170,62" x="1226" y="526" width="170" height="62" rx="4" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+    <polygon points="1226,568 1236,574 1226,580" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <polygon data-gate="M1" data-kind="MUX" data-nin="4" data-sel="top" data-box="1226,628,116,168" points="1226,628 1342,640 1342,784 1226,796" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D ScratchPadSRAM Split-Half 4-Bank x 4-SubBank Architecture (ScratchPadSRAM.sv · BankedSRAM.scala · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Port 1 Weight Shadow Read (fullRead_1: Half 1 -&gt; Bank 2/3, 256b)</text>
+    <text x="534" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Port 0 Activation Read (fullRead_0: Half 0 -&gt; Bank 0/1, 256b) &amp; 8x 64b DMA Writes</text>
+    <text x="1124" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Split-Half Bank Decoder {addr[7], addr[0]} &amp; Priority Arbiters</text>
+    <text x="342" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">ScratchPadSRAM (8 KB)</text>
+    <text x="268" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">BANK DEC &amp; PRIORITY ARB</text>
+    <text x="604" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">4 BANKS x 4 SUBBANKS (16x 64b SRAM)</text>
+    <text x="1154" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">REGISTERED READ MUX</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">READ &amp; DMA WRITE PORTS</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO InputDelayer A / W</text>
+    <text x="404" y="252" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#047857">D1: Split-Half Read Arb</text>
+    <text x="404" y="276" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">bank = {addr[7], addr[0]}</text>
+    <text x="404" y="332" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">FR0: Half 0 (Bank 0,1)</text>
+    <text x="404" y="354" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">FR1: Half 1 (Bank 2,3)</text>
+    <text x="404" y="412" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">FR0 &gt; FR1 -&gt; 0 Conflict!</text>
+    <text x="292" y="292" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">FR0[7:0]</text>
+    <text x="292" y="384" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">FR1[7:0]</text>
+    <text x="516" y="292" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">r_b01</text>
+    <text x="516" y="384" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">r_b23</text>
+    <text x="404" y="558" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#047857">D2: 8x NarrowWrite Arb</text>
+    <text x="404" y="582" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">Fixed Priority 0 &gt; 1 &gt;..&gt; 7</text>
+    <text x="404" y="634" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">bank = {addr[7], addr[0]}</text>
+    <text x="404" y="656" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">sub  = subBankIdx[1:0]</text>
+    <text x="404" y="754" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">NW0 always ready</text>
+    <text x="404" y="776" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">NW1..7 ready out</text>
+    <text x="292" y="614" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">NW0..3</text>
+    <text x="292" y="728" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">NW4..7</text>
+    <text x="516" y="614" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">w_b01</text>
+    <text x="516" y="728" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w_b23</text>
+    <text x="848" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">BK0: Bank 0 (Even, addr[7]=0)</text>
+    <text x="848" y="268" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#334155">4x SubBanks (mem_0..3 · 256b)</text>
+    <text x="848" y="322" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">1R1W Sync BRAM/LUTRAM (1c Read)</text>
+    <text x="646" y="264" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">R0_addr</text>
+    <text x="646" y="308" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">W0_64b</text>
+    <text x="1050" y="284" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">R0_256b</text>
+    <text x="848" y="402" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">BK1: Bank 1 (Odd,  addr[7]=0)</text>
+    <text x="848" y="426" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#334155">4x SubBanks (mem_4..7 · 256b)</text>
+    <text x="848" y="480" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">1R1W Sync BRAM/LUTRAM (1c Read)</text>
+    <text x="646" y="422" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">R0_addr</text>
+    <text x="646" y="466" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">W0_64b</text>
+    <text x="1050" y="442" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">R0_256b</text>
+    <text x="848" y="566" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">BK2: Bank 2 (Even, addr[7]=1)</text>
+    <text x="848" y="590" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#334155">4x SubBanks (mem_8..11 · 256b)</text>
+    <text x="848" y="644" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">1R1W Sync BRAM/LUTRAM (1c Read)</text>
+    <text x="646" y="586" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">R0_addr</text>
+    <text x="646" y="630" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">W0_64b</text>
+    <text x="1050" y="606" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">R0_256b</text>
+    <text x="848" y="724" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">BK3: Bank 3 (Odd,  addr[7]=1)</text>
+    <text x="848" y="748" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#334155">4x SubBanks (mem_12..15 · 256b)</text>
+    <text x="848" y="802" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">1R1W Sync BRAM/LUTRAM (1c Read)</text>
+    <text x="646" y="744" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">R0_addr</text>
+    <text x="646" y="788" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">W0_64b</text>
+    <text x="1050" y="764" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">R0_256b</text>
+    <text x="1311" y="241" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF: bankIdxReg_0</text>
+    <text x="1311" y="261" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">2b {a[7],a[0]}</text>
+    <text x="1286" y="397" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M0</text>
+    <text x="1286" y="414" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">FR0 256b</text>
+    <text x="1234" y="348" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">0</text>
+    <text x="1234" y="386" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">1</text>
+    <text x="1234" y="424" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">2</text>
+    <text x="1234" y="462" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">3</text>
+    <text x="1311" y="553" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF: bankIdxReg_1</text>
+    <text x="1311" y="573" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">2b {a[7],a[0]}</text>
+    <text x="1286" y="709" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M1</text>
+    <text x="1286" y="726" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">FR1 256b</text>
+    <text x="1234" y="660" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">0</text>
+    <text x="1234" y="698" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">1</text>
+    <text x="1234" y="736" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">2</text>
+    <text x="1234" y="774" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">3</text>
+    <text x="204" y="278" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">io_fullRead_0_{v,addr}</text>
+    <text x="204" y="304" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">Port 0: Rows 0..127</text>
+    <text x="204" y="370" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">io_fullRead_1_{v,addr}</text>
+    <text x="204" y="396" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">Port 1: Rows 128..255</text>
+    <text x="204" y="600" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">io_narrowWrite_0..3</text>
+    <text x="204" y="626" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">4x 64b (LoadQ 0..3)</text>
+    <text x="204" y="714" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">io_narrowWrite_4..7</text>
+    <text x="204" y="740" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">4x 64b (LoadQ 4..7)</text>
+    <text x="1456" y="390" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">io_fullRead_0_data[0..31]</text>
+    <text x="1456" y="416" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">256b -&gt; inputDelayer A</text>
+    <text x="1456" y="702" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">io_fullRead_1_data[0..31]</text>
+    <text x="1456" y="728" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">256b -&gt; wInputDelayer W</text>
+  </g>
+</svg>

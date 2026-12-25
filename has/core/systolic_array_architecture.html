@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SystolicArray — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-SA-030</span>
+    <span class="tb-title">SystolicArray — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="systolic_array_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Mảng Systolic Lưỡng Hướng 32×32 (SystolicArray) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả lưới tính toán 1,024 PE + 32 CMP đỉnh mảng, mạng thanh ghi đường ống không reset pipe_no_reset và đồng bộ 2 tốc độ truyền ngang.</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-SA-030</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (214.29 MHz)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>SystolicArray</code> (1,024× <code>PE</code> + 32× <code>CMP..CMP_31</code>)</td>
+        <th>Khối cha / Số lượng</th><td><code>FSA</code> (1 thực thể lõi trung tâm)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/hdl/verilog/fsa/SystolicArray.sv</code>, <code>SystolicArray.scala</code>, <code>PE.sv</code>, <code>CMP.sv</code></td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan Lưới Hai Chiều 32 × 32 (1,024 PE + 32 CMP)</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D và Hệ Thống Đường Ống Liên PE</a></li>
+      <li><a href="#sec3">3. Đặc Tả 582 Cổng Biên Bốn Hướng</a></li>
+      <li><a href="#sec4">4. Cơ Chế pipe_no_reset và Ngân Sách Thanh Ghi Toàn Lưới</a></li>
+      <li><a href="#sec5">5. Hai Tốc Độ Truyền Ngang (1 cyc/cột vs 2 cyc/cột) và Tích Lũy 2 Chiều</a></li>
+      <li><a href="#sec6">6. Luồng Dữ Liệu Trên Lưới Trong GEMM, Decode và FlashAttention-2</a></li>
+      <li><a href="#sec7">7. Định Nghĩa Phân Cấp Chisel (Definition / Instance) và Sàn Chip</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan Lưới Hai Chiều 32 × 32 (1,024 PE + 32 CMP)</h2>
+    <p><code>SystolicArray</code> (<code>LPU/hdl/verilog/fsa/SystolicArray.sv</code>, 127,706 dòng RTL, sinh từ <code>SystolicArray.scala:9–105</code>) là trái tim tính toán của lõi tăng tốc <code>AXI4FSA</code>. Mô-đun khởi tạo đồng thời một lưới phẳng 2D gồm <strong>1,024 phần tử xử lý <code>PE[r, c]</code></strong> (32 hàng × 32 cột) và một dãy đỉnh mảng gồm <strong>32 đơn vị so sánh <code>CMP .. CMP_31</code></strong>, liên kết với nhau bằng mạng thanh ghi đường ống không reset (<code>pipe_no_reset</code>) trên mọi cạnh ngang và cạnh dọc.</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D và Hệ Thống Đường Ống Liên PE</h2>
+    <p>Hình 2.1 trình bày cấu trúc tô-pô lưới 32×32 của <code>SystolicArray.sv</code> với đại diện các góc lưới (<code>PE[0,0]..PE[0,31]</code>, <code>PE[31,0]..PE[31,31]</code>, <code>CMP..CMP_31</code>) và toàn bộ tầng thanh ghi đường ống 1 chu kỳ <code>Pipe 1c</code> nối giữa hai cột/hàng kế tiếp.</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="systolic_array_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-systolic-array" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="756" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="256" y="178" width="1148" height="134" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="256" y="336" width="1148" height="526" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 240 L 336 240" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 534 240 L 574 240" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 672 240 L 712 240" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 910 240 L 950 240" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 1048 240 L 1116 240" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 534 274 L 552 274 L 552 368 L 318 368 L 318 492 L 336 492" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 302 300 L 302 274 L 336 274" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 910 274 L 928 274 L 928 368 L 694 368 L 694 492 L 712 492" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 678 300 L 678 274 L 712 274" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1334 274 L 1352 274 L 1352 368 L 1098 368 L 1098 492 L 1116 492" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1082 300 L 1082 274 L 1116 274" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 32 426 L 336 426" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 460 L 336 460" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 32 516 L 336 516" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 680 L 336 680" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 714 L 336 714" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 32 770 L 336 770" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 554 426 L 584 426" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 680 426 L 712 426" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 930 426 L 960 426" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 1072 426 L 1116 426" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 554 460 L 584 460" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 680 460 L 712 460" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 930 460 L 960 460" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1072 460 L 1116 460" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 554 516 L 568 516 L 568 504 L 584 504" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 680 504 L 694 504 L 694 516 L 712 516" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 930 516 L 944 516 L 944 504 L 960 504" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1072 504 L 1086 504 L 1086 516 L 1116 516" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 554 680 L 584 680" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 680 680 L 712 680" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 930 680 L 960 680" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 1072 680 L 1116 680" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <path d="M 554 714 L 584 714" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 680 714 L 712 714" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 930 714 L 960 714" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1072 714 L 1116 714" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 554 770 L 568 770 L 568 758 L 584 758" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 680 758 L 694 758 L 694 770 L 712 770" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 930 770 L 944 770 L 944 758 L 960 758" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1072 758 L 1086 758 L 1086 770 L 1116 770" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 554 492 L 568 492 L 568 542 L 370 542 L 370 590 L 386 590" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 514 590 L 530 590 L 530 636 L 318 636 L 318 746 L 336 746" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 930 492 L 944 492 L 944 542 L 746 542 L 746 590 L 762 590" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 890 590 L 906 590 L 906 636 L 694 636 L 694 746 L 712 746" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1334 492 L 1348 492 L 1348 542 L 1150 542 L 1150 590 L 1166 590" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1294 590 L 1310 590 L 1310 636 L 1098 636 L 1098 746 L 1116 746" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1334 426 L 1382 426" fill="none" stroke="#1d4ed8" stroke-width="1.6"/>
+    <path d="M 1334 460 L 1382 460" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+    <path d="M 1334 680 L 1382 680" fill="none" stroke="#1d4ed8" stroke-width="1.6"/>
+    <path d="M 1334 714 L 1382 714" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+    <path d="M 32 824 L 318 824 L 318 746" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 554 746 L 568 746 L 568 824 L 1628 824" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 930 746 L 944 746 L 944 824" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 1334 746 L 1358 746 L 1358 824" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <circle cx="944" cy="824" r="3.6" fill="#0f172a"/>
+    <circle cx="1358" cy="824" r="3.6" fill="#0f172a"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="550" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1070" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="212" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="C0" data-kind="CMP" data-nin="2" data-box="336,214,198,76" x="336" y="214" width="198" height="76" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="PC0" data-kind="FF" data-nin="1" data-box="574,216,98,54" x="574" y="216" width="98" height="54" rx="4" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+    <polygon points="574,250 584,256 574,262" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="C1" data-kind="CMP" data-nin="2" data-box="712,214,198,76" x="712" y="214" width="198" height="76" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="PC1" data-kind="FF" data-nin="1" data-box="950,216,98,54" x="950" y="216" width="98" height="54" rx="4" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+    <polygon points="950,250 960,256 950,262" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="C31" data-kind="CMP" data-nin="2" data-box="1116,214,218,76" x="1116" y="214" width="218" height="76" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="P00" data-kind="ALU" data-nin="4" data-box="336,396,218,134" x="336" y="396" width="218" height="134" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="P01" data-kind="ALU" data-nin="4" data-box="712,396,218,134" x="712" y="396" width="218" height="134" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="P0N" data-kind="ALU" data-nin="4" data-box="1116,396,218,134" x="1116" y="396" width="218" height="134" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="PN0" data-kind="ALU" data-nin="4" data-box="336,650,218,134" x="336" y="650" width="218" height="134" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="PN1" data-kind="ALU" data-nin="4" data-box="712,650,218,134" x="712" y="650" width="218" height="134" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="PNN" data-kind="ALU" data-nin="4" data-box="1116,650,218,134" x="1116" y="650" width="218" height="134" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="PH0" data-kind="FF" data-nin="3" data-box="584,412,96,108" x="584" y="412" width="96" height="108" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+    <polygon points="584,500 594,506 584,512" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <rect data-gate="PH1" data-kind="FF" data-nin="3" data-box="960,412,112,108" x="960" y="412" width="112" height="108" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+    <polygon points="960,500 970,506 960,512" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <rect data-gate="PH2" data-kind="FF" data-nin="3" data-box="584,666,96,108" x="584" y="666" width="96" height="108" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+    <polygon points="584,754 594,760 584,766" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <rect data-gate="PH3" data-kind="FF" data-nin="3" data-box="960,666,112,108" x="960" y="666" width="112" height="108" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+    <polygon points="960,754 970,760 960,766" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <rect data-gate="PV0" data-kind="FF" data-nin="1" data-box="386,558,128,64" x="386" y="558" width="128" height="64" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+    <polygon points="386,602 396,608 386,614" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="PV1" data-kind="FF" data-nin="1" data-box="762,558,128,64" x="762" y="558" width="128" height="64" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+    <polygon points="762,602 772,608 762,614" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="PVN" data-kind="FF" data-nin="1" data-box="1166,558,128,64" x="1166" y="558" width="128" height="64" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+    <polygon points="1166,602 1176,608 1166,614" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D SystolicArray 32x32 Grid Architecture (1,024x PE + 32x CMP + pipe_no_reset · SystolicArray.sv · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Shadow Weight Bus io_w_data[0..31] (8b · 2 cyc/col via PE FF1 + Pipe)</text>
+    <text x="574" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Activation io_pe_data (8b · 1c/col) &amp; Bidirectional Vertical 32b (↓/↑)</text>
+    <text x="1094" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Row PECtrl[0..31] (14b · 1c/col) &amp; Top CMPCtrl Daisy-Chain (13b · 1c/col)</text>
+    <text x="342" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">SystolicArray (32x32)</text>
+    <text x="272" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">TOP ROW-MAX COMPARATOR ARRAY (CMP .. CMP_31 · 32 UNITS)</text>
+    <text x="568" y="358" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">32x32 PE MESH (1,024 PE · pipe_no_reset)</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">LEFT BOUNDARY (Delayers / Ctrl)</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">BOTTOM / OUTPUT</text>
+    <text x="435" y="240" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">CMP [col 0]</text>
+    <text x="435" y="260" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">oldMax/newMax</text>
+    <text x="435" y="278" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">c=0: |cnt</text>
+    <text x="346" y="244" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">ctrl</text>
+    <text x="346" y="278" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d_in</text>
+    <text x="524" y="244" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">c_o</text>
+    <text x="524" y="278" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d_o</text>
+    <text x="623" y="239" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">Pipe 1c</text>
+    <text x="623" y="259" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">CMPCtrl</text>
+    <text x="811" y="240" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">CMP_1 [col 1]</text>
+    <text x="811" y="260" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">oldMax/newMax</text>
+    <text x="811" y="278" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">c=1: cnt&gt;1</text>
+    <text x="722" y="244" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">ctrl</text>
+    <text x="722" y="278" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d_in</text>
+    <text x="900" y="244" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">c_o</text>
+    <text x="900" y="278" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d_o</text>
+    <text x="999" y="239" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">Pipe 1c</text>
+    <text x="999" y="259" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">...x31</text>
+    <text x="1225" y="240" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">CMP_31 [col 31]</text>
+    <text x="1225" y="260" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">oldMax/newMax</text>
+    <text x="1225" y="278" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">c=31: cnt&gt;31</text>
+    <text x="1126" y="244" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">ctrl</text>
+    <text x="1126" y="278" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d_in</text>
+    <text x="1324" y="278" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d_o</text>
+    <text x="445" y="424" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">PE [0, 0]</text>
+    <text x="445" y="448" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">FF1(Shd) + FF2(W)</text>
+    <text x="445" y="470" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">DSP48E2 MAC/EXP2</text>
+    <text x="445" y="514" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">u/d 32b Bidir</text>
+    <text x="346" y="430" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w</text>
+    <text x="346" y="464" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">l</text>
+    <text x="346" y="496" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">u/d</text>
+    <text x="346" y="520" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">ctrl</text>
+    <text x="544" y="430" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w_o</text>
+    <text x="544" y="464" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">r_o</text>
+    <text x="544" y="496" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d/u</text>
+    <text x="544" y="520" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">c_o</text>
+    <text x="821" y="424" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">PE [0, 1]</text>
+    <text x="821" y="448" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">FF1(Shd) + FF2(W)</text>
+    <text x="821" y="470" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">DSP48E2 MAC/EXP2</text>
+    <text x="821" y="514" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">u/d 32b Bidir</text>
+    <text x="722" y="430" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w</text>
+    <text x="722" y="464" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">l</text>
+    <text x="722" y="496" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">u/d</text>
+    <text x="722" y="520" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">ctrl</text>
+    <text x="920" y="430" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w_o</text>
+    <text x="920" y="464" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">r_o</text>
+    <text x="920" y="496" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d/u</text>
+    <text x="920" y="520" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">c_o</text>
+    <text x="1225" y="424" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">PE [0, 31]</text>
+    <text x="1225" y="448" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">FF1(Shd) + FF2(W)</text>
+    <text x="1225" y="470" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">DSP48E2 MAC/EXP2</text>
+    <text x="1225" y="514" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">u/d 32b Bidir</text>
+    <text x="1126" y="430" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w</text>
+    <text x="1126" y="464" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">l</text>
+    <text x="1126" y="496" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">u/d</text>
+    <text x="1126" y="520" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">ctrl</text>
+    <text x="1324" y="430" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w_o</text>
+    <text x="1324" y="464" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">r_o</text>
+    <text x="1324" y="496" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d/u</text>
+    <text x="1324" y="520" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">c_o</text>
+    <text x="445" y="678" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">PE [31, 0]</text>
+    <text x="445" y="702" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">FF1(Shd) + FF2(W)</text>
+    <text x="445" y="724" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">DSP48E2 MAC/EXP2</text>
+    <text x="445" y="768" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">u/d 32b Bidir</text>
+    <text x="346" y="684" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w</text>
+    <text x="346" y="718" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">l</text>
+    <text x="346" y="750" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">u/d</text>
+    <text x="346" y="774" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">ctrl</text>
+    <text x="544" y="684" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w_o</text>
+    <text x="544" y="718" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">r_o</text>
+    <text x="544" y="750" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d/u</text>
+    <text x="544" y="774" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">c_o</text>
+    <text x="821" y="678" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">PE [31, 1]</text>
+    <text x="821" y="702" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">FF1(Shd) + FF2(W)</text>
+    <text x="821" y="724" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">DSP48E2 MAC/EXP2</text>
+    <text x="821" y="768" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">u/d 32b Bidir</text>
+    <text x="722" y="684" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w</text>
+    <text x="722" y="718" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">l</text>
+    <text x="722" y="750" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">u/d</text>
+    <text x="722" y="774" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">ctrl</text>
+    <text x="920" y="684" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w_o</text>
+    <text x="920" y="718" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">r_o</text>
+    <text x="920" y="750" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d/u</text>
+    <text x="920" y="774" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">c_o</text>
+    <text x="1225" y="678" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">PE [31, 31]</text>
+    <text x="1225" y="702" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">FF1(Shd) + FF2(W)</text>
+    <text x="1225" y="724" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">DSP48E2 MAC/EXP2</text>
+    <text x="1225" y="768" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">u/d 32b Bidir</text>
+    <text x="1126" y="684" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w</text>
+    <text x="1126" y="718" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">l</text>
+    <text x="1126" y="750" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">u/d</text>
+    <text x="1126" y="774" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">ctrl</text>
+    <text x="1324" y="684" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w_o</text>
+    <text x="1324" y="718" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">r_o</text>
+    <text x="1324" y="750" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d/u</text>
+    <text x="1324" y="774" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">c_o</text>
+    <text x="632" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#334155">Pipe 1c</text>
+    <text x="632" y="458" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">W(8)+A(8)</text>
+    <text x="632" y="478" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">+Ctrl(14)</text>
+    <text x="1016" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#334155">Pipes x30</text>
+    <text x="1016" y="458" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">Cols 2..30</text>
+    <text x="1016" y="478" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">no_reset</text>
+    <text x="632" y="692" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#334155">Pipe 1c</text>
+    <text x="632" y="712" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">W(8)+A(8)</text>
+    <text x="632" y="732" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">+Ctrl(14)</text>
+    <text x="1016" y="692" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#334155">Pipes x30</text>
+    <text x="1016" y="712" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">Cols 2..30</text>
+    <text x="1016" y="732" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">no_reset</text>
+    <text x="450" y="586" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">Pipe V (x31)</text>
+    <text x="450" y="606" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">u↓ / d↑ 32b</text>
+    <text x="826" y="586" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">Pipe V (x31)</text>
+    <text x="826" y="606" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">u↓ / d↑ 32b</text>
+    <text x="1230" y="586" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">Pipe V (x31)</text>
+    <text x="1230" y="606" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">u↓ / d↑ 32b</text>
+    <text x="204" y="230" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">io_cmp_ctrl_* (13b)</text>
+    <text x="204" y="416" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">io_w_data_0[7:0]</text>
+    <text x="204" y="450" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_pe_data_0[7:0]</text>
+    <text x="204" y="506" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">io_pe_ctrl_0 (14b)</text>
+    <text x="204" y="670" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">io_w_data_31[7:0]</text>
+    <text x="204" y="704" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_pe_data_31[7:0]</text>
+    <text x="204" y="760" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">io_pe_ctrl_31 (14b)</text>
+    <text x="204" y="814" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">io_bottom_data_0..31</text>
+    <text x="204" y="838" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">32x32b AccRAM ↑ (S0)</text>
+    <text x="1456" y="814" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">io_acc_out_0..31_bits</text>
+    <text x="1456" y="838" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">32x32b ↓ OutputDelayer</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D lưới SystolicArray 32×32 (SystolicArray.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Ánh xạ các phần tử lặp lại trong SystolicArray.sv.</caption>
+        <thead><tr><th>Khối</th><th>Thực thể RTL</th><th>Số lượng</th><th>Vai trò trong lưới 2D</th></tr></thead>
+        <tbody>
+          <tr><td><code>CMP..CMP_31</code></td><td><code>CMP</code>, <code>CMP_1</code>..<code>CMP_31</code></td><td>32</td><td>Dãy so sánh đỉnh hàng <code>r=0</code>: che mặt nạ nhân quả theo cột <code>c</code>, cập nhật <code>oldMax/newMax</code>, bơm <code>0 / −max / old−new</code>.</td></tr>
+          <tr><td><code>PE[r, c]</code></td><td><code>PE pe_0_0 .. pe_31_31</code></td><td>1,024</td><td>Khối MAC INT8×INT8→INT32 + đệm bóng <code>FF1</code> + Softmax <code>EXP2</code> 1 chu kỳ.</td></tr>
+          <tr><td><code>Pipe H</code></td><td><code>pipe_no_reset</code> ngang</td><td>32 × 31 = 992 cạnh</td><td>Trễ 1 chu kỳ giữa cột <code>c</code> và <code>c+1</code> cho <code>l_input</code> (8b), <code>w_input</code> (8b) và <code>PECtrl</code> (14b) + 31 cạnh <code>CMPCtrl</code> (13b).</td></tr>
+          <tr><td><code>Pipe V</code></td><td><code>pipe_no_reset</code> dọc</td><td>31 × 32 × 2 = 1,984 cạnh</td><td>Trễ 1 chu kỳ giữa hàng <code>r</code> và <code>r+1</code> cho cả chiều xuống <code>u→d</code> (32b) và chiều lên <code>d→u</code> (32b) + giao tiếp <code>CMP ↔ Row 0</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Đặc Tả 582 Cổng Biên Bốn Hướng</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 3.1 — Tổng hợp 582 cổng biên của SystolicArray (SystolicArray.sv:46–630).</caption>
+        <thead><tr><th>Cạnh biên</th><th>Nhóm cổng RTL</th><th>Số lượng × Rộng</th><th>Kết nối ngoài trong <code>FSA.sv</code></th></tr></thead>
+        <tbody>
+          <tr><td>Toàn cục</td><td><code>clock, reset</code></td><td>2 × 1b</td><td><code>clock</code> vào toàn lưới; <code>reset</code> chỉ cấp cho 32 khối <code>CMP</code> (PE &amp; Pipe không có reset!).</td></tr>
+          <tr><td>Đỉnh (Top)</td><td><code>io_cmp_ctrl_{valid,cmd,causal,causalCounter}</code></td><td>4 cổng (13b)</td><td>Từ <code>cmpCtrlD1</code> vào <code>CMP[0]</code>, sau đó truyền ngang 1 cyc/cột tới <code>CMP[31]</code>.</td></tr>
+          <tr><td>Trái (Left)</td><td><code>io_pe_ctrl_0..31_*</code></td><td>32 × 14b (448 cổng)</td><td>Từ <code>peCtrlD1</code> (căn chỉnh +1c từ <code>MatrixEngineController</code>) vào cột 0 mỗi hàng.</td></tr>
+          <tr><td>Trái (Left)</td><td><code>io_pe_data_0..31[7:0]</code></td><td>32 × 8b</td><td>Từ <code>inputDelayer</code> (Activation <i>A</i> / <i>K</i> / <i>V</i> / <code>AttentionScale</code> / <code>ONE</code>).</td></tr>
+          <tr><td>Trái (Left)</td><td><code>io_w_data_0..31[7:0]</code></td><td>32 × 8b</td><td>Từ <code>wInputDelayer</code> (luồng trọng số bóng <i>W</i>[<i>k</i>+1] / <i>Q</i><sub>1</sub> độc lập).</td></tr>
+          <tr><td>Đáy (Bottom In)</td><td><code>io_bottom_data_0..31[31:0]</code></td><td>32 × 32b</td><td>Đọc nửa điểm <i>S</i><sub>0</sub> từ <code>AccRAM</code> đẩy ngược chiều lên vào hàng <code>r=31</code> trong <code>Op 13 / 15</code>.</td></tr>
+          <tr><td>Đáy (Bottom Out)</td><td><code>io_acc_out_0..31_bits[31:0]</code></td><td>32 × 32b</td><td>Xuất kết quả chiều xuống hàng <code>r=31</code> sang <code>OutputDelayer</code> (bị lệch <code>+c</code> chu kỳ).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Cơ Chế pipe_no_reset và Ngân Sách Thanh Ghi Toàn Lưới</h2>
+    <p>Trong FSA v2 Stage 1, toàn bộ thanh ghi đường ống giữa các PE (<code>SystolicArray.scala:47–74</code>) được chuyển sang dùng thanh ghi không reset (<code>RegNext</code> thuần, không có <code>reset</code>) — gọi là <code>pipe_no_reset</code>. Loại bỏ mạng phân phối fanout <code>reset</code> khổng lồ (~100,000 FF) giúp giảm mạnh tắc nghẽn routing trên XCVU9P và cải thiện WNS gần +0.6 ns. Tổng ngân sách FF cho mạng đường ống liên PE gồm: <code>98 FF / PE × 1,024 ≈ 100,352 FF</code> (cộng <code>62 FF nội / PE × 1,024 = 63,488 FF</code> và <code>2,176 FF</code> của 32 <code>CMP</code> → tổng lưới <strong>~166,016 FF</strong>).</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Hai Tốc Độ Truyền Ngang (1 cyc/cột vs 2 cyc/cột) và Tích Lũy 2 Chiều</h2>
+    <p>Lưới <code>SystolicArray</code> thiết lập đồng thời hai hằng số lan truyền ngang xác định: đường Activation (<code>io_pe_data</code>) và đường điều khiển (<code>io_pe_ctrl</code>) chỉ đi qua 1 <code>Pipe(1c)</code> ngoài PE (vận tốc <strong>1 cyc/cột</strong>), trong khi đường trọng số bóng (<code>io_w_data</code>) đi qua cả <code>PE.FF1 (1c)</code> lẫn <code>Pipe(1c)</code> ngoài PE (vận tốc <strong>2 cyc/cột</strong>). Theo chiều dọc, hai kênh 32-bit <code>u→d</code> và <code>d→u</code> chạy hoàn toàn song song ở tốc độ <strong>1 cyc/hàng</strong>, hỗ trợ đảo chiều tức thời giữa GEMM/Value (chiều xuống) và Attention Score (chiều lên).</p>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Luồng Dữ Liệu Trên Lưới Trong GEMM, Decode và FlashAttention-2</h2>
+    <ul>
+      <li><strong>Prefill GEMM (<code>Op 11 || Op 12</code>):</strong> Luồng <code>io_w_data</code> dịch nghiêng <i>W</i>[<i>k</i>+1] ở tốc độ 2 cyc/cột song song hoàn toàn với luồng <code>io_pe_data</code> tính <i>A</i>[<i>k</i>]×<i>W</i>[<i>k</i>] ở tốc độ 1 cyc/cột → 100% 1,024 PE làm việc liên tục ở <strong>32.0 cyc/<i>K</i>-tile</strong>.</li>
+      <li><strong>Attention Score <i>d</i><sub>head</sub> = 64 (<code>Op 6 → Op 13 / Op 15</code>):</strong> Lượt 1 đẩy tổng chiều lên chạm <code>CMP</code> rồi dội xuống lưu <i>S</i><sub>0</sub> vào <code>AccRAM</code>. Lượt 2 nạp ngược <i>S</i><sub>0</sub> qua <code>io_bottom_data_0..31</code> vào hàng 31 đồng thời tráo bóng <i>Q</i><sub>1</sub> để cộng hoàn thiện <i>S</i> = <i>S</i><sub>0</sub> + <i>Q</i><sub>1</sub>·<i>K</i><sub>1</sub><sup>T</sup> rồi chạy Softmax tại chỗ 4 chu kỳ ngay trên 1,024 PE.</li>
+    </ul>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Định Nghĩa Phân Cấp Chisel (Definition / Instance) và Sàn Chip</h2>
+    <p>Trong <code>SystolicArray.scala:35–36</code>, Chisel sử dụng <code>Definition(new PE(ev))</code> và <code>Instance(peDef)</code> để đảm bảo 1,024 thực thể PE chia sẻ duy nhất một file định nghĩa <code>PE.sv</code> thay vì nhân bản 1,024 file Verilog riêng lẻ — giữ cấu trúc phân cấp sạch cho cả Verilator lẫn Vivado placement (chỉ có <code>CMP..CMP_31</code> tách 32 file do hằng số chỉ số cột mặt nạ nhân quả <code>c</code> khác nhau).</p>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Tài nguyên và hiệu năng toàn lưới SystolicArray 32 × 32 trên VCU118.</caption>
+        <thead><tr><th>Chỉ tiêu PPA</th><th>Giá trị đo thực tế (214.29 MHz)</th><th>Tỉ lệ trên XCVU9P</th></tr></thead>
+        <tbody>
+          <tr><td>DSP48E2</td><td><strong>1,024 DSP48E2</strong> (1 DSP / PE)</td><td>15.0% (6,840 tổng)</td></tr>
+          <tr><td>Flip-Flop</td><td>~166,016 FF (PE nội + <code>pipe_no_reset</code> + 32 CMP)</td><td>7.0% (2,364,480 tổng)</td></tr>
+          <tr><td>LUT6</td><td>~82,000 LUT6 (1,024× EXP_ADD/EXP2 + 32× CMP)</td><td>6.9% (1,182,240 tổng)</td></tr>
+          <tr><td>Thông lượng đỉnh</td><td><strong>438.3 GOPS INT8</strong> (2,048 OPS/chu kỳ)</td><td>~95% hiệu suất duy trì khi Prefill</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

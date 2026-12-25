@@ -1,0 +1,146 @@
+<svg id="svg-matrix-control-fsm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="756" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="252" y="178" width="354" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="636" y="178" width="366" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1032" y="178" width="380" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 300 L 286 300" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 454 L 286 454" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 704 L 286 704" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 572 300 L 622 300 L 622 684 L 670 684" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 622 464 L 670 464" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <circle cx="622" cy="464" r="3.6" fill="#1d4ed8"/>
+    <path d="M 572 454 L 596 454 L 596 262 L 670 262" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 572 512 L 586 512 L 586 868 L 1628 868" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 572 660 L 608 660 L 608 338 L 670 338" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 572 754 L 608 754 L 608 764 L 670 764" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 968 300 L 1068 300" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 990 300 L 990 394 L 266 394 L 266 512 L 286 512" fill="none" stroke="#047857" stroke-width="1.6"/>
+    <circle cx="990" cy="300" r="3.6" fill="#0f172a"/>
+    <path d="M 990 394 L 990 434 L 1068 434" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 650 394 L 650 540 L 670 540" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+    <circle cx="650" cy="394" r="3.6" fill="#0f172a"/>
+    <path d="M 968 464 L 1016 464 L 1016 656 L 1068 656" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 968 540 L 1016 540" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <circle cx="1016" cy="540" r="3.6" fill="#1d4ed8"/>
+    <path d="M 968 684 L 1016 684 L 1016 656" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 968 764 L 1016 764 L 1016 754 L 1068 754" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 1378 316 L 1628 316" fill="none" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1378 456 L 1628 456" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1378 642 L 1628 642" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1378 710 L 1628 710" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1378 778 L 1628 778" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="490" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1020" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="212" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FF1" data-kind="FF" data-nin="1" data-box="286,224,286,152" x="286" y="224" width="286" height="152" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon points="286,356 296,362 286,368" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="U0" data-kind="ALU" data-nin="2" data-box="286,412,286,140" x="286" y="412" width="286" height="140" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="D1" data-kind="DEC" data-nin="1" data-box="286,592,286,224" x="286" y="592" width="286" height="224" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="FF2" data-kind="FF" data-nin="2" data-box="670,224,298,152" x="670" y="224" width="298" height="152" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <polygon points="670,356 680,362 670,368" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="U2" data-kind="ALU" data-nin="2" data-box="670,412,298,178" x="670" y="412" width="298" height="178" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="U3" data-kind="ALU" data-nin="2" data-box="670,628,298,188" x="670" y="628" width="298" height="188" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="U4" data-kind="ALU" data-nin="2" data-box="1068,224,310,326" x="1068" y="224" width="310" height="326" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+    <rect data-gate="U5" data-kind="ALU" data-nin="2" data-box="1068,592,310,224" x="1068" y="592" width="310" height="224" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D MatrixControlFSM Per-Slot Wavefront Generator Architecture (MatrixControlFSM.sv · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Latched Instruction (rs1/rs2/hdr) &amp; Strided Addr Gen</text>
+    <text x="514" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">17-Op Cycle Timers &amp; 32-Row ControlGen Wavefront Grid</text>
+    <text x="1044" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Ehr Slot State, conflictFree &amp; PE/CMP/Acc/Sem Strobes</text>
+    <text x="342" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">MatrixControlFSM (x8)</text>
+    <text x="268" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">SLOT STATE, EHR &amp; OP DECODE</text>
+    <text x="652" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">CYCLE TIMERS &amp; ADDR GEN</text>
+    <text x="1048" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">WAVEFRONT &amp; CTRL EMITTERS</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM MatrixEngineController</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO Controller OR-Merge</text>
+    <text x="429" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF1: Latched MatrixInst</text>
+    <text x="429" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">header(semId,rel) + rs1(spad)</text>
+    <text x="429" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">+ rs2(acc_addr,stride,zero,causal)</text>
+    <text x="429" y="440" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">U0: Ehr (State Slot)</text>
+    <text x="429" y="464" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">sIdle / sActive (0c bypass)</text>
+    <text x="429" y="512" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">io_in_ready = !busy</text>
+    <text x="429" y="534" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">io_conflictFree (Op-specific)</text>
+    <text x="296" y="458" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">fire</text>
+    <text x="296" y="516" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">done</text>
+    <text x="562" y="458" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">busy</text>
+    <text x="562" y="516" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">cFree</text>
+    <text x="429" y="620" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">D1: 17-Op Flag Decoder</text>
+    <text x="429" y="644" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">func[4:0] -&gt; 0..16</text>
+    <text x="429" y="710" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">computeFlags[0..16]</text>
+    <text x="429" y="734" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">accumFlags[1..16]</text>
+    <text x="429" y="788" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">Op 9/10/11/12/13/14/15/16</text>
+    <text x="296" y="708" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">func[4:0]</text>
+    <text x="562" y="664" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">cFlag</text>
+    <text x="562" y="758" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">aFlag</text>
+    <text x="819" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF2: computeCycle / accumCycle</text>
+    <text x="819" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">Independent Compute &amp; Accum Timers</text>
+    <text x="819" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Triggers conflictFree &amp; semRelease</text>
+    <text x="819" y="440" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">U2: SPAD Addr Gen (P0 &amp; P1)</text>
+    <text x="819" y="468" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">addr &lt;= addr + sext(stride)</text>
+    <text x="819" y="526" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">Port 0: Act/K/V (stride=+1)</text>
+    <text x="819" y="550" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">Port 1: Shadow W (stride=-1)</text>
+    <text x="819" y="574" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Emits rev/delay/is_const</text>
+    <text x="680" y="468" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">rs1</text>
+    <text x="680" y="544" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">cyc</text>
+    <text x="958" y="468" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">sp_r0</text>
+    <text x="958" y="544" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">sp_rw</text>
+    <text x="819" y="656" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">U3: AccRAM Addr &amp; RMW Gen</text>
+    <text x="819" y="684" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">addr &lt;= addr + sext(stride)</text>
+    <text x="819" y="748" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">Emits is_constant (zero=1)</text>
+    <text x="819" y="774" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">Emits rmw &amp; AccCtrl[2:0]</text>
+    <text x="819" y="798" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">Op 16: 64-row O0+O1 sweep</text>
+    <text x="680" y="688" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">rs2</text>
+    <text x="680" y="768" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">aFlag</text>
+    <text x="958" y="688" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">acc_r</text>
+    <text x="958" y="768" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">acc_c</text>
+    <text x="1223" y="256" text-anchor="middle" font-family="Consolas, monospace" font-size="12.0" font-weight="800" fill="#0f172a">U4: ControlGen (32 Rows)</text>
+    <text x="1223" y="280" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">ControlGen.scala Wavefront Grid</text>
+    <text x="1223" y="352" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">flow_down(t, dur) -&gt; Shift ↓</text>
+    <text x="1223" y="380" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">flow_up(t, dur)   -&gt; Shift ↑</text>
+    <text x="1223" y="408" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#0f172a">parallel(t, dur)  -&gt; Broadcast</text>
+    <text x="1223" y="480" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">Emits 32x 14-bit PECtrl</text>
+    <text x="1223" y="506" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">13-bit PECtrl + valid / row</text>
+    <text x="1078" y="304" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">cyc</text>
+    <text x="1078" y="438" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">cFlag</text>
+    <text x="1368" y="320" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">pe_0..31</text>
+    <text x="1368" y="460" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">cmp_c</text>
+    <text x="1223" y="622" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">U5: SemRelease &amp; Output Gate</text>
+    <text x="1223" y="648" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">Fires at semaphoreReleaseCycle</text>
+    <text x="1223" y="716" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">Passes SPAD P0/P1 &amp; AccRAM</text>
+    <text x="1223" y="742" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">Active only when slot busy</text>
+    <text x="1223" y="790" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">Zero-gated when sIdle</text>
+    <text x="1078" y="660" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">sp/acc</text>
+    <text x="1078" y="758" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sem</text>
+    <text x="1368" y="646" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">sram_o</text>
+    <text x="1368" y="714" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">acc_o</text>
+    <text x="1368" y="782" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sem_o</text>
+    <text x="204" y="290" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">io_in_bits (96b Inst)</text>
+    <text x="204" y="444" text-anchor="end" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#047857">io_in_valid</text>
+    <text x="204" y="694" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">io_in_bits_func[4:0]</text>
+    <text x="1456" y="858" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">io_busy / io_conflictFree</text>
+    <text x="1456" y="306" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">io_pe_ctrl_0..31 (448b)</text>
+    <text x="1456" y="446" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">io_cmp_ctrl_* (13b)</text>
+    <text x="1456" y="632" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">io_sp_read / sp_read_w</text>
+    <text x="1456" y="700" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">io_acc_read / acc_ctrl</text>
+    <text x="1456" y="768" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">io_sem_release_{v,id,val}</text>
+  </g>
+</svg>

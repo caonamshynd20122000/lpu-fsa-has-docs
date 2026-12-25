@@ -2,7 +2,7 @@
 
 - **RTL Baseline**: Commit `78f3987` (*FSA v2 Stage 1+2 + 512b GEMV*, before `3118f67`)
 - **Highest Rule**: Every module diagram (except `PE.sv`) is freshly redrawn from scratch in the exact `fsa_pe_architecture.svg` aesthetic (1660×960, Strict 4-Layer SVG, `#1d4ed8` / `#0f172a` / `#047857`, FF clock notches, MUX trapezoids, exact RTL wire names & arrows, `9/9` automated audit PASS + `0` overlaps) with full 8-section Vietnamese HAS documentation.
-- **Progress**: **`12 / 39`** files completed (`30.8%` — Outer: `0/12`, Inner Core: `12/27` | `[v]` = Done, `[-]` = Pending)
+- **Progress**: **`17 / 39`** files completed (`43.6%` — Outer: `0/12`, Inner Core: `17/27` | `[v]` = Done, `[-]` = Pending)
 - **Web Portal**: [index.html](index.html) | [TRM Overview](LPU_FSA_Technical_Reference_Manual.html)
 
 ---
@@ -52,19 +52,19 @@
 | Status | # | Hierarchy | RTL File | Role & Submodules | HAS Page & SVG |
 |:---:|---:|---|---|---|---|
 | `[-]` | 22 | L2-C1.3 | `FSA.sv` | Compute datapath top (Controller, Delayers, SA, Accumulator, SRAMs) | `has/core/fsa_core_architecture.html` |
-| `[-]` | 23 | L3-1 | `MatrixEngineController.sv` | Dispatches 17 MxFunc ops across 8 MatrixControlFSM + Arbiter8_Semaphore | `has/core/matrix_engine_controller_architecture.html` |
-| `[-]` | 24 | L3-1 | `MatrixControlFSM.sv` | Per-slot wavefront generator emitting 13-bit PECtrl & schedules (x8) | `has/core/matrix_control_fsm_architecture.html` |
+| `[v]` | 23 | L3-1 | `MatrixEngineController.sv` | Dispatches 17 MxFunc ops across 8 MatrixControlFSM + Arbiter8_Semaphore | [HTML](has/core/matrix_engine_controller_architecture.html) · [SVG](has/core/matrix_engine_controller_architecture.svg) |
+| `[v]` | 24 | L3-1 | `MatrixControlFSM.sv` | Per-slot wavefront generator emitting 13-bit PECtrl & schedules (x8) | [HTML](has/core/matrix_control_fsm_architecture.html) · [SVG](has/core/matrix_control_fsm_architecture.svg) |
 | `[v]` | 25 | L3-2 | `InputDelayer.sv` | 32-lane INT8 triangular skew buffer (inputDelayer A + wInputDelayer W) | [HTML](has/core/input_delayer_architecture.html) · [SVG](has/core/input_delayer_architecture.svg) |
 | `[v]` | 26 | L3-2 | `InputDelayer_2.sv` | 32-lane INT32 triangular skew/deskew engine inside OutputDelayer | [HTML](has/core/input_delayer_2_architecture.html) · [SVG](has/core/input_delayer_2_architecture.svg) |
 | `[v]` | 27 | L3-2 | `OutputDelayer.sv` | 32-lane INT32 bottom-of-array deskew wrapper (rev_in=1, rev_out=1) | [HTML](has/core/output_delayer_architecture.html) · [SVG](has/core/output_delayer_architecture.svg) |
-| `[-]` | 28 | L3-3 | `ScratchPadSRAM.sv` | 6 KB 4-bank x 4-subbank SRAM (splitHalfRead, 2 fullRead + 8 narrowWrite) | `has/core/scratchpad_sram_architecture.html` |
-| `[-]` | 29 | L3-4 | `AccumulationSRAM.sv` | 16 KB 2-bank x 16-subbank INT32 Accumulator SRAM | `has/core/accumulation_sram_architecture.html` |
+| `[v]` | 28 | L3-3 | `ScratchPadSRAM.sv` | 6 KB 4-bank x 4-subbank SRAM (splitHalfRead, 2 fullRead + 8 narrowWrite) | [HTML](has/core/scratchpad_sram_architecture.html) · [SVG](has/core/scratchpad_sram_architecture.svg) |
+| `[v]` | 29 | L3-4 | `AccumulationSRAM.sv` | 16 KB 2-bank x 16-subbank INT32 Accumulator SRAM | [HTML](has/core/accumulation_sram_architecture.html) · [SVG](has/core/accumulation_sram_architecture.svg) |
 
 ### 2D. Systolic Array, PE, Top CMP & Accumulator Leaf Units (L3 / Leaf)
 
 | Status | # | Hierarchy | RTL File | Role & Submodules | HAS Page & SVG |
 |:---:|---:|---|---|---|---|
-| `[-]` | 30 | L3-5 | `SystolicArray.sv` | 32x32 bidirectional array (1,024x PE + 32x CMP, pipe_no_reset grid) | `has/core/systolic_array_architecture.html` |
+| `[v]` | 30 | L3-5 | `SystolicArray.sv` | 32x32 bidirectional array (1,024x PE + 32x CMP, pipe_no_reset grid) | [HTML](has/core/systolic_array_architecture.html) · [SVG](has/core/systolic_array_architecture.svg) |
 | `[v]` | 31 | Leaf | `PE.sv` | Processing Element (shadow weight swap, 2-way vertical, 13-bit PECtrl, x1,024) | [HTML](has/core/fsa_pe_architecture.html) · [SVG](has/core/fsa_pe_architecture.svg) |
 | `[v]` | 32 | Leaf | `Int8MacUnit.sv` | PE arithmetic wrapper connecting PE operands & opcodes to Int8MacCoreBB | [HTML](has/core/int8_mac_unit_architecture.html) · [SVG](has/core/int8_mac_unit_architecture.svg) |
 | `[v]` | 33 | Leaf | `Int8MacCoreBB.sv` | DSP48E2 INT8 MAC + 1-cycle in-PE INT8 EXP2 blackbox core | [HTML](has/core/int8_mac_core_bb_architecture.html) · [SVG](has/core/int8_mac_core_bb_architecture.svg) |
