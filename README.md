@@ -2,7 +2,7 @@
 
 - **RTL Baseline**: Commit `78f3987` (*FSA v2 Stage 1+2 + 512b GEMV*, before `3118f67`)
 - **Highest Rule**: Every module diagram (except `PE.sv`) is freshly redrawn from scratch in the exact `fsa_pe_architecture.svg` aesthetic (1660×960, Strict 4-Layer SVG, `#1d4ed8` / `#0f172a` / `#047857`, FF clock notches, MUX trapezoids, exact RTL wire names & arrows, `9/9` automated audit PASS + `0` overlaps) with full 8-section Vietnamese HAS documentation.
-- **Progress**: **`36 / 39`** files completed (`92.3%` — Outer: `9/12`, Inner Core: `27/27` | `[v]` = Done, `[-]` = Pending)
+- **Progress**: **`39 / 39`** files completed (`100.0%` — Outer: `12/12`, Inner Core: `27/27` | `[v]` = Done, `[-]` = Pending)
 - **Web Portal**: [index.html](index.html) | [TRM Overview](LPU_FSA_Technical_Reference_Manual.html)
 
 ---
@@ -20,9 +20,9 @@
 | `[v]` | 07 | L1-B2 | `fsa_attn_sequencer.sv` | fsa_attn_sequencer (1-Tile & 2-Tile FA2) | [HTML](has/outer/fsa_attn_sequencer_architecture.html) · [SVG](has/outer/fsa_attn_sequencer_architecture.svg) |
 | `[v]` | 08 | L1-D1 | `fsa_wide_dma.sv` | fsa_wide_dma, fsa_ch_demux64 (x8), fsa_mux2to1_128 (x4), fsa_sram_bridge | [HTML](has/outer/fsa_wide_dma_architecture.html) · [SVG](has/outer/fsa_wide_dma_architecture.svg) |
 | `[v]` | 09 | L1-D2 | `fsa_store_stream_tap.sv` | fsa_store_stream_tap (32 KB BRAM Write-Intercept) | [HTML](has/outer/fsa_store_stream_tap_architecture.html) · [SVG](has/outer/fsa_store_stream_tap_architecture.svg) |
-| `[-]` | 10 | L1-D3 | `fsa_epilogue_engine.sv` | fsa_epilogue_engine, fsa_fp32_fma (x4), fsa_fp32_i32_cast (x4), GELU LUT | `has/outer/fsa_epilogue_engine_architecture.html` |
-| `[-]` | 11 | L1-E1 | `fsa_gemv_engine.sv` | fsa_gemv_engine (512b DDR4 + 64-MAC/cyc + DBUF) | `has/outer/fsa_gemv_engine_architecture.html` |
-| `[-]` | 12 | L1-E2 | `fsa_uram_wcache.sv` | fsa_uram_wcache (27.0 MiB, 864xURAM288, 1x512b) | `has/outer/fsa_uram_wcache_architecture.html` |
+| `[v]` | 10 | L1-D3 | `fsa_epilogue_engine.sv` | fsa_epilogue_engine, fsa_fp32_fma (x4), fsa_fp32_i32_cast (x4), GELU LUT | [HTML](has/outer/fsa_epilogue_engine_architecture.html) · [SVG](has/outer/fsa_epilogue_engine_architecture.svg) |
+| `[v]` | 11 | L1-E1 | `fsa_gemv_engine.sv` | fsa_gemv_engine (512b DDR4 + 64-MAC/cyc + DBUF) | [HTML](has/outer/fsa_gemv_engine_architecture.html) · [SVG](has/outer/fsa_gemv_engine_architecture.svg) |
+| `[v]` | 12 | L1-E2 | `fsa_uram_wcache.sv` | fsa_uram_wcache (27.0 MiB, 864xURAM288, 1x512b) | [HTML](has/outer/fsa_uram_wcache_architecture.html) · [SVG](has/outer/fsa_uram_wcache_architecture.svg) |
 
 ---
 

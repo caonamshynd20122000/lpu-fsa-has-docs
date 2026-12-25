@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>fsa_gemv_engine — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-GEMV-011</span>
+    <span class="tb-title">fsa_gemv_engine — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="fsa_gemv_engine_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Động Cơ GEMV Tuyến Tính 512-Bit (fsa_gemv_engine) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả động cơ 1x512-bit DDR4/URAM 64-MAC/chu kỳ, ống dẫn 6 tầng 0 xung đột RAW, tích lũy đệm đôi 64 INT32 và bộ xả nền 0 đình trệ.</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-GEMV-011</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (38.185 tok/s Decode @ 214.29 MHz)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>fsa_gemv_engine</code></td>
+        <th>Khối cha / Số lượng</th><td><code>lpu_soc</code> (1 thực thể: MMIO <code>axi_sys_demux.m3</code>, DDR4 <code>S05_AXI</code>, WCache 4×128b)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/fpga/rtl/fsa_gemv_engine.sv</code> (896 dòng, commit 78f3987)</td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan Động Cơ GEMV Tuyến Tính 512-Bit (fsa_gemv_engine)</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D (6-Stage 64-MAC/cyc + Double-Buffered Acc)</a></li>
+      <li><a href="#sec3">3. Định Dạng Trọng Số 512-Bit Hợp Nhất (DDR4 S05_AXI & 27 MiB URAM)</a></li>
+      <li><a href="#sec4">4. Bốn Chế Độ Hoạt Động (Op0 DDR4, Op1 URAM, Op2 LOAD, Op3 VT1_APPEND)</a></li>
+      <li><a href="#sec5">5. Ống Dẫn 6 Tầng 64-MAC/Chu Kỳ (0 Xung Đột RAW, 0 Bypass Mux)</a></li>
+      <li><a href="#sec6">6. Bộ Tích Lũy Đệm Đôi (64 INT32) và Bộ Xả Nền Không Đình Trệ</a></li>
+      <li><a href="#sec7">7. Bản Đồ 11 Thanh Ghi MMIO (0x3000_0500..0528) & 3 Bộ Đếm Hiệu Năng</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan Động Cơ GEMV Tuyến Tính 512-Bit (<code>fsa_gemv_engine</code>)</h2>
+    <p><code>fsa_gemv_engine</code> (<code>LPU/fpga/rtl/fsa_gemv_engine.sv:1–896</code>, <code>GEMV_MAGIC = 32'h4745_4D56</code>, <code>GEMV_CAP = 0x801B_0102</code>) là động cơ nhân ma trận-vector (<i>M</i>=1 Decode GEMV) băng thông cực đại nối trực tiếp vào cổng đọc chuyên biệt <strong>1× 512-bit AXI4</strong> (<code>S05_AXI gemv_ddr_axi</code>, trùng khớp 1:1 độ rộng bản địa 512-bit của MIG DDR4) lẫn bộ đệm trọng số nội chip <strong>27.0 MiB UltraRAM</strong> (<code>fsa_uram_wcache</code>). Với tốc độ tiêu thụ <strong>64 MAC INT8 mỗi chu kỳ</strong> (2 hàng liên tiếp × 32 phần tử <i>K</i> trên mỗi beat 512-bit), động cơ đạt đỉnh <strong>16.00 chu kỳ/KB = 13.71 GB/s @ 214.29 MHz</strong> và đẩy trực tiếp kết quả 128-bit vào <code>fsa_store_stream_tap</code> không một chu kỳ dừng giữa các N-tile.</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D (6-Stage 64-MAC/cyc + Double-Buffered Acc)</h2>
+    <p>Hình 2.1 trình bày trọn vẹn 3 vùng kiến trúc của <code>fsa_gemv_engine.sv</code>: bên trái gồm ngân hàng 11 thanh ghi CSR + FSM 7 trạng thái, 4 KB <code>A-BRAM</code> (<code>a_mem_lo/hi</code>) và bộ đọc tuyến tính 512-bit <code>U_RD</code>; ở giữa là ống dẫn 6 tầng <code>S1 → S2 (64× Mul8×8) → S3/S4 (cây cộng đối xứng) → S5/S6 (Dot32 + Acc)</code>; bên phải là bộ tích lũy đệm đôi 64 INT32 <code>FF_ACC</code> và bộ xả nền <code>U_FL</code> ghi thẳng vào <code>stream_ram</code>.</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="fsa_gemv_engine_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-fsa-gemv" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="206" y="132" width="1248" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="238" y="178" width="354" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="622" y="178" width="456" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1108" y="178" width="314" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 268 L 268 268" fill="none" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 344 L 268 344" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 496 L 268 496" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 32 718 L 268 718" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arr-navy)"/>
+    <path d="M 32 796 L 268 796" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arr-navy)"/>
+    <path d="M 564 244 L 654 244" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 564 376 L 582 376 L 582 420 L 246 420 L 246 574 L 268 574" fill="none" stroke="#047857" stroke-width="1.7"/>
+    <path d="M 582 376 L 582 862 L 1094 862 L 1094 764 L 1138 764" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <circle cx="582" cy="376" r="3.6" fill="#047857"/>
+    <path d="M 564 532 L 606 532 L 606 284 L 654 284" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 564 756 L 606 756 L 606 532" fill="none" stroke="#1d4ed8" stroke-width="2.6"/>
+    <circle cx="606" cy="532" r="3.6" fill="#1d4ed8"/>
+    <path d="M 1046 264 L 1064 264 L 1064 322 L 638 322 L 638 392 L 654 392" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1046 392 L 1064 392 L 1064 464 L 638 464 L 638 544 L 654 544" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1046 544 L 1064 544 L 1064 626 L 638 626 L 638 700 L 654 700" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1046 740 L 1094 740 L 1094 312 L 1138 312" fill="none" stroke="#0f172a" stroke-width="2.6"/>
+    <path d="M 1392 358 L 1408 358 L 1408 522 L 1120 522 L 1120 632 L 1138 632" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1120 522 L 1120 882 L 638 882 L 638 784 L 654 784" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <circle cx="1120" cy="522" r="3.6" fill="#0f172a"/>
+    <path d="M 606 244 L 606 156 L 1120 156 L 1120 418 L 1138 418" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <circle cx="606" cy="244" r="3.6" fill="#047857"/>
+    <path d="M 1392 260 L 1628 260" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 1392 444 L 1628 444" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 1392 656 L 1628 656" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arr-navy)"/>
+    <path d="M 1392 764 L 1628 764" fill="none" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="555" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1115" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="226" y="120" width="386" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FF_CSR" data-kind="FF" data-nin="2" data-box="268,218,296,186" x="268" y="218" width="296" height="186" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+    <polygon points="268,384 278,390 268,396" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="U_ABRM" data-kind="SRAM" data-nin="2" data-box="268,438,296,188" x="268" y="438" width="296" height="188" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="U_RD" data-kind="BUS" data-nin="2" data-box="268,660,296,180" x="268" y="660" width="296" height="180" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect data-gate="FF_S1" data-kind="FF" data-nin="2" data-box="654,218,392,92" x="654" y="218" width="392" height="92" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="654,290 664,296 654,302" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="U_S2" data-kind="ALU" data-nin="1" data-box="654,336,392,114" x="654" y="336" width="392" height="114" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="U_S34" data-kind="ALU" data-nin="1" data-box="654,478,392,134" x="654" y="478" width="392" height="134" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="U_S5" data-kind="ALU" data-nin="2" data-box="654,640,392,200" x="654" y="640" width="392" height="200" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="FF_ACC" data-kind="FF" data-nin="2" data-box="1138,218,254,280" x="1138" y="218" width="254" height="280" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <polygon points="1138,478 1148,484 1138,490" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="U_FL" data-kind="BUS" data-nin="2" data-box="1138,548,254,292" x="1138" y="548" width="254" height="292" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D fsa_gemv_engine 1x512-Bit Native Linear GEMV &amp; 64-MAC/cyc Double-Buffered Engine (fsa_gemv_engine.sv)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">512b Weight Stream (DDR4 S05 / 27 MiB URAM) &amp; 4 KB A-BRAM</text>
+    <text x="579" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">6-Stage 64-MAC/cyc Pipe (2r, 2r+1) -&gt; Double-Buf Acc (64 INT32)</text>
+    <text x="1139" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">7-State FSM (Op0..3: DDR4/URAM/Load/VT1) &amp; 0-Stall BG Flusher</text>
+    <text x="419" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">fsa_gemv_engine (512b · 64-MAC/cyc · DBUF)</text>
+    <text x="254" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">11 CSRs, 4 KB A-BRAM &amp; 512b READER</text>
+    <text x="640" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">6-STAGE 64-MAC/cyc PIPELINE (0 HAZARD)</text>
+    <text x="1124" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">DOUBLE-BUF ACC &amp; 0-STALL FLUSH</text>
+    <text x="24" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM Demux M3 / DDR512 / WCache</text>
+    <text x="1466" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO StreamTap / WCache / SRAM</text>
+    <text x="416" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_CSR: 11x CSRs &amp; 7-State FSM</text>
+    <text x="416" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">MAGIC=GEMV | CAP=0x801B_0102 (27MiB)</text>
+    <text x="416" y="284" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Op0:DDR4 Op1:URAM Op2:LOAD Op3:VT1</text>
+    <text x="416" y="336" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#334155">3x PerfCnt: EXEC, MXACT, DMAACT</text>
+    <text x="416" y="362" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#475569">IDLE-&gt;LOAD_A-&gt;RUN-&gt;FLUSH_DRAIN | VT1</text>
+    <text x="416" y="464" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">U_ABRM: 4 KB Vector A BRAM</text>
+    <text x="416" y="494" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">a_mem_lo/hi [0:127] x 128b (256b/K)</text>
+    <text x="416" y="520" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">Holds up to K = 4,096 INT8 (128 Kt)</text>
+    <text x="416" y="550" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">Unconditional Read -&gt; a_lo/hi_s1</text>
+    <text x="416" y="580" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#0f172a">Op3 VT1_APPEND: Byte Scatter WSTRB</text>
+    <text x="416" y="604" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">SKIP_A_LOAD=1 reuses A across N!</text>
+    <text x="278" y="500" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">sram_r</text>
+    <text x="278" y="578" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">rx_k</text>
+    <text x="554" y="536" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">a_256</text>
+    <text x="416" y="686" text-anchor="middle" font-family="Consolas, monospace" font-size="10.8" font-weight="700" fill="#1d4ed8">U_RD: 512b Linear Stream Reader</text>
+    <text x="416" y="716" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">DDR4 S05: 16 Outst. 4KB Bursts</text>
+    <text x="416" y="742" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">URAM Op1: 1 beat/cyc (13.71 GB/s)</text>
+    <text x="416" y="772" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">Beat = 2 Rows: (2r, 2r+1) of K-tile</text>
+    <text x="416" y="798" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#0f172a">16 beats/K-tile = 16.0 cyc/KB!</text>
+    <text x="416" y="822" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Op2: DDR512 -&gt; 4x128b WCache Wr</text>
+    <text x="278" y="722" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">ddr512</text>
+    <text x="278" y="800" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">uram_r</text>
+    <text x="554" y="760" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">w_512</text>
+    <text x="850" y="260" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">S1: w_s1_q[511:0] &amp; a_{lo,hi}_s1[255:0]</text>
+    <text x="850" y="280" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">r_s1[3:0], bank_s1, first_s1 (k==0), last_nt_s1</text>
+    <text x="850" y="362" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">S2: 64x Signed INT8 x INT8 Multipliers</text>
+    <text x="850" y="392" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">32x Even Row (2*r): prod_ev_s2_q[0:31] (16b)</text>
+    <text x="850" y="416" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#0f172a">32x Odd  Row (2*r+1): prod_od_s2_q[0:31] (16b)</text>
+    <text x="850" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#047857">Both rows share the SAME A[k][0..31]!</text>
+    <text x="664" y="396" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">a,w</text>
+    <text x="1036" y="396" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">64p</text>
+    <text x="850" y="506" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">S3 &amp; S4: Dual Balanced Adder Trees</text>
+    <text x="850" y="538" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">S3: 8+8 4-Input Sums -&gt; sum4_ev/od_s3 (18b)</text>
+    <text x="850" y="564" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">S4: 2+2 4-Input Sums -&gt; sum16_ev/od_s4 (20b)</text>
+    <text x="850" y="592" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">Reset-Free Payload FFs -&gt; &gt;250 MHz Closure</text>
+    <text x="664" y="548" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">64p</text>
+    <text x="1036" y="548" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">4x20</text>
+    <text x="850" y="668" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">S5 -&gt; S6: 21b Dot32 + 32b Accumulate</text>
+    <text x="850" y="700" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">dot32_ev/od_s5_q = sum16[0] + sum16[1]</text>
+    <text x="850" y="726" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">Parallel 16:1 Read: acc_ev/od_rd_s5_q</text>
+    <text x="850" y="762" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">Min Reuse Dist = 16 cyc &gt;&gt; 6 Pipe Stages</text>
+    <text x="850" y="786" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">-&gt; ZERO RAW Hazard, ZERO Bypass Mux!</text>
+    <text x="850" y="818" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#0f172a">S6: acc &lt;= first ? dot32 : (acc + dot32)</text>
+    <text x="664" y="704" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">4x20</text>
+    <text x="664" y="788" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">acc_r</text>
+    <text x="1036" y="744" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">acc_w</text>
+    <text x="1265" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF_ACC: Double-Buffered Acc</text>
+    <text x="1265" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">Bank 0: 16 Even + 16 Odd INT32</text>
+    <text x="1265" y="284" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Bank 1: 16 Even + 16 Odd INT32</text>
+    <text x="1265" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">Total = 64 x INT32 (2,048 FF)</text>
+    <text x="1265" y="376" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">rx_bank_q toggles 0 &lt;-&gt; 1</text>
+    <text x="1265" y="402" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">on EVERY N-tile boundary!</text>
+    <text x="1265" y="436" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">MAC writes Bank B while</text>
+    <text x="1265" y="460" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">Flusher drains Bank ~B!</text>
+    <text x="1265" y="576" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">U_FL: Background Flusher</text>
+    <text x="1265" y="612" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">Trig: v_s5_q &amp; last_nt_s5</text>
+    <text x="1265" y="642" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">8 Beats x 128b = 32 INT32</text>
+    <text x="1265" y="668" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">{od1, ev1, od0, ev0}</text>
+    <text x="1265" y="704" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">0-Stall Overlapped Flush!</text>
+    <text x="1265" y="746" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">Registered st_wr_*_q -&gt;</text>
+    <text x="1265" y="770" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">stream_ram (0x2100_xxxx)</text>
+    <text x="1265" y="810" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">2c FLUSH_DRAIN -&gt; IRQ</text>
+    <text x="1148" y="636" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">bank</text>
+    <text x="1148" y="768" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">trig</text>
+    <text x="1382" y="660" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">st128</text>
+    <text x="1382" y="768" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">irq_o</text>
+    <text x="194" y="258" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">s_axi_* (0x3000_05xx)</text>
+    <text x="194" y="334" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">m_sram_bvalid / rlast</text>
+    <text x="194" y="486" text-anchor="end" font-family="Consolas, monospace" font-size="8.6" font-weight="800" fill="#0f172a">m_sram_r* (Load A 128b)</text>
+    <text x="194" y="708" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">m_ddr512_r* (512b MIG)</text>
+    <text x="194" y="786" text-anchor="end" font-family="Consolas, monospace" font-size="8.4" font-weight="800" fill="#1d4ed8">uram_rd_data[0..3] (512b)</text>
+    <text x="1466" y="250" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">uram_{rd,wr}[0..3] (512b)</text>
+    <text x="1466" y="434" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#0f172a">m_ddr512_ar* / sram_aw*</text>
+    <text x="1466" y="646" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">st_wr_{en,addr,data} 128b</text>
+    <text x="1466" y="670" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">-&gt; fsa_store_stream_tap</text>
+    <text x="1466" y="754" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">irq_o (PLIC Interrupt)</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D động cơ 512-bit fsa_gemv_engine (fsa_gemv_engine.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Ánh xạ 4 chế độ hoạt động (GEMV_CTRL[2:1]) của fsa_gemv_engine.sv.</caption>
+        <thead><tr><th><code>OP</code></th><th>Tên chế độ</th><th>Luồng dữ liệu &amp; Mục đích</th></tr></thead>
+        <tbody>
+          <tr><td><code>0</code></td><td><code>OP_GEMV_DDR4</code></td><td>Đọc liên tục 16 burst 4 KB (64 B/beat) từ DDR4 <code>S05_AXI</code> (FC1/FC2/LM-Head) → 64-MAC/c → <code>stream_ram</code>.</td></tr>
+          <tr><td><code>1</code></td><td><code>OP_GEMV_URAM</code></td><td>Đọc 1 beat 512-bit/chu kỳ liên tục từ 27 MiB <code>fsa_uram_wcache</code> (QKV &amp; OutProj, 13.71 GB/s, 0 trễ DDR4).</td></tr>
+          <tr><td><code>2</code></td><td><code>OP_URAM_LOAD</code></td><td>Nạp trọng số từ DDR4 512-bit thẳng vào 4 băng UltraRAM của <code>fsa_uram_wcache</code> một lần khi khởi động.</td></tr>
+          <tr><td><code>3</code></td><td><code>OP_VT1_APPEND</code></td><td>Chuyển vị &amp; ghi chèn 768 B (12 head × 64) <i>V</i> mới bằng mặt nạ 1-byte <code>WSTRB</code> vào <code>Vt_cache_t1</code> trên URAM Scratch.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Định Dạng Trọng Số 512-Bit Hợp Nhất (DDR4 &amp; 27 MiB URAM)</h2>
+    <p>Cả DDR4 (<code>Op 0</code>) lẫn UltraRAM WCache (<code>Op 1/2</code>) dùng chung duy nhất một bố cục tuyến tính <code>[N/32][K/32][32_n][32_k]</code>: mỗi beat 512-bit (64 byte) chứa trọn vẹn <strong>2 hàng liên tiếp</strong> <code>(2r, 2r+1)</code> của K-tile <code>k</code> (<code>[255:0]</code> = hàng chẵn <code>2r</code>, <code>[511:256]</code> = hàng lẻ <code>2r+1</code>). Cả hai hàng cùng nhân với đúng một vector kích hoạt <code>A[k][0..31]</code> đọc từ <code>a_mem_lo/hi</code>, do đó chỉ cần đúng <strong>16 beat = 16 chu kỳ</strong> cho mỗi K-tile 1 KB.</p>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Bốn Chế Độ Hoạt Động (<code>Op0</code> DDR4, <code>Op1</code> URAM, <code>Op2</code> LOAD, <code>Op3</code> VT1_APPEND)</h2>
+    <p>Với <code>Op 0/2</code>, bộ sinh địa chỉ tự động cắt ranh giới 4 KB của chuẩn AXI4 (<code>to_4k_beats = 64 - ar_addr[11:6]</code>, tối đa 64 beat = 4096 byte/burst) và giữ tới <strong>16 burst đang bay liên tiếp</strong> xuyên suốt toàn bộ <code>batch_n</code> N-tile mà không dừng ở ranh giới tile. Cờ <code>SKIP_A_LOAD</code> cho phép bỏ qua trạng thái <code>ST_LOAD_A</code> khi chạy nhiều phân đoạn đầu ra trên cùng một vector đầu vào <i>A</i> (ví dụ LM-Head chia nhiều lô hoặc Q/K/V dùng chung <i>x</i>).</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Ống Dẫn 6 Tầng 64-MAC/Chu Kỳ (0 Xung Đột RAW, 0 Bypass Mux)</h2>
+    <p>Do mỗi K-tile duyệt qua 16 cặp hàng <code>rx_r_q = 0..15</code> tuần tự trước khi quay lại cùng cặp hàng <code>r</code> ở K-tile <code>k+1</code>, khoảng cách tối thiểu giữa hai lần cập nhật vào cùng ô tích lũy <code>acc[bank][r]</code> luôn là <strong>16 chu kỳ &gt;&gt; 6 tầng ống dẫn</strong>. Kiến trúc hoàn toàn không có xung đột Read-After-Write (RAW), không cần mạng bypass phức tạp, toàn bộ các tầng payload đều không nối reset để đóng timing sạch vượt 250 MHz.</p>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Bộ Tích Lũy Đệm Đôi (64 INT32) và Bộ Xả Nền Không Đình Trệ</h2>
+    <p>Bộ tích lũy gồm 2 băng độc lập <code>acc_ev_q[0:1][0:15]</code> và <code>acc_od_q[0:1][0:15]</code> (tổng 64 từ INT32). Ngay chu kỳ cuối cùng của một N-tile hoàn tất ghi vào băng <code>B</code> tại tầng <code>S5→S6</code> (<code>v_s5_q &amp;&amp; last_nt_s5_q</code>), bộ xả nền <code>U_FL</code> lập tức bật <code>fl_active_q = 1</code> để xả 8 beat 128-bit (<code>{od1, ev1, od0, ev0}</code> = 32 INT32) sang <code>stream_ram</code> trong đúng 8 chu kỳ hoàn toàn song song với việc ống dẫn MAC đang tính K-tile đầu của N-tile kế tiếp trên băng <code>~B</code>!</p>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Bản Đồ 11 Thanh Ghi MMIO (<code>0x3000_0500..0528</code>) &amp; 3 Bộ Đếm Hiệu Năng</h2>
+    <p>Bao gồm <code>0x00 GEMV_MAGIC</code>, <code>0x04 GEMV_CTRL</code>, <code>0x08 GEMV_STATUS</code> (có <code>TILES_DONE[7:0]</code> và <code>STATE[3:0]</code>), <code>0x0C..0x18</code> (<code>W_BASE, A_BASE, OUT_BASE, DIM[K_TILES, BATCH_N]</code>), 3 bộ đếm hiệu năng phần cứng (<code>0x1C PERF_EXEC</code>, <code>0x20 PERF_MXACT</code>, <code>0x24 PERF_DMAACT</code>) và <code>0x28 GEMV_CAP = 0x801B_0102</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Chỉ tiêu PPA của fsa_gemv_engine.sv trên VCU118.</caption>
+        <thead><tr><th>Hạng mục</th><th>Giá trị</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>Thông lượng MAC đỉnh</td><td><strong>64 MAC/c = 27.43 GOPS @ 214.29 MHz</strong></td><td>Đạt 100% giới hạn băng thông 512-bit (13.71 GB/s).</td></tr>
+          <tr><td>Tài nguyên nhớ</td><td>2× RAMB36E2 (4 KB <code>A-BRAM</code>) + 2,048 FF (<code>FF_ACC</code>)</td><td>Không cần <code>ScratchPadSRAM</code> hay mảng 32×32 khi Decode <i>M</i>=1.</td></tr>
+          <tr><td>Đóng góp tốc độ Decode</td><td>Nâng tốc độ Decode tổng lên <strong>38.185 tok/s</strong> (8.68× SA)</td><td>Loại bỏ hoàn toàn nút cổ chai 4×128b &amp; dừng xả tile.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

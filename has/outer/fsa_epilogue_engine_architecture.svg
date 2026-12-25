@@ -1,0 +1,165 @@
+<svg id="svg-fsa-epilogue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="206" y="132" width="1248" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="238" y="178" width="344" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="612" y="178" width="480" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1122" y="178" width="300" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 272 L 268 272" fill="none" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 376 L 268 376" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 248 272 L 248 520 L 268 520" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <circle cx="248" cy="272" r="3.6" fill="#1d4ed8"/>
+    <path d="M 32 718 L 268 718" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 792 L 268 792" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 248 792 L 248 584 L 268 584" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <circle cx="248" cy="792" r="3.6" fill="#1d4ed8"/>
+    <path d="M 554 336 L 648 336" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 626 336 L 626 812 L 648 812" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 626 508 L 648 508" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <circle cx="626" cy="336" r="3.6" fill="#047857"/>
+    <circle cx="626" cy="508" r="3.6" fill="#047857"/>
+    <path d="M 554 548 L 596 548 L 596 272 L 648 272" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 596 454 L 648 454" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 554 754 L 596 754 L 596 548" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <circle cx="596" cy="454" r="3.6" fill="#1d4ed8"/>
+    <circle cx="596" cy="548" r="3.6" fill="#1d4ed8"/>
+    <path d="M 1060 300 L 1152 300" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1060 478 L 1104 478 L 1104 300" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 1060 636 L 1104 636 L 1104 478" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 1060 782 L 1104 782 L 1104 636" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <circle cx="1104" cy="300" r="3.6" fill="#0f172a"/>
+    <circle cx="1104" cy="478" r="3.6" fill="#0f172a"/>
+    <circle cx="1104" cy="636" r="3.6" fill="#0f172a"/>
+    <path d="M 1078 478 L 1078 558 L 610 558 L 610 764 L 648 764" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 610 636 L 648 636" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <circle cx="1078" cy="478" r="3.6" fill="#0f172a"/>
+    <circle cx="610" cy="636" r="3.6" fill="#0f172a"/>
+    <path d="M 554 240 L 570 240 L 570 156 L 1136 156 L 1136 434 L 1152 434" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 570 240 L 570 858 L 1136 858 L 1136 764 L 1152 764" fill="none" stroke="#047857" stroke-width="1.7"/>
+    <circle cx="570" cy="240" r="3.6" fill="#047857"/>
+    <path d="M 1392 360 L 1408 360 L 1408 528 L 1136 528 L 1136 636 L 1152 636" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1392 696 L 1628 696" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+    <path d="M 1392 264 L 1628 264" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1392 464 L 1628 464" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="550" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1110" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="226" y="120" width="368" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FF_CSR" data-kind="FF" data-nin="2" data-box="268,218,286,212" x="268" y="218" width="286" height="212" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+    <polygon points="268,410 278,416 268,422" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="U_PRM" data-kind="SRAM" data-nin="2" data-box="268,464,286,168" x="268" y="464" width="286" height="168" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="U_RF" data-kind="SRAM" data-nin="2" data-box="268,666,286,174" x="268" y="666" width="286" height="174" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="U_FMA" data-kind="ALU" data-nin="2" data-box="648,218,412,164" x="648" y="218" width="412" height="164" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="U_CST" data-kind="ALU" data-nin="2" data-box="648,412,412,134" x="648" y="412" width="412" height="134" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="U_GL" data-kind="ROM" data-nin="1" data-box="648,574,412,122" x="648" y="574" width="412" height="122" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="U_DS" data-kind="ALU" data-nin="2" data-box="648,724,412,116" x="648" y="724" width="412" height="116" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="U_PK" data-kind="ALU" data-nin="2" data-box="1152,218,240,290" x="1152" y="218" width="240" height="290" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="U_WF" data-kind="SRAM" data-nin="2" data-box="1152,550,240,290" x="1152" y="550" width="240" height="290" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D fsa_epilogue_engine 4-Lane FP32 Epilogue, LayerNorm &amp; GELU Engine (fsa_epilogue_engine.sv · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">128b R-FIFOs (rfa/rfc, Stream 0x2100) &amp; 12 KB Param BRAM</text>
+    <text x="574" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">4x FP32 FMA (5c) + 4x Cast (4c) + GELU LUT + DivSqrt -&gt; 128b</text>
+    <text x="1134" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">10-State FSM (Modes 0..6), Per-Row CSRs &amp; AttnPack Sideband</text>
+    <text x="410" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">fsa_epilogue_engine (EPIx08 · 4-Lane FP32)</text>
+    <text x="254" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">CSR BANK, 12 KB PARAM &amp; R-FIFOs</text>
+    <text x="630" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">4-LANE FP32 COMPUTE FABRIC (0 ULP)</text>
+    <text x="1140" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">PACK, MAXABS &amp; &lt;=8B AXI WR</text>
+    <text x="24" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM Demux M1 / StreamTap / Arb2</text>
+    <text x="1466" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO Arb2 Port1 (&lt;=8-beat) &amp; AttnSeq</text>
+    <text x="411" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_CSR: CSRs &amp; 10-State Master FSM</text>
+    <text x="411" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">0x100..144 + ROW_{MAX,GAIN,DST}[0..31]</text>
+    <text x="411" y="284" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Modes 0..6: Deq/GELU/Res/Req/LN/ArgM/AP</text>
+    <text x="411" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#334155">IDLE-&gt;LD_PARAM-&gt;PASS1-&gt;LN_SCALAR</text>
+    <text x="411" y="368" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#334155">-&gt;MAIN_RUN-&gt;LN_WAIT-&gt;REQUANT-&gt;DRAIN</text>
+    <text x="411" y="396" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#475569">Pre-reg 1b addr_*_ok_q (Timing Cut)</text>
+    <text x="411" y="490" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">U_PRM: 12 KB Param BRAM</text>
+    <text x="411" y="518" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">768 x 128-bit (3072 FP32 Bias)</text>
+    <text x="411" y="542" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">or 3072 gamma_i16 + 3072 beta_i16</text>
+    <text x="411" y="578" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">DMA Preload (MS_LD_PARAM)</text>
+    <text x="411" y="602" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">CPU Direct 0x3000_1000..1FFF</text>
+    <text x="278" y="524" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">cpu_w</text>
+    <text x="278" y="588" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">dma_w</text>
+    <text x="544" y="552" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">prm_d</text>
+    <text x="411" y="692" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">U_RF: Dual 16x128b R-FIFOs</text>
+    <text x="411" y="724" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">rfa_mem[0:15]: Src A / Stream BRAM</text>
+    <text x="411" y="750" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#0f172a">rfc_mem[0:15]: Src C (Residual)</text>
+    <text x="411" y="786" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">Credit-Reserved (rfa/rfc_inflight)</text>
+    <text x="411" y="812" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">0x2100 -&gt; 1c Local Stream Bypass!</text>
+    <text x="278" y="722" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">st_rd</text>
+    <text x="278" y="796" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">axi_r</text>
+    <text x="544" y="758" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">a/c_d</text>
+    <text x="854" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">U_FMA: 4x fsa_fp32_fma (5-Stage Balanced)</text>
+    <text x="854" y="274" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">Splits 33-lvl align+76b-add -&gt; &lt;3 ns/stage</text>
+    <text x="854" y="300" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">Reset-free DSP48E2 MREG/PREG (0 DPIR-2)</text>
+    <text x="854" y="328" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">0 ULP exact vs RV32IMF GCC -O3 (RNE)</text>
+    <text x="854" y="356" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Modes 0..4: Dequant, GELU, Res, LN Pass1/2</text>
+    <text x="658" y="276" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">op0..2</text>
+    <text x="658" y="340" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">ctrl</text>
+    <text x="1050" y="304" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">fma_o</text>
+    <text x="854" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">U_CST: 4x fsa_fp32_i32_cast (4-Stage)</text>
+    <text x="854" y="466" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">Balanced FP32 &lt;-&gt; Signed INT32 (0 ULP)</text>
+    <text x="854" y="492" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">RNE / RTZ (GELU idx) / RDN / RUP / RMM</text>
+    <text x="854" y="520" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Replaces 21-lvl fpnew_cast_multi @ 214M</text>
+    <text x="658" y="458" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">in32</text>
+    <text x="658" y="512" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">op/r</text>
+    <text x="1050" y="482" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">cst_o</text>
+    <text x="854" y="600" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">U_GL: 4-Lane GELU LUT (2x BRAM18K)</text>
+    <text x="854" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">257 x 64-bit Pade [9/8] Symmetric {slp, val}</text>
+    <text x="854" y="654" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">4-Stage Pipe (DOA/B_REG + q3/q4 = u_cast)</text>
+    <text x="854" y="678" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">g = max(x, 0) + fmadd(frac, slp, val)</text>
+    <text x="658" y="640" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">idx9</text>
+    <text x="1050" y="640" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">slp/v</text>
+    <text x="854" y="750" text-anchor="middle" font-family="Consolas, monospace" font-size="10.8" font-weight="700" fill="#0f172a">U_DS: 1x fpnew_divsqrt_th_32 (Scalar)</text>
+    <text x="854" y="776" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">NumPipeRegs=2, DISTRIBUTED (RNE)</text>
+    <text x="854" y="804" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">LN: 1/sqrt(var + 1e-5) | Requant: 1/sc</text>
+    <text x="658" y="768" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">op0,1</text>
+    <text x="658" y="816" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">op_ds</text>
+    <text x="1050" y="786" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">ds_o</text>
+    <text x="1272" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">U_PK: Stats &amp; Packer</text>
+    <text x="1272" y="286" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">1c maxabs_p1 Cut -&gt;</text>
+    <text x="1272" y="308" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">  row_max[0..31]</text>
+    <text x="1272" y="348" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">Mode 5: 4-Lane ArgMax</text>
+    <text x="1272" y="386" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">Mode 3/6: Clamp INT8</text>
+    <text x="1272" y="410" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">  Linear / K-Tiled Pack</text>
+    <text x="1272" y="434" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">  AttnPack O_t[64][32]</text>
+    <text x="1272" y="476" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Pure Comb FP32 min/max</text>
+    <text x="1162" y="304" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">fp/i</text>
+    <text x="1162" y="438" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">mode</text>
+    <text x="1382" y="364" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">pk128</text>
+    <text x="1272" y="578" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">U_WF: AXI4 Write Engine</text>
+    <text x="1272" y="618" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">wf_data/strb [0:15]x128b</text>
+    <text x="1272" y="644" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">wc_addr/len  [0:7] CmdQ</text>
+    <text x="1272" y="686" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">Bounded Bursts &lt;= 8 beat</text>
+    <text x="1272" y="710" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">(Friendly to Arb2 m0!)</text>
+    <text x="1272" y="754" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#0f172a">0x200x SRAM &amp; 0x220x</text>
+    <text x="1272" y="778" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">URAM (FC1_f 384 KB)</text>
+    <text x="1272" y="814" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">MS_DRAIN: Wait All B</text>
+    <text x="1162" y="640" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">pk128</text>
+    <text x="1162" y="768" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">addr</text>
+    <text x="1382" y="700" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m_axi</text>
+    <text x="194" y="262" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">s_axi_* (0x100..1FFF)</text>
+    <text x="194" y="366" text-anchor="end" font-family="Consolas, monospace" font-size="8.4" font-weight="800" fill="#047857">attn_pack_{req,dst,rows}</text>
+    <text x="194" y="708" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">stream_rd_data (128b)</text>
+    <text x="194" y="782" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#0f172a">m_sram_r* (128b In)</text>
+    <text x="1466" y="686" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">m_sram_aw*/w*/ar*</text>
+    <text x="1466" y="710" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">-&gt; Arb2 m1 (&lt;=8 beats)</text>
+    <text x="1466" y="254" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">attn_pack_{busy,done}</text>
+    <text x="1466" y="454" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">stream_rd_{en,addr}</text>
+  </g>
+</svg>

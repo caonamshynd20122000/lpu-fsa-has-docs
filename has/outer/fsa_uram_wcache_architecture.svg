@@ -1,0 +1,119 @@
+<svg id="svg-fsa-uram-wcache" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="206" y="132" width="1248" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="238" y="178" width="344" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="612" y="178" width="476" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1118" y="178" width="304" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 268 L 268 268" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arr-navy)"/>
+    <path d="M 32 344 L 268 344" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 554 272 L 570 272 L 570 404 L 248 404 L 248 482 L 268 482" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 554 344 L 588 344 L 588 646 L 226 646 L 226 566 L 268 566" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 226 646 L 226 754 L 268 754" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <circle cx="226" cy="646" r="3.6" fill="#047857"/>
+    <path d="M 554 492 L 604 492 L 604 268 L 648 268" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 554 566 L 620 566 L 620 332 L 648 332" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 1056 300 L 1072 300 L 1072 400 L 636 400 L 636 724 L 648 724" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 636 508 L 648 508" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <circle cx="636" cy="508" r="3.6" fill="#1d4ed8"/>
+    <path d="M 1056 628 L 1102 628 L 1102 302 L 1184 302" fill="none" stroke="#0f172a" stroke-width="2.6"/>
+    <path d="M 1102 402 L 1184 402" fill="none" stroke="#0f172a" stroke-width="2.6"/>
+    <circle cx="1102" cy="402" r="3.6" fill="#0f172a"/>
+    <path d="M 554 754 L 576 754 L 576 858 L 1134 858 L 1134 754 L 1148 754" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 1134 754 L 1134 500 L 1271 500 L 1271 448" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <circle cx="1134" cy="754" r="3.6" fill="#047857"/>
+    <path d="M 1358 353 L 1402 353 L 1402 532 L 1118 532 L 1118 632 L 1148 632" fill="none" stroke="#0f172a" stroke-width="2.6"/>
+    <path d="M 1392 650 L 1628 650" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+    <path d="M 1392 748 L 1628 748" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="555" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1110" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="226" y="120" width="456" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FF_S0" data-kind="FF" data-nin="2" data-box="268,218,286,168" x="268" y="218" width="286" height="168" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon points="268,366 278,372 268,378" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF_S1" data-kind="FF" data-nin="2" data-box="268,424,286,206" x="268" y="424" width="286" height="206" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon points="268,610 278,616 268,622" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF_VP" data-kind="FF" data-nin="1" data-box="268,666,286,174" x="268" y="666" width="286" height="174" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <polygon points="268,820 278,826 268,832" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="FF_S2" data-kind="FF" data-nin="2" data-box="648,218,408,164" x="648" y="218" width="408" height="164" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon points="648,362 658,368 648,374" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="U_URAM" data-kind="SRAM" data-nin="2" data-box="648,418,408,422" x="648" y="418" width="408" height="422" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.4"/>
+    <polygon data-gate="M_S5" data-kind="MUX" data-nin="2" data-sel="bottom" data-box="1184,246,174,214" points="1184,246 1358,258 1358,448 1184,460" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="FF_S6" data-kind="FF" data-nin="2" data-box="1148,566,244,248" x="1148" y="566" width="244" height="248" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <polygon points="1148,794 1158,800 1148,806" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D fsa_uram_wcache 27.000 MiB (864x URAM288) 4-Bank 512-Bit Weight Cache (fsa_uram_wcache.sv · 7-Stage Pipe)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">4x 128b Write (S0 -&gt; S1 7-Group Tree -&gt; S2 Local FFs -&gt; URAM)</text>
+    <text x="579" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Fixed 7c Read Pipe (S0..S2 -&gt; S3 URAM -&gt; S4 OREG -&gt; S5/S6 MUX)</text>
+    <text x="1134" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Slice/Group Decode (addr[18:14] -&gt; 7 Grp x 4 Slices) &amp; Valid Pipe</text>
+    <text x="454" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">fsa_uram_wcache (27.0 MiB · 864x URAM288 · x4 Banks)</text>
+    <text x="254" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">S0 INPUT &amp; S1 7-GROUP FANOUT TREE</text>
+    <text x="630" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">S2 LOCAL FFs + S3/S4 27x256KB URAM SLICES</text>
+    <text x="1134" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">S5 4:1 &amp; S6 7:1 MUX TREE (7c)</text>
+    <text x="24" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM fsa_gemv_engine (4x128b)</text>
+    <text x="1466" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO fsa_gemv_engine (512b @ 7c)</text>
+    <text x="411" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">S0: Bank Input Registers (x4)</text>
+    <text x="411" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">wr_{en,sel[4:0],sub[13:0],data[127:0]}</text>
+    <text x="411" y="284" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">rd_{en,sel[4:0],sub[13:0]} (19b Addr)</text>
+    <text x="411" y="450" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">S1: 7-Group Fanout Regs (0..6)</text>
+    <text x="411" y="470" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">grp_{wr,rd}_en_s1[g] = (sel[4:2]==g)</text>
+    <text x="411" y="490" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">grp_{wr,rd}_{sel[1:0],sub[13:0],data}</text>
+    <text x="411" y="558" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">Cuts Cross-SLR Fanout: 1-&gt;27</text>
+    <text x="411" y="584" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">reduced to 1-&gt;7 Groups -&gt; 4 Slices!</text>
+    <text x="411" y="692" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_VP: S1..S6 Control Metadata</text>
+    <text x="411" y="712" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">rd_v_s1..s6 (Fixed 7-Cycle Valid)</text>
+    <text x="411" y="732" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">grp_rd_loc_s4[0..6] &amp; rd_grp_s4/s5</text>
+    <text x="852" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">S2: Per-Slice Local Input FFs (x27/Bank)</text>
+    <text x="852" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">(* max_fanout=8 *) s_we_s2, s_re_s2</text>
+    <text x="852" y="284" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">s_wsub/rsub[13:0], s_wlo/whi[63:0]</text>
+    <text x="852" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">Placed adjacent to each URAM288 cascade!</text>
+    <text x="852" y="448" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">S3 &amp; S4: 27 Slices / Bank (x4 Banks)</text>
+    <text x="852" y="476" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#047857">864 x URAM288 = 27.000 MiB (90% VU9P)</text>
+    <text x="852" y="522" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">Per Slice: 16,384 x 128b = 256 KB</text>
+    <text x="852" y="548" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">mem_lo[63:0] + mem_hi[63:0] (8 URAM288)</text>
+    <text x="852" y="574" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">cascade_height = 4 (Half Clock Region)</text>
+    <text x="852" y="600" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Zero Cross-SLR Cascade! (250 MHz Safe)</text>
+    <text x="852" y="650" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">S3: URAM288 Sync Read -&gt; lo_s3, hi_s3</text>
+    <text x="852" y="676" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">S4: URAM288 OREG Reg -&gt; lo_s4, hi_s4</text>
+    <text x="852" y="730" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">100% GPT-2 QKV (21.23M) + Out (7.08M)</text>
+    <text x="852" y="756" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">= 28,311,552 B = 27.000 MiB EXACT!</text>
+    <text x="852" y="802" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Sim Mode (`ifndef SYNTHESIS): 4 Slices</text>
+    <text x="658" y="512" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">s2_wr</text>
+    <text x="658" y="728" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s2_rd</text>
+    <text x="1046" y="632" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s4[0..26]</text>
+    <text x="1273" y="350" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">S5: 4:1x7</text>
+    <text x="1273" y="367" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">grp_dout_s5</text>
+    <text x="1192" y="306" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">s0..1</text>
+    <text x="1192" y="406" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">s2..3</text>
+    <text x="1271" y="224" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">7x Registered 4-to-1 Group Mux</text>
+    <text x="1270" y="592" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">S6: 7-to-1 Final Bank Reg</text>
+    <text x="1270" y="612" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">bank_dout_s6 &lt;= grp_dout[rd_grp_s5]</text>
+    <text x="1270" y="632" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">rd_valid_o[p] = rd_v_s6 (Fixed 7c)</text>
+    <text x="1270" y="704" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">1 Beat / Cycle / Bank Nonstop!</text>
+    <text x="1270" y="734" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">4x 128b = 512b = 64 B/cyc</text>
+    <text x="1270" y="764" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">13.71 GB/s @ 214.29 MHz</text>
+    <text x="1270" y="790" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">16.00 GB/s @ 250.00 MHz</text>
+    <text x="194" y="258" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">wr_{en,addr,data}[0..3]</text>
+    <text x="194" y="334" text-anchor="end" font-family="Consolas, monospace" font-size="8.6" font-weight="800" fill="#0f172a">rd_{en,addr}[0..3] (19b)</text>
+    <text x="1284" y="488" font-family="Consolas, monospace" font-size="8.6" font-weight="800" fill="#047857">grp_rd_loc_s4</text>
+    <text x="1466" y="640" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">rd_data_o[0..3] (512b)</text>
+    <text x="1466" y="664" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#1d4ed8">13.71 GB/s @ 214.29M</text>
+    <text x="1466" y="738" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">rd_valid_o[0..3] (7c)</text>
+  </g>
+</svg>
