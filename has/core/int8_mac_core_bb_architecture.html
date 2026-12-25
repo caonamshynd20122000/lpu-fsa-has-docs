@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Int8MacCoreBB — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-MACBB-033</span>
+    <span class="tb-title">Int8MacCoreBB — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="int8_mac_core_bb_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Lõi Số Học DSP48E2 và EXP2 (Int8MacCoreBB) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả vi kiến trúc lõi tổ hợp DSP48E2 MAC/EXP_S1, bộ cộng bão hòa CARRY8 EXP_ADD tách khỏi DSP và mạch PWL EXP2 9-bit 1 chu kỳ (FSA v2 Stage 1).</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-MACBB-033</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (214.29 MHz)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>Int8MacCoreBB</code> (chứa nguyên tử <code>DSP48E2 u_dsp</code>)</td>
+        <th>Khối cha / Số lượng</th><td><code>Int8MacUnit</code> ← <code>PE</code> (1,024× toàn mảng 32×32)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/hdl/verilog/fsa/Int8MacCoreBB.sv</code>, <code>Int8MacUnit.sv</code>, <code>PE.sv</code>, <code>Int8ArithmeticImpl.scala</code></td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan và Đột Phá Timing FSA v2 Stage 1</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D và Ánh Xạ Khối RTL</a></li>
+      <li><a href="#sec3">3. Đặc Tả Cổng Giao Tiếp và Điều Khiển DSP48E2</a></li>
+      <li><a href="#sec4">4. Vi Kiến Trúc 3 Nhánh Tính Toán Song Song</a></li>
+      <li><a href="#sec5">5. Cơ Chế Giải Mã Lệnh và Bảng Chọn Ngõ Ra</a></li>
+      <li><a href="#sec6">6. Luồng Tính Toán Chính Xác Bit-Exact Theo 4 Chế Độ</a></li>
+      <li><a href="#sec7">7. Phân Nhánh SYNTHESIS / Verilator và Ràng Buộc Vivado</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan và Đột Phá Timing FSA v2 Stage 1</h2>
+    <h3>1.1. Vai trò cốt lõi trong mảng 32 × 32</h3>
+    <p><code>Int8MacCoreBB</code> (<code>LPU/hdl/verilog/fsa/Int8MacCoreBB.sv</code>) là lõi số học thuần tổ hợp (<code>0 FF</code>) thực hiện toàn bộ tính toán số nguyên bên trong mỗi phần tử xử lý <code>PE[r, c]</code>. Toàn bộ mảng Systolic 32 × 32 khởi tạo <strong>1,024 bản sao</strong> của <code>Int8MacCoreBB</code>, tương ứng trực tiếp <strong>1,024 bộ DSP48E2</strong> trên chip FPGA Xilinx UltraScale+ XCVU9P (VCU118).</p>
+    <h3>1.2. Ba cải tiến vi kiến trúc giúp nâng tần số từ 100 MHz lên 214/250 MHz</h3>
+    <ol>
+      <li><strong>Khởi tạo DSP48E2 thuần nhân-cộng (<code>Multiply-only / MAC</code>) và tách bộ cộng <code>EXP_ADD</code> ra khỏi DSP:</strong> Trong FSA v1, phép cộng bão hòa <code>S − max</code> (<code>EXP_ADD</code>) phải vòng qua bộ MUX toán hạng <code>C</code>/<code>A</code> rộng 32-bit vào DSP48E2, kéo dài đường tổ hợp. Ở FSA v2 Stage 1, <code>Int8MacCoreBB</code> dùng chỉ thị <code>(* use_dsp = "no" *)</code> để đẩy <code>EXP_ADD</code> sang một chuỗi cộng <code>CARRY8</code> chuyên dụng dài 33-bit chạy hoàn toàn song song với <code>u_dsp</code>.</li>
+      <li><strong>Kẹp trước 13-bit song song (<code>Pre-Clamp13</code>):</strong> Thay vì đưa nguyên vector 32-bit từ <code>expReg</code> vào phép nhân <code>EXP_S1</code> và phép mũ <code>EXP2</code> (tốn tới 5 tầng LUT6 so sánh biên <code>[-2048, 0]</code> ngay trên đường găng), khối <code>U4: Pre-Clamp13</code> nén kết quả <code>EXP_ADD</code> xuống còn 13-bit có dấu <code>[-2049, +2049]</code> ngay cuối chu kỳ <code>t = 66</code> và chốt trong <code>PE.FF3b (expClamped13)</code>.</li>
+      <li><strong>Mạch hàm mũ <code>EXP2</code> PWL 9-bit cục bộ 1 chu kỳ:</strong> Thay thế chuỗi quét 16 chu kỳ dùng chung từ <code>CMP</code> của FSA v1 bằng mạch tổ hợp PWL 9-bit nằm gọn trong <code>U5</code>, rút ngắn độ trễ tính <i>P</i> = 2<sup>(<i>S</i> − <i>m</i>)·scale</sup> từ 16 chu kỳ xuống đúng <strong>1 chu kỳ</strong> (0 DSP, chỉ dùng ~25 LUT6).</li>
+    </ol>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D và Ánh Xạ Khối RTL</h2>
+    <p>Hình 2.1 mô tả chính xác từng phần tử phần cứng trong <code>Int8MacCoreBB.sv:1–97</code>: đường dữ liệu <code>DSP48E2</code> + kẹp <code>S1</code> (vùng trên), bộ cộng bão hòa <code>CARRY8 EXP_ADD</code> + kẹp 13-bit (vùng giữa), bộ giải mã <code>in_cmd</code> + bộ tính <code>EXP2</code> 1 chu kỳ (vùng dưới) và hai bộ MUX chọn ngõ ra <code>M2/M3</code> (vùng phải).</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="int8_mac_core_bb_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-int8-mac-core-bb" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="196" y="132" width="1268" height="756" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="228" y="174" width="886" height="260" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="228" y="452" width="886" height="194" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="228" y="664" width="886" height="196" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1142" y="174" width="290" height="686" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 238 L 316 238" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 32 278 L 316 278" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 260 278 L 260 680 L 684 680 L 684 748 L 784 748" fill="none" stroke="#1d4ed8" stroke-width="1.9"/>
+    <circle cx="260" cy="278" r="3.6" fill="#1d4ed8"/>
+    <path d="M 32 306 L 242 306 L 242 324 L 434 324 L 434 306 L 476 306" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 32 350 L 476 350" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 278 350 L 278 586 L 476 586" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <circle cx="278" cy="350" r="3.6" fill="#0f172a"/>
+    <path d="M 32 524 L 476 524" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 32 770 L 308 770" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 388 258 L 476 258" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 736 278 L 772 278 L 772 244 L 1628 244" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 772 278 L 772 352 L 856 352" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <circle cx="772" cy="278" r="3.6" fill="#0f172a"/>
+    <path d="M 1080 332 L 1180 332 L 1180 496 L 1236 496" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 1080 376 L 1162 376 L 1162 628 L 1236 628" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 720 544 L 790 544 L 790 514 L 1198 514 L 1198 538 L 1236 538" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 790 544 L 790 578 L 856 578" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <circle cx="790" cy="544" r="3.6" fill="#0f172a"/>
+    <path d="M 1080 578 L 1198 578 L 1198 668 L 1236 668" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 1320 516 L 1628 516" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1320 648 L 1628 648" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 1080 748 L 1628 748" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 540 728 L 576 728 L 576 654 L 416 654 L 416 388 L 476 388" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 352 184 L 352 218" fill="none" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-ctrl)"/>
+    <path d="M 540 766 L 752 766 L 752 444 L 1278 444 L 1278 472" fill="none" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1278 574 L 1278 604" fill="none" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-ctrl)"/>
+    <path d="M 540 808 L 620 808 L 620 848 L 1628 848" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="470" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="920" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="216" y="120" width="208" height="24" rx="4" fill="#0f172a"/>
+    <polygon data-gate="M1" data-kind="MUX" data-nin="2" data-sel="top" data-box="316,212,72,92" points="316,212 388,224 388,292 316,304" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="4" data-box="476,212,260,198" x="476" y="212" width="260" height="198" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="U2" data-kind="ALU" data-nin="1" data-box="856,296,224,114" x="856" y="296" width="224" height="114" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <rect data-gate="U3" data-kind="ALU" data-nin="2" data-box="476,488,244,134" x="476" y="488" width="244" height="134" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="U4" data-kind="ALU" data-nin="1" data-box="856,530,224,96" x="856" y="530" width="224" height="96" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <rect data-gate="D1" data-kind="DEC" data-nin="1" data-box="308,704,232,132" x="308" y="704" width="232" height="132" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="U5" data-kind="ALU" data-nin="1" data-box="784,700,296,136" x="784" y="700" width="296" height="136" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon data-gate="M2" data-kind="MUX" data-nin="2" data-sel="top" data-box="1236,466,84,100" points="1236,466 1320,478 1320,554 1236,566" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <polygon data-gate="M3" data-kind="MUX" data-nin="2" data-sel="top" data-box="1236,598,84,100" points="1236,598 1320,610 1320,686 1236,698" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D Int8MacCoreBB Microarchitecture (DSP48E2 MAC/S1 + Off-DSP CARRY8 EXP_ADD + 1-Cycle PWL EXP2 · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Signed Weight / Clamped 13b / S1-PWL Path (8b / 13b)</text>
+    <text x="494" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Activation B (8b) &amp; 32-bit MAC / EXP_ADD Datapath (32b)</text>
+    <text x="944" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Opcode Decode (isExpS1 / isExpAdd / isExp2) &amp; DSP OPMODE</text>
+    <text x="320" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">Int8MacCoreBB (x1,024)</text>
+    <text x="456" y="196" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">DSP48E2 MULTIPLY / MAC &amp; S1 CLAMP</text>
+    <text x="456" y="474" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">OFF-DSP CARRY8 EXP_ADD &amp; PRE-CLAMP13</text>
+    <text x="774" y="686" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">CMD DECODER &amp; 1-CYCLE 9-BIT PWL EXP2</text>
+    <text x="1158" y="196" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">EXP OUTPUT MUXES</text>
+    <text x="354" y="255" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M1</text>
+    <text x="354" y="272" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">dsp_a</text>
+    <text x="324" y="242" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">0</text>
+    <text x="324" y="282" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">1</text>
+    <text x="606" y="240" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">U1: u_dsp (DSP48E2)</text>
+    <text x="606" y="258" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">0-Reg Combinational</text>
+    <text x="606" y="326" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">MAC: A*B+C (0x035)</text>
+    <text x="606" y="346" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">S1 : A*B   (0x005)</text>
+    <text x="606" y="396" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">1x DSP48E2 / PE</text>
+    <text x="486" y="262" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">A[29:0]</text>
+    <text x="486" y="310" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">B[17:0]</text>
+    <text x="486" y="354" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">C[47:0]</text>
+    <text x="486" y="392" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">OPMODE</text>
+    <text x="726" y="282" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">P[47:0]</text>
+    <text x="968" y="322" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">U2: S1 Clamp</text>
+    <text x="968" y="340" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">[-2048, 0] Q5.7</text>
+    <text x="968" y="384" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">&amp;P[19:11]</text>
+    <text x="968" y="400" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">-&gt; s1Clamped</text>
+    <text x="866" y="356" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">P[20:0]</text>
+    <text x="1070" y="336" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">32b</text>
+    <text x="1070" y="380" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">13b</text>
+    <text x="598" y="518" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">U3: CARRY8 EXP_ADD</text>
+    <text x="598" y="536" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">(* use_dsp = &quot;no&quot; *)</text>
+    <text x="598" y="562" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">sum33 = sext(exp)+sext(c)</text>
+    <text x="598" y="584" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Sat -&gt; 0x80000000/7FFFFFFF</text>
+    <text x="486" y="528" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">in_exp</text>
+    <text x="486" y="590" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">in_c</text>
+    <text x="710" y="548" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">addRes</text>
+    <text x="968" y="558" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">U4: Pre-Clamp13</text>
+    <text x="968" y="578" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">hi_ones / hi_zeros</text>
+    <text x="968" y="600" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">[-2049, +2049] (13b)</text>
+    <text x="866" y="582" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">addRes</text>
+    <text x="1070" y="582" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">cl13</text>
+    <text x="424" y="734" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">D1: CMD Decoder</text>
+    <text x="424" y="758" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">3&#x27;h0: MAC  (0x035)</text>
+    <text x="424" y="778" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">3&#x27;h1: EXP2 | 2: ADD</text>
+    <text x="424" y="798" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">3&#x27;h3: EXP_S1 (0x005)</text>
+    <text x="318" y="774" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">cmd[2:0]</text>
+    <text x="530" y="732" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">isExpS1</text>
+    <text x="530" y="770" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">isExpAdd</text>
+    <text x="530" y="812" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">isExp2</text>
+    <text x="932" y="726" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">U5: 9-bit PWL EXP2 (1-cyc)</text>
+    <text x="932" y="776" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">u_T -&gt; k[3:0], frac8</text>
+    <text x="932" y="798" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">sum9 = (1&lt;&lt;k) + (frac&gt;&gt;7-k)</text>
+    <text x="932" y="820" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">round + sat [0, 127] (0 DSP)</text>
+    <text x="794" y="752" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">cl13</text>
+    <text x="1070" y="752" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">exp2[7:0]</text>
+    <text x="1280" y="513" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M2</text>
+    <text x="1280" y="530" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">out_exp</text>
+    <text x="1244" y="500" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">0</text>
+    <text x="1244" y="542" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">1</text>
+    <text x="1280" y="645" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M3</text>
+    <text x="1280" y="662" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">cl13</text>
+    <text x="1244" y="632" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">0</text>
+    <text x="1244" y="672" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">1</text>
+    <text x="184" y="228" text-anchor="end" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#1d4ed8">in_a[7:0]</text>
+    <text x="184" y="268" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">in_exp_clamped13</text>
+    <text x="184" y="293" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">[12:0] (Q5.7)</text>
+    <text x="184" y="318" text-anchor="end" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#0f172a">in_b[7:0]</text>
+    <text x="184" y="342" text-anchor="end" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#0f172a">in_c[31:0]</text>
+    <text x="184" y="514" text-anchor="end" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#0f172a">in_exp[31:0]</text>
+    <text x="184" y="760" text-anchor="end" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#047857">in_cmd[2:0]</text>
+    <text x="432" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">dsp_a</text>
+    <text x="1476" y="234" font-family="Consolas, monospace" font-size="10.6" font-weight="800" fill="#0f172a">out_mac[31:0]</text>
+    <text x="1476" y="260" font-family="Segoe UI, Inter, sans-serif" font-size="9.0" font-weight="700" fill="#475569">dsp_p[31:0] -&gt; PE M5/M6</text>
+    <text x="814" y="342" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">dsp_p</text>
+    <text x="1188" y="322" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s1Clamped</text>
+    <text x="970" y="504" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">addResult[31:0]</text>
+    <text x="1148" y="664" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">add_cl13</text>
+    <text x="1476" y="506" font-family="Consolas, monospace" font-size="10.6" font-weight="800" fill="#0f172a">out_exp[31:0]</text>
+    <text x="1476" y="532" font-family="Segoe UI, Inter, sans-serif" font-size="9.0" font-weight="700" fill="#475569">To PE FF3a (expReg)</text>
+    <text x="1476" y="638" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">out_exp_clamped13</text>
+    <text x="1476" y="664" font-family="Segoe UI, Inter, sans-serif" font-size="9.0" font-weight="700" fill="#475569">[12:0] To PE FF3b</text>
+    <text x="1476" y="738" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#1d4ed8">out_elemType[7:0]</text>
+    <text x="1476" y="764" font-family="Segoe UI, Inter, sans-serif" font-size="9.0" font-weight="700" fill="#475569">Prob P [0..127] -&gt; FF2</text>
+    <text x="394" y="198" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">isExpS1</text>
+    <text x="448" y="378" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">isExpS1</text>
+    <text x="1278" y="434" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">isExpAdd</text>
+    <text x="1338" y="592" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">isExpAdd</text>
+    <text x="1476" y="838" font-family="Consolas, monospace" font-size="10.6" font-weight="800" fill="#047857">out_exp2</text>
+    <text x="1476" y="864" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">1b (in_cmd == 3&#x27;h1)</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D lõi Int8MacCoreBB (Int8MacCoreBB.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Ánh xạ 1-đối-1 giữa các khối trong Hình 2.1 và mã nguồn Int8MacCoreBB.sv.</caption>
+        <thead><tr><th>Mã khối</th><th>Tín hiệu / Thực thể RTL</th><th>Dòng nguồn</th><th>Loại phần tử</th><th>Chức năng chính</th></tr></thead>
+        <tbody>
+          <tr><td><code>D1</code></td><td><code>isExp2</code>, <code>isExpAdd</code>, <code>isExpS1</code></td><td><code>Int8MacCoreBB.sv:16–18</code></td><td>Bộ giải mã 3-bit</td><td>Giải mã <code>in_cmd</code> thành 3 cờ đơn bit điều khiển <code>M1</code>, <code>u_dsp.OPMODE</code>, <code>M2</code>, <code>M3</code> và <code>out_exp2</code>.</td></tr>
+          <tr><td><code>M1</code></td><td><code>dsp_a[29:0]</code> MUX</td><td><code>Int8MacCoreBB.sv:21–22</code></td><td>MUX 2→1 (30-bit)</td><td>Chọn <code>sext30(in_exp_clamped13)</code> khi <code>isExpS1 = 1</code>, ngược lại chọn <code>sext30(in_a[7:0])</code>.</td></tr>
+          <tr><td><code>U1</code></td><td><code>DSP48E2 u_dsp</code></td><td><code>Int8MacCoreBB.sv:28–60</code></td><td>DSP48E2 (tổ hợp 0c)</td><td>Tính <code>P = A*B + C</code> (<code>OPMODE = 9'h035</code>) khi MAC hoặc <code>P = A*B</code> (<code>9'h005</code>) khi <code>EXP_S1</code>.</td></tr>
+          <tr><td><code>U2</code></td><td><code>s1_ge_neg2048</code>, <code>s1Clamped</code></td><td><code>Int8MacCoreBB.sv:65–68</code></td><td>Mạch kẹp biên</td><td>Kẹp tích 21-bit <code>dsp_p[20:0]</code> vào miền âm <code>[-2048, 0]</code> (<code>32'hFFFFF800..32'h0</code>).</td></tr>
+          <tr><td><code>U3</code></td><td><code>exp_add_sum33</code>, <code>addResult</code></td><td><code>Int8MacCoreBB.sv:71–74</code></td><td>CARRY8 33b (<code>use_dsp="no"</code>)</td><td>Cộng có dấu bão hòa 32-bit <code>sat32(in_exp + in_c)</code> tách hoàn toàn khỏi DSP48E2.</td></tr>
+          <tr><td><code>U4</code></td><td><code>add_hi_ones</code>, <code>add_clamped13</code></td><td><code>Int8MacCoreBB.sv:76–79</code></td><td>Mạch kẹp trước 13b</td><td>Nén <code>addResult</code> về miền 13-bit <code>[-2049, +2049]</code> (<code>13'h17FF</code> / <code>13'h0801</code>) chuẩn bị cho <code>EXP_S1</code>.</td></tr>
+          <tr><td><code>U5</code></td><td><code>u_clamped</code> .. <code>exp2_elem</code></td><td><code>Int8MacCoreBB.sv:82–90</code></td><td>PWL 9-bit EXP2 (1c)</td><td>Xấp xỉ tuyến tính từng đoạn <code>round(128 × 2<sup>u/128</sup>)</code>, bão hòa về <code>[0, 127]</code>.</td></tr>
+          <tr><td><code>M2, M3</code></td><td><code>out_exp</code>, <code>out_exp_clamped13</code></td><td><code>Int8MacCoreBB.sv:93–94</code></td><td>2× MUX 2→1 (32b/13b)</td><td>Chọn kết quả từ nhánh <code>EXP_ADD</code> (<code>isExpAdd = 1</code>) hoặc nhánh <code>EXP_S1</code> (<code>0</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Đặc Tả Cổng Giao Tiếp và Điều Khiển DSP48E2</h2>
+    <p>Nguyên tử <code>u_dsp</code> được cấu hình với toàn bộ thanh ghi đường ống bên trong bằng 0 (<code>AREG=0, BREG=0, CREG=0, MREG=0, PREG=0, OPMODEREG=0, ALUMODEREG=0</code>), chân <code>CLK</code> và toàn bộ chân <code>CE*</code>/<code>RST*</code> nối cứng <code>1'b0</code>, biến DSP48E2 thành một khối nhân-cộng tổ hợp thuần túy 0 chu kỳ khớp đúng với tầng <code>Pipe(1c)</code> ngoài <code>PE.sv</code>.</p>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 3.1 — Cấu hình trường OPMODE 9-bit và toán hạng của u_dsp (Int8MacCoreBB.sv:21–60).</caption>
+        <thead><tr><th>Chế độ</th><th><code>isExpS1</code></th><th><code>OPMODE[8:0]</code></th><th><code>W / Z / Y / X</code> (DSP48E2 ALU)</th><th>Toán hạng <code>A[29:0]</code></th><th>Toán hạng <code>B[17:0]</code></th><th>Toán hạng <code>C[47:0]</code></th><th>Đầu ra <code>dsp_p</code></th></tr></thead>
+        <tbody>
+          <tr><td>MAC (<code>3'h0</code>)</td><td><code>0</code></td><td><code>9'h035</code> (<code>00_011_01_01</code>)</td><td><code>W=0, Z=C, Y+X=M</code></td><td><code>sext30(in_a[7:0])</code></td><td><code>sext18(in_b[7:0])</code></td><td><code>sext48(in_c[31:0])</code></td><td><code>in_a × in_b + in_c</code></td></tr>
+          <tr><td>EXP_S1 (<code>3'h3</code>)</td><td><code>1</code></td><td><code>9'h005</code> (<code>00_000_01_01</code>)</td><td><code>W=0, Z=0, Y+X=M</code></td><td><code>sext30(in_exp_clamped13)</code></td><td><code>sext18(in_b[7:0])</code> (= 23)</td><td>Bỏ qua (<code>Z=0</code>)</td><td><code>in_exp_clamped13 × 23</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Vi Kiến Trúc 3 Nhánh Tính Toán Song Song</h2>
+    <h3>4.1. Nhánh 1 — Nhân-cộng DSP48E2 và Kẹp biên <code>EXP_S1</code> (<code>U1 + U2</code>)</h3>
+    <p>Trong phép <code>EXP_S1</code> (<code>t = 67</code>), toán hạng <code>in_exp_clamped13</code> mang giá trị <code>S − max ≤ 0</code> đã kẹp ở <code>[-2049, +2049]</code>, nhân với hằng số <code>AttentionScale = round(128 / (ln(2)·√64)) = 23</code> (dạng Q1.7). Giá trị tích tối đa nằm gọn trong 21-bit có dấu <code>dsp_p[20:0]</code>. Mạch <code>U2</code> kiểm tra bit dấu <code>dsp_p[20]</code> và phép AND 9 bit cao <code>s1_ge_neg2048 = &amp;dsp_p[19:11]</code> để kẹp cứng về miền âm <code>[-2048, 0]</code>:</p>
+    <div class="eq-block">
+      s1_ge_neg2048 = &amp;dsp_p[19:11]  // Đúng khi giá trị âm &gt;= -2048 (mọi bit [19:11] đều bằng 1)<br/>
+      s1Clamped     = (~dsp_p[20])  ? 32'h00000000                     // Dương -&gt; kẹp về 0<br/>
+                    : s1_ge_neg2048 ? {{11{dsp_p[20]}}, dsp_p[20:0]}   // Trong [-2048, -1] -&gt; giữ nguyên<br/>
+                    :                 32'hFFFFF800                     // &lt; -2048 -&gt; bão hòa về -2048
+    </div>
+
+    <h3>4.2. Nhánh 2 — Bộ cộng bão hòa <code>CARRY8 EXP_ADD</code> và <code>Pre-Clamp13</code> (<code>U3 + U4</code>)</h3>
+    <p>Bộ cộng mở rộng dấu lên 33-bit (<code>exp_add_sum33 = sext33(in_exp) + sext33(in_c)</code>) phát hiện tràn dấu tức thì bằng 2 bit cao nhất <code>[32:31]</code> (<code>2'b10</code> là tràn âm về <code>32'h80000000</code>, <code>2'b01</code> là tràn dương về <code>32'h7FFFFFFF</code>). Đồng thời mạch <code>U4</code> kiểm tra 20 bit <code>addResult[30:11]</code> bằng hai cây cổng <code>&amp;</code> / <code>~|</code> để xuất bản kẹp 13-bit <code>add_clamped13</code> trong miền <code>[-2049, +2049]</code> (<code>13'h17FF</code> khi nhỏ hơn −2048, <code>13'h0801</code> khi lớn hơn +2047).</p>
+
+    <h3>4.3. Nhánh 3 — Xấp xỉ hàm mũ 1 chu kỳ <code>PWL 9-bit EXP2</code> (<code>U5</code>)</h3>
+    <p>Tại chu kỳ <code>t = 68</code>, đầu vào <code>in_exp_clamped13</code> biểu diễn số dấu phẩy tĩnh <code>x = u / 128</code> với <code>u ∈ [-2048, 0]</code> (tức <code>x ∈ [-16, 0]</code>). Mạch <code>U5</code> cộng dịch +2048 bằng duy nhất một cổng đảo bit MSB (<code>_u_T = {~u_clamped[11], u_clamped[10:0]} ∈ [0, 2048]</code>), tách phần nguyên <code>k = floor((x + 16)) ∈ [0, 15]</code> và phần lẻ <code>frac8 ∈ [0, 128]</code>, sau đó tính xấp xỉ tuyến tính từng đoạn <code>2<sup>k−8</sup> · (1 + frac8 / 128)</code> bằng đúng 1 bộ dịch phải và 1 bộ cộng 9-bit:</p>
+    <div class="eq-block">
+      u_clamped   = (~in_exp_clamped13[12]) ? 12'h000 : (in_exp_clamped13[11] ? in_exp_clamped13[11:0] : 12'h800)<br/>
+      _u_T        = {~u_clamped[11], u_clamped[10:0]}            // u + 2048 ∈ [0, 2048]<br/>
+      k[3:0]      = (_u_T[11:7] == 5'h10) ? 4'hF : _u_T[10:7]    // Nếu u = 0 (-&gt; _u_T=2048): k=15, frac8=128<br/>
+      frac8[7:0]  = (_u_T[11:7] == 5'h10) ? 8'h80 : {1'b0, _u_T[6:0]}<br/>
+      pwl_hi_term = (k[2:0] &lt;= 3'h1) ? {6'h0, frac8[7:6]} : (frac8 &gt;&gt; (3'h7 - k[2:0]))<br/>
+      pwl_sum9    = (9'h1 &lt;&lt; k[2:0]) + {1'b0, pwl_hi_term}       // 2 × (128 · 2<sup>x</sup>) dạng 9-bit<br/>
+      p8_sum      = pwl_sum9[8:1] + {7'h0, pwl_sum9[0]}          // Làm tròn nửa lên (round-half-up)<br/>
+      exp2_elem   = (!k[3]) ? 8'h0 : (p8_sum[7] ? 8'h7F : p8_sum) // Nếu k &lt; 8 (x &lt; -8): 0; nếu 128: kẹp 127
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Cơ Chế Giải Mã Lệnh và Bảng Chọn Ngõ Ra</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 5.1 — Bảng chân lý đầy đủ các tín hiệu điều khiển nội bộ và ngõ ra theo in_cmd[2:0].</caption>
+        <thead><tr><th><code>in_cmd</code></th><th><code>isExp2</code></th><th><code>isExpAdd</code></th><th><code>isExpS1</code></th><th><code>M1 (dsp_a)</code></th><th><code>OPMODE</code></th><th><code>M2 (out_exp)</code></th><th><code>M3 (clamped13)</code></th><th><code>out_exp2</code></th></tr></thead>
+        <tbody>
+          <tr><td><code>3'h0</code> (MAC)</td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>sext(in_a)</code></td><td><code>9'h035</code></td><td><code>s1Clamped</code> (không chốt)</td><td><code>s1Clamped[12:0]</code></td><td><code>0</code></td></tr>
+          <tr><td><code>3'h1</code> (EXP2)</td><td><code>1</code></td><td><code>0</code></td><td><code>0</code></td><td><code>sext(in_a)</code></td><td><code>9'h035</code></td><td><code>s1Clamped</code> (không chốt)</td><td><code>s1Clamped[12:0]</code></td><td><strong><code>1</code></strong></td></tr>
+          <tr><td><code>3'h2</code> (EXP_ADD)</td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>sext(in_a)</code></td><td><code>9'h035</code></td><td><strong><code>addResult</code></strong></td><td><strong><code>add_clamped13</code></strong></td><td><code>0</code></td></tr>
+          <tr><td><code>3'h3</code> (EXP_S1)</td><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td><td><strong><code>sext(in_cl13)</code></strong></td><td><strong><code>9'h005</code></strong></td><td><strong><code>s1Clamped</code></strong></td><td><strong><code>s1Clamped[12:0]</code></strong></td><td><code>0</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Luồng Tính Toán Chính Xác Bit-Exact Theo 4 Chế Độ</h2>
+    <p>Bảng 6.1 minh họa các giá trị số cụ thể kiểm chứng độ chính xác 100% bit-exact của chuỗi Softmax tại chỗ bên trong <code>Int8MacCoreBB</code> (ví dụ điểm tương quan <i>S</i> = 100, cực đại hàng <i>m</i> = 110, <code>AttentionScale = 23</code>):</p>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 6.1 — Ví dụ số bit-exact xuyên suốt chuỗi MAC → EXP_ADD → EXP_S1 → EXP2.</caption>
+        <thead><tr><th>Bước / Chu kỳ</th><th><code>in_cmd</code></th><th>Đầu vào chính</th><th>Phép toán nội bộ</th><th>Kết quả ngõ ra</th></tr></thead>
+        <tbody>
+          <tr><td>Tích lũy điểm (<code>t &lt; 65</code>)</td><td><code>3'h0</code></td><td><code>in_a=5, in_b=-3, in_c=115</code></td><td><code>DSP48E2: 5×(-3) + 115</code></td><td><code>out_mac = 100</code></td></tr>
+          <tr><td>Trừ cực đại (<code>t = 66</code>)</td><td><code>3'h2</code></td><td><code>in_exp=100, in_c=-110</code></td><td><code>CARRY8: 100 + (-110) = -10</code></td><td><code>out_exp = -10</code>; <code>cl13 = -10</code></td></tr>
+          <tr><td>Nhân scale (<code>t = 67</code>)</td><td><code>3'h3</code></td><td><code>in_cl13=-10, in_b=23</code></td><td><code>DSP48E2: (-10)×23 = -230 ∈ [-2048,0]</code></td><td><code>out_exp = -230</code>; <code>cl13 = -230</code></td></tr>
+          <tr><td>Hàm mũ 1c (<code>t = 68</code>)</td><td><code>3'h1</code></td><td><code>in_cl13=-230</code> (<code>x = -1.797</code>)</td><td><code>_u_T=1818 → k=14 (k[2:0]=6), frac8=26 → sum9=77 → p8=39</code></td><td><code>out_elemType = 39</code> (~<code>128×2<sup>-1.797</sup>=36.8</code>); <code>out_exp2=1</code></td></tr>
+          <tr><td>Trường hợp <i>S</i> = <i>m</i></td><td><code>3'h1</code></td><td><code>in_cl13 = 0</code> (<code>x = 0</code>)</td><td><code>_u_T=2048 → k=15, frac8=128 → sum9=256 → p8=128 → sat 127</code></td><td><code>out_elemType = 127</code> (<code>0x7F</code>, giá trị đỉnh INT8 dương)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Phân Nhánh SYNTHESIS / Verilator và Ràng Buộc Vivado</h2>
+    <ul>
+      <li><strong>Phân nhánh mô phỏng (<code>`else</code>, dòng 61–62):</strong> Khi mô phỏng trên Verilator/Icarus Verilog (không định nghĩa <code>SYNTHESIS</code>), lõi tính <code>sim_ab = $signed(dsp_a[12:0]) * $signed(dsp_b[7:0])</code> và <code>dsp_p = isExpS1 ? sim_ab : (sim_ab + $signed(dsp_c))</code>, cho kết quả hoàn toàn khớp từng bit với <code>DSP48E2</code> thực tế vì <code>dsp_a</code> luôn nằm trong 13-bit có dấu và <code>dsp_b</code> trong 8-bit có dấu.</li>
+      <li><strong>Thuộc tính <code>(* use_dsp = "no" *)</code> (dòng 71):</strong> Bắt buộc ngăn Vivado suy diễn thêm một DSP48E2 thứ hai cho bộ cộng <code>EXP_ADD</code> (nếu thiếu thuộc tính này, mảng 32×32 sẽ phình từ 1,024 DSP lên 2,048 DSP và xấu timing hơn do độ trễ dây nối giữa hai DSP).</li>
+      <li><strong>Cảnh báo Verilator:</strong> Khối <code>/* verilator lint_off UNUSEDSIGNAL */</code> (dòng 20–26) chỉ dùng để tắt cảnh báo các bit mở rộng dấu <code>dsp_p[47:32]</code> và <code>dsp_a[29:13]</code> trong nhánh mô phỏng; khi tổng hợp Vivado toàn bộ chân 30b/18b/48b được nối đúng quy chuẩn Xilinx UG579.</li>
+    </ul>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Phân tích PPA của Int8MacCoreBB trên XCVU9P (VCU118 @ 214.29 MHz).</caption>
+        <thead><tr><th>Chỉ tiêu PPA</th><th>Giá trị / 1 đơn vị</th><th>Toàn mảng (1,024 đơn vị)</th><th>Tác động thiết kế</th></tr></thead>
+        <tbody>
+          <tr><td>DSP48E2</td><td>1 DSP48E2</td><td><strong>1,024 / 6,840 (15.0%)</strong></td><td>100% DSP của mảng 32×32 nằm ở khối này; giữ dư &gt;5,000 DSP cho GEMV/Epilogue/Accumulator.</td></tr>
+          <tr><td>LUT6 &amp; CARRY8</td><td>~75 LUT6, 4 CARRY8</td><td>~76,800 LUT6 (6.5% XCVU9P)</td><td>Rất nhỏ gọn nhờ PWL 9-bit không dùng bộ nhân thứ hai và kẹp sẵn 13-bit.</td></tr>
+          <tr><td>Flip-Flop</td><td>0 FF</td><td>0 FF</td><td>Thuần tổ hợp; cho phép <code>SystolicArray</code> đặt <code>pipe_no_reset</code> tối ưu vị trí sát DSP.</td></tr>
+          <tr><td>Đường găng tổ hợp</td><td>~3.85 ns (<code>dsp_a → DSP48E2 → out_mac</code>)</td><td>Đạt <strong>214.29 MHz</strong> (đích 250 MHz)</td><td>Bỏ bộ cộng <code>EXP_ADD</code> khỏi DSP + dùng <code>expClamped13</code> cắt giảm ~1.8 ns so với FSA v1.</td></tr>
+          <tr><td>Thông lượng tính toán</td><td>2 OPS/chu kỳ (1 MAC)</td><td><strong>438.3 GOPS đỉnh</strong> @ 214.29 MHz</td><td>Kết hợp PWL <code>EXP2</code> 1 chu kỳ giúp tiết kiệm 15 chu kỳ trên mỗi 32×32 tile Attention.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

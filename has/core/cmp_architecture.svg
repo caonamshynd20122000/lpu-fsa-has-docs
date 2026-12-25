@@ -1,0 +1,155 @@
+<svg id="svg-cmp-arch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="196" y="132" width="1268" height="744" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="228" y="178" width="356" height="614" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="614" y="178" width="500" height="614" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1144" y="178" width="290" height="614" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 256 L 262 256" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 284 L 262 284" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 384 L 462 384" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 390 454 L 424 454 L 424 434 L 462 434" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 486 266 L 501 266 L 501 364" fill="none" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-ctrl)"/>
+    <path d="M 540 410 L 562 410 L 562 380 L 790 380" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 562 380 L 562 330 L 1264 330 L 1264 404 L 1296 404" fill="none" stroke="#1d4ed8" stroke-width="1.9"/>
+    <circle cx="562" cy="380" r="3.6" fill="#1d4ed8"/>
+    <path d="M 742 416 L 790 416" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 816 260 L 842 260 L 842 308 L 636 308 L 636 452 L 790 452" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 829 322 L 829 362" fill="none" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-ctrl)"/>
+    <path d="M 868 416 L 914 416" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 816 608 L 876 608 L 876 506 L 914 506" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 876 608 L 876 682 L 622 682 L 622 260 L 650 260" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <circle cx="876" cy="608" r="3.6" fill="#1d4ed8"/>
+    <path d="M 1092 432 L 1106 432 L 1106 716 L 636 716 L 636 608 L 650 608" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 1092 506 L 1248 506 L 1248 492 L 1296 492" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 1254 250 L 1278 250 L 1278 366 L 1296 366" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 238 619 L 262 619" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 414 619 L 442 619" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 568 619 L 594 619 L 594 752 L 1176 752 L 1176 446 L 1296 446" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1344 302 L 1344 346" fill="none" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1392 432 L 1628 432" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1194 678 L 1234 678" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1194 714 L 1234 714" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1392 696 L 1628 696" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 832 L 1628 832" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="470" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="920" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="216" y="120" width="176" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="U0" data-kind="CMP" data-nin="2" data-box="262,218,224,96" x="262" y="218" width="224" height="96" rx="6" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+    <rect x="262" y="434" width="128" height="40" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+    <polygon data-gate="M1" data-kind="MUX" data-nin="2" data-sel="top" data-box="462,356,78,108" points="462,356 540,368 540,452 462,464" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="FF3" data-kind="FF" data-nin="1" data-box="262,578,152,82" x="262" y="578" width="152" height="82" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+    <polygon points="262,640 272,646 262,652" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <rect data-gate="R1" data-kind="ROM" data-nin="1" data-box="442,578,126,82" x="442" y="578" width="126" height="82" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+    <rect data-gate="FF1" data-kind="FF" data-nin="1" data-box="650,218,166,86" x="650" y="218" width="166" height="86" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="650,284 660,290 650,296" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF2" data-kind="FF" data-nin="1" data-box="650,566,166,86" x="650" y="566" width="166" height="86" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="650,632 660,638 650,644" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect x="650" y="398" width="92" height="36" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+    <polygon data-gate="M2" data-kind="MUX" data-nin="3" data-sel="top" data-box="790,354,78,126" points="790,354 868,366 868,468 790,480" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="2" data-box="914,388,178,152" x="914" y="388" width="178" height="152" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect x="1162" y="232" width="92" height="38" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+    <polygon data-gate="M3" data-kind="MUX" data-nin="4" data-sel="top" data-box="1296,338,96,188" points="1296,338 1392,350 1392,514 1296,526" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="G1" data-kind="AND" data-nin="2" data-box="1234,650,158,92" x="1234" y="650" width="158" height="92" rx="6" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D Top-of-Array Row-Max Comparator Unit (CMP.sv / CMP..CMP_31 · CMP.scala · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Causal-Masked Score d_input &amp; oldMax/newMax State (32b)</text>
+    <text x="494" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Upward Score io_d_input &amp; Downward Output io_d_output (32b)</text>
+    <text x="944" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">CMPCtrl Bus (valid, cmd[2:0], causal, causalCounter[7:0])</text>
+    <text x="304" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">CMP_c  (c = 0..31)</text>
+    <text x="244" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">CAUSAL MASK &amp; LEGACY ROM</text>
+    <text x="630" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">ROW-MAX STATE &amp; Int32CmpUnit</text>
+    <text x="1160" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">DOWNWARD OUTPUT MUX</text>
+    <text x="374" y="242" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#047857">U0: Causal Mask</text>
+    <text x="374" y="262" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#334155">causal &amp; (cnt &gt; c)</text>
+    <text x="374" y="304" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">col c = 0..31</text>
+    <text x="272" y="260" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">causal</text>
+    <text x="272" y="288" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">cnt[7:0]</text>
+    <text x="476" y="270" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">mask</text>
+    <text x="326" y="458" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">32&#x27;h80000000</text>
+    <text x="503" y="407" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M1</text>
+    <text x="503" y="424" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">mask</text>
+    <text x="470" y="388" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">0</text>
+    <text x="470" y="438" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">1</text>
+    <text x="338" y="604" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF3: exp2_cnt</text>
+    <text x="338" y="624" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">4-bit Counter</text>
+    <text x="338" y="644" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: valid&amp;(cmd==5)</text>
+    <text x="505" y="606" text-anchor="middle" font-family="Consolas, monospace" font-size="10.8" font-weight="700" fill="#0f172a">R1: _GEN</text>
+    <text x="505" y="626" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">16x32b ROM</text>
+    <text x="505" y="646" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Legacy v1</text>
+    <text x="452" y="623" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">idx</text>
+    <text x="558" y="623" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">val</text>
+    <text x="733" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF1: oldMax</text>
+    <text x="733" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">32b (rst 0x80000000)</text>
+    <text x="733" y="284" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: cmd==2|4</text>
+    <text x="733" y="592" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF2: newMax</text>
+    <text x="733" y="612" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">32b (rst 0x80000000)</text>
+    <text x="733" y="632" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: cmd==0|4</text>
+    <text x="696" y="420" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">32&#x27;h0000</text>
+    <text x="831" y="414" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M2</text>
+    <text x="831" y="431" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">in_a</text>
+    <text x="798" y="384" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">0</text>
+    <text x="798" y="420" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">1</text>
+    <text x="798" y="456" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">2</text>
+    <text x="1003" y="420" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">U1: cmpUnit</text>
+    <text x="1003" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#475569">Int32CmpUnit</text>
+    <text x="1003" y="470" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">max = max(a, b)</text>
+    <text x="1003" y="492" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#0f172a">diff = a - b</text>
+    <text x="924" y="420" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">in_a</text>
+    <text x="924" y="510" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">in_b</text>
+    <text x="1082" y="436" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">max</text>
+    <text x="1082" y="510" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">diff</text>
+    <text x="1208" y="255" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">32&#x27;h00000000</text>
+    <text x="1346" y="429" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M3</text>
+    <text x="1346" y="446" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">out_mux</text>
+    <text x="1304" y="370" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">3</text>
+    <text x="1304" y="408" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">0</text>
+    <text x="1304" y="450" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">5</text>
+    <text x="1304" y="496" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">d</text>
+    <text x="1313" y="678" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#047857">G1: Valid AND</text>
+    <text x="1313" y="702" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">valid &amp; (cmd!=4)</text>
+    <text x="1313" y="722" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Mute on RESET</text>
+    <text x="1244" y="682" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">val</text>
+    <text x="1244" y="718" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">!=4</text>
+    <text x="1382" y="700" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">v_o</text>
+    <text x="184" y="246" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#047857">in_ctrl_causal</text>
+    <text x="184" y="274" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">in_ctrl_causalCnt[7:0]</text>
+    <text x="184" y="374" text-anchor="end" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#0f172a">io_d_input_bits[31:0]</text>
+    <text x="184" y="400" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="9.0" font-weight="700" fill="#475569">From PE[0, c] u_out ↑</text>
+    <text x="546" y="300" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">mask_hit</text>
+    <text x="986" y="320" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">d_input[31:0] (bypass on cmd==0)</text>
+    <text x="722" y="298" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">oldMax</text>
+    <text x="874" y="344" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">cmd==0/1/2</text>
+    <text x="746" y="672" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">newMax (copied on cmd==2)</text>
+    <text x="978" y="706" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">_cmpUnit_io_out_max</text>
+    <text x="1214" y="496" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">out_diff</text>
+    <text x="900" y="742" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">_GEN[exp2_counter_value] (cmd==5)</text>
+    <text x="1344" y="294" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">cmd[2:0]</text>
+    <text x="1476" y="422" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#0f172a">io_d_output_bits[31:0]</text>
+    <text x="1476" y="448" font-family="Segoe UI, Inter, sans-serif" font-size="9.0" font-weight="700" fill="#475569">To PE[0, c] u_input ↓</text>
+    <text x="1212" y="668" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">val</text>
+    <text x="1212" y="704" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">!=4</text>
+    <text x="1476" y="686" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#047857">io_d_output_valid</text>
+    <text x="1476" y="712" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">valid &amp; (cmd != 3&#x27;h4)</text>
+    <text x="184" y="822" text-anchor="end" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#047857">io_in_ctrl_* (13b)</text>
+    <text x="1476" y="822" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#047857">io_out_ctrl_* (13b)</text>
+    <text x="830" y="820" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">CMPCtrl pass-through: valid, cmd[2:0], causal, causalCounter[7:0] (0c -&gt; Pipe -&gt; CMP[c+1])</text>
+  </g>
+</svg>

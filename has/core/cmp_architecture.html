@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CMP (CMP..CMP_31) — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-CMP-034</span>
+    <span class="tb-title">CMP (CMP..CMP_31) — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="cmp_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Đơn Vị So Sánh Đỉnh Mảng (CMP / CMP..CMP_31) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả vi kiến trúc 32 khối CMP đỉnh mảng Systolic: che mặt nạ nhân quả theo chỉ số cột, theo dõi oldMax/newMax và phát hằng số Softmax trực tuyến.</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-CMP-034</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (Bit-Exact FA-2)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>CMP</code> .. <code>CMP_31</code> (mỗi khối chứa <code>Int32CmpUnit cmpUnit</code>)</td>
+        <th>Khối cha / Số lượng</th><td><code>SystolicArray</code> (32 thực thể dọc hàng trên <code>r = 0</code>)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/hdl/verilog/fsa/CMP.sv</code> .. <code>CMP_31.sv</code>, <code>Int32CmpUnit.sv</code>, <code>CMP.scala:24–88</code>, <code>SystolicArray.sv</code></td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan và Vị Trí Tại Đỉnh Mảng Systolic</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D và Ánh Xạ Khối RTL</a></li>
+      <li><a href="#sec3">3. Đặc Tả Cổng Giao Tiếp và Khác Biệt Giữa CMP..CMP_31</a></li>
+      <li><a href="#sec4">4. Thanh Ghi Trạng Thái, Che Mặt Nạ Nhân Quả và ROM</a></li>
+      <li><a href="#sec5">5. Tập 6 Lệnh Điều Khiển CMPCtrl (cmd[2:0])</a></li>
+      <li><a href="#sec6">6. Luồng Thực Thi Theo Chu Kỳ Trong GEMM và Online FA-2</a></li>
+      <li><a href="#sec7">7. Tham Số Hóa và Đồng Bộ Chuỗi Dịch Ngang</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan và Vị Trí Tại Đỉnh Mảng Systolic</h2>
+    <h3>1.1. Vai trò trong Flash Systolic Array v2</h3>
+    <p>Dãy 32 đơn vị so sánh đỉnh mảng <code>CMP</code> .. <code>CMP_31</code> (sinh từ <code>CMP.scala:24–88</code>, tương ứng 32 file <code>CMP.sv</code> và <code>CMP_1.sv..CMP_31.sv</code> trong <code>LPU/hdl/verilog/fsa/</code>) nằm trực tiếp phía trên hàng đầu tiên (<code>r = 0</code>) của mảng Systolic 32 × 32. Mỗi đơn vị <code>CMP_c</code> (<code>c ∈ [0..31]</code>) phục vụ độc lập cho cột <i>c</i> — tức hàng truy vấn thứ <i>c</i> của ma trận điểm tương quan <i>S</i><sup>T</sup> trong cơ chế FlashAttention-2 chảy ngược chiều lên.</p>
+    <h3>1.2. Bốn chức năng phần cứng hợp nhất</h3>
+    <ol>
+      <li><strong>Áp mặt nạ tam giác nhân quả trực tuyến (Causal Masking):</strong> Với khối Attention nằm trên đường chéo của GPT-2, <code>CMP_c</code> thay thế mọi phần tử tương lai (<code>causal &amp;&amp; causalCounter &gt; c</code>) bằng <code>INT32_MIN = 32'h80000000</code> ngay trên đường nhận điểm đi lên trước khi tìm cực đại và dội ngược xuống mảng PE.</li>
+      <li><strong>Theo dõi cực đại hàng đa tile (<code>oldMax</code> &amp; <code>newMax</code>):</strong> Lưu đồng thời cực đại các KV-tile trước (<code>oldMax</code>) và cực đại mới nhất (<code>newMax</code>) trên thanh ghi 32-bit, cho phép thực hiện Online FlashAttention-2 không cần lưu ma trận <i>S</i> toàn cục.</li>
+      <li><strong>Phát toán hạng hiệu chỉnh Softmax đi xuống mảng:</strong> Tính và bơm <code>−newMax</code> (<code>cmd = 1</code>) xuống toàn bộ 32 PE của cột <i>c</i> để trừ cực đại an toàn số học, và bơm <code>oldMax − newMax</code> (<code>cmd = 2</code>) xuống tận <code>Accumulator</code> ở đáy mảng để tính hệ số co giãn α = 2<sup>(m<sub>old</sub> − m<sub>new</sub>)·scale</sup>.</li>
+      <li><strong>Bơm hằng <code>0</code> khởi tạo tổng tích lũy chiều xuống:</strong> Trong mọi lệnh GEMM, Attention Value và tổng hàng <i>L</i>, <code>CMP_c</code> chạy <code>cmd = 3</code> để phát liên tục <code>32'h00000000</code> vào cổng <code>u_input</code> của <code>PE[0, c]</code>.</li>
+    </ol>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D và Ánh Xạ Khối RTL</h2>
+    <p>Hình 2.1 trình bày đầy đủ mạch RTL của <code>CMP_c</code> (<code>CMP.sv:46–128</code>), gồm khối che mặt nạ nhân quả <code>U0 + M1</code>, thanh ghi trạng thái <code>FF1: oldMax</code> / <code>FF2: newMax</code>, bộ chọn toán hạng <code>M2</code>, đơn vị so sánh-trừ <code>U1: Int32CmpUnit</code>, bộ MUX ngõ ra 4-ngõ <code>M3</code>, cổng <code>G1</code> khóa <code>valid</code> khi Reset và đường truyền thẳng <code>CMPCtrl</code> sang cột bên phải.</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="cmp_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-cmp-arch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="196" y="132" width="1268" height="744" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="228" y="178" width="356" height="614" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="614" y="178" width="500" height="614" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1144" y="178" width="290" height="614" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 256 L 262 256" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 284 L 262 284" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 384 L 462 384" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 390 454 L 424 454 L 424 434 L 462 434" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 486 266 L 501 266 L 501 364" fill="none" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-ctrl)"/>
+    <path d="M 540 410 L 562 410 L 562 380 L 790 380" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 562 380 L 562 330 L 1264 330 L 1264 404 L 1296 404" fill="none" stroke="#1d4ed8" stroke-width="1.9"/>
+    <circle cx="562" cy="380" r="3.6" fill="#1d4ed8"/>
+    <path d="M 742 416 L 790 416" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 816 260 L 842 260 L 842 308 L 636 308 L 636 452 L 790 452" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 829 322 L 829 362" fill="none" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-ctrl)"/>
+    <path d="M 868 416 L 914 416" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 816 608 L 876 608 L 876 506 L 914 506" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 876 608 L 876 682 L 622 682 L 622 260 L 650 260" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <circle cx="876" cy="608" r="3.6" fill="#1d4ed8"/>
+    <path d="M 1092 432 L 1106 432 L 1106 716 L 636 716 L 636 608 L 650 608" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 1092 506 L 1248 506 L 1248 492 L 1296 492" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 1254 250 L 1278 250 L 1278 366 L 1296 366" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 238 619 L 262 619" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 414 619 L 442 619" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 568 619 L 594 619 L 594 752 L 1176 752 L 1176 446 L 1296 446" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1344 302 L 1344 346" fill="none" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1392 432 L 1628 432" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1194 678 L 1234 678" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1194 714 L 1234 714" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1392 696 L 1628 696" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 832 L 1628 832" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="470" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="920" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="216" y="120" width="176" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="U0" data-kind="CMP" data-nin="2" data-box="262,218,224,96" x="262" y="218" width="224" height="96" rx="6" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+    <rect x="262" y="434" width="128" height="40" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+    <polygon data-gate="M1" data-kind="MUX" data-nin="2" data-sel="top" data-box="462,356,78,108" points="462,356 540,368 540,452 462,464" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="FF3" data-kind="FF" data-nin="1" data-box="262,578,152,82" x="262" y="578" width="152" height="82" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+    <polygon points="262,640 272,646 262,652" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <rect data-gate="R1" data-kind="ROM" data-nin="1" data-box="442,578,126,82" x="442" y="578" width="126" height="82" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+    <rect data-gate="FF1" data-kind="FF" data-nin="1" data-box="650,218,166,86" x="650" y="218" width="166" height="86" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="650,284 660,290 650,296" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF2" data-kind="FF" data-nin="1" data-box="650,566,166,86" x="650" y="566" width="166" height="86" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="650,632 660,638 650,644" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect x="650" y="398" width="92" height="36" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+    <polygon data-gate="M2" data-kind="MUX" data-nin="3" data-sel="top" data-box="790,354,78,126" points="790,354 868,366 868,468 790,480" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="2" data-box="914,388,178,152" x="914" y="388" width="178" height="152" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect x="1162" y="232" width="92" height="38" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+    <polygon data-gate="M3" data-kind="MUX" data-nin="4" data-sel="top" data-box="1296,338,96,188" points="1296,338 1392,350 1392,514 1296,526" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="G1" data-kind="AND" data-nin="2" data-box="1234,650,158,92" x="1234" y="650" width="158" height="92" rx="6" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D Top-of-Array Row-Max Comparator Unit (CMP.sv / CMP..CMP_31 · CMP.scala · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Causal-Masked Score d_input &amp; oldMax/newMax State (32b)</text>
+    <text x="494" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Upward Score io_d_input &amp; Downward Output io_d_output (32b)</text>
+    <text x="944" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">CMPCtrl Bus (valid, cmd[2:0], causal, causalCounter[7:0])</text>
+    <text x="304" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">CMP_c  (c = 0..31)</text>
+    <text x="244" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">CAUSAL MASK &amp; LEGACY ROM</text>
+    <text x="630" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">ROW-MAX STATE &amp; Int32CmpUnit</text>
+    <text x="1160" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">DOWNWARD OUTPUT MUX</text>
+    <text x="374" y="242" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#047857">U0: Causal Mask</text>
+    <text x="374" y="262" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#334155">causal &amp; (cnt &gt; c)</text>
+    <text x="374" y="304" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">col c = 0..31</text>
+    <text x="272" y="260" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">causal</text>
+    <text x="272" y="288" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">cnt[7:0]</text>
+    <text x="476" y="270" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">mask</text>
+    <text x="326" y="458" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">32&#x27;h80000000</text>
+    <text x="503" y="407" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M1</text>
+    <text x="503" y="424" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">mask</text>
+    <text x="470" y="388" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">0</text>
+    <text x="470" y="438" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">1</text>
+    <text x="338" y="604" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF3: exp2_cnt</text>
+    <text x="338" y="624" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">4-bit Counter</text>
+    <text x="338" y="644" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: valid&amp;(cmd==5)</text>
+    <text x="505" y="606" text-anchor="middle" font-family="Consolas, monospace" font-size="10.8" font-weight="700" fill="#0f172a">R1: _GEN</text>
+    <text x="505" y="626" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">16x32b ROM</text>
+    <text x="505" y="646" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Legacy v1</text>
+    <text x="452" y="623" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">idx</text>
+    <text x="558" y="623" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">val</text>
+    <text x="733" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF1: oldMax</text>
+    <text x="733" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">32b (rst 0x80000000)</text>
+    <text x="733" y="284" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: cmd==2|4</text>
+    <text x="733" y="592" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF2: newMax</text>
+    <text x="733" y="612" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">32b (rst 0x80000000)</text>
+    <text x="733" y="632" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: cmd==0|4</text>
+    <text x="696" y="420" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">32&#x27;h0000</text>
+    <text x="831" y="414" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M2</text>
+    <text x="831" y="431" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">in_a</text>
+    <text x="798" y="384" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">0</text>
+    <text x="798" y="420" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">1</text>
+    <text x="798" y="456" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">2</text>
+    <text x="1003" y="420" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">U1: cmpUnit</text>
+    <text x="1003" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#475569">Int32CmpUnit</text>
+    <text x="1003" y="470" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">max = max(a, b)</text>
+    <text x="1003" y="492" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#0f172a">diff = a - b</text>
+    <text x="924" y="420" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">in_a</text>
+    <text x="924" y="510" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">in_b</text>
+    <text x="1082" y="436" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">max</text>
+    <text x="1082" y="510" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">diff</text>
+    <text x="1208" y="255" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">32&#x27;h00000000</text>
+    <text x="1346" y="429" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M3</text>
+    <text x="1346" y="446" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">out_mux</text>
+    <text x="1304" y="370" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">3</text>
+    <text x="1304" y="408" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">0</text>
+    <text x="1304" y="450" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">5</text>
+    <text x="1304" y="496" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">d</text>
+    <text x="1313" y="678" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#047857">G1: Valid AND</text>
+    <text x="1313" y="702" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">valid &amp; (cmd!=4)</text>
+    <text x="1313" y="722" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Mute on RESET</text>
+    <text x="1244" y="682" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">val</text>
+    <text x="1244" y="718" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">!=4</text>
+    <text x="1382" y="700" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">v_o</text>
+    <text x="184" y="246" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#047857">in_ctrl_causal</text>
+    <text x="184" y="274" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">in_ctrl_causalCnt[7:0]</text>
+    <text x="184" y="374" text-anchor="end" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#0f172a">io_d_input_bits[31:0]</text>
+    <text x="184" y="400" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="9.0" font-weight="700" fill="#475569">From PE[0, c] u_out ↑</text>
+    <text x="546" y="300" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">mask_hit</text>
+    <text x="986" y="320" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">d_input[31:0] (bypass on cmd==0)</text>
+    <text x="722" y="298" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">oldMax</text>
+    <text x="874" y="344" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">cmd==0/1/2</text>
+    <text x="746" y="672" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">newMax (copied on cmd==2)</text>
+    <text x="978" y="706" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">_cmpUnit_io_out_max</text>
+    <text x="1214" y="496" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">out_diff</text>
+    <text x="900" y="742" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">_GEN[exp2_counter_value] (cmd==5)</text>
+    <text x="1344" y="294" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">cmd[2:0]</text>
+    <text x="1476" y="422" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#0f172a">io_d_output_bits[31:0]</text>
+    <text x="1476" y="448" font-family="Segoe UI, Inter, sans-serif" font-size="9.0" font-weight="700" fill="#475569">To PE[0, c] u_input ↓</text>
+    <text x="1212" y="668" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">val</text>
+    <text x="1212" y="704" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">!=4</text>
+    <text x="1476" y="686" font-family="Consolas, monospace" font-size="10.2" font-weight="800" fill="#047857">io_d_output_valid</text>
+    <text x="1476" y="712" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">valid &amp; (cmd != 3&#x27;h4)</text>
+    <text x="184" y="822" text-anchor="end" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#047857">io_in_ctrl_* (13b)</text>
+    <text x="1476" y="822" font-family="Consolas, monospace" font-size="9.8" font-weight="800" fill="#047857">io_out_ctrl_* (13b)</text>
+    <text x="830" y="820" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">CMPCtrl pass-through: valid, cmd[2:0], causal, causalCounter[7:0] (0c -&gt; Pipe -&gt; CMP[c+1])</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D khối CMP_c (CMP.sv .. CMP_31.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Ánh xạ 1-đối-1 giữa Hình 2.1 và mã nguồn RTL (CMP.sv / CMP_c.sv).</caption>
+        <thead><tr><th>Mã khối</th><th>Tên trong RTL</th><th>Dòng nguồn</th><th>Loại phần tử</th><th>Chức năng chi tiết</th></tr></thead>
+        <tbody>
+          <tr><td><code>U0, M1</code></td><td><code>d_input</code></td><td><code>CMP.sv:69</code></td><td>So sánh &gt; + MUX 2→1</td><td>Nếu <code>causal &amp; (causalCounter &gt; c)</code> xuất <code>32'h80000000</code>, ngược lại giữ <code>io_d_input_bits</code>.</td></tr>
+          <tr><td><code>FF1</code></td><td><code>oldMax[31:0]</code></td><td><code>CMP.sv:65,73,80,88</code></td><td>Thanh ghi 32-bit</td><td>Reset về <code>32'h80000000</code> khi <code>reset</code> hoặc <code>cmd==4</code>; nạp <code>newMax</code> khi <code>valid &amp; (cmd==2)</code>.</td></tr>
+          <tr><td><code>FF2</code></td><td><code>newMax[31:0]</code></td><td><code>CMP.sv:66,74,81,90</code></td><td>Thanh ghi 32-bit</td><td>Reset về <code>32'h80000000</code> khi <code>reset</code> hoặc <code>cmd==4</code>; nạp <code>_cmpUnit_io_out_max</code> khi <code>valid &amp; (cmd==0)</code>.</td></tr>
+          <tr><td><code>FF3, R1</code></td><td><code>exp2_counter_value</code>, <code>_GEN</code></td><td><code>CMP.sv:64,70,94</code></td><td>Bộ đếm 4b + ROM 16×32b</td><td>Bảng hằng số giao điểm PWL kế thừa từ FSA v1 (<code>cmd==5</code>; FSA v2 không dùng nhờ <code>EXP2</code> 1 chu kỳ).</td></tr>
+          <tr><td><code>M2</code></td><td><code>cmpUnit.io_in_a</code> MUX</td><td><code>CMP.sv:118</code></td><td>MUX 3→1 (32-bit)</td><td>Chọn <code>d_input</code> (<code>cmd==0</code>), <code>32'h0</code> (<code>cmd==1</code>), hoặc <code>oldMax</code> (các lệnh còn lại).</td></tr>
+          <tr><td><code>U1</code></td><td><code>Int32CmpUnit cmpUnit</code></td><td><code>CMP.sv:117–122</code></td><td>Khối tổ hợp 32-bit</td><td>Tính đồng thời <code>max(in_a, newMax)</code> và <code>in_a − newMax</code> trên chuỗi CARRY8.</td></tr>
+          <tr><td><code>M3</code></td><td><code>io_d_output_bits</code> MUX</td><td><code>CMP.sv:124</code></td><td>MUX 4→1 (32-bit)</td><td>Ưu tiên: <code>cmd==3 → 0</code>; <code>cmd==5 → _GEN[cnt]</code>; <code>cmd==0 → d_input</code>; còn lại <code>out_diff</code>.</td></tr>
+          <tr><td><code>G1</code></td><td><code>io_d_output_valid</code></td><td><code>CMP.sv:123</code></td><td>Cổng AND</td><td><code>io_in_ctrl_valid &amp; (io_in_ctrl_bits_cmd != 3'h4)</code> — triệt tiêu đầu ra khi lệnh <code>RESET</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Đặc Tả Cổng Giao Tiếp và Khác Biệt Giữa CMP..CMP_31</h2>
+    <p>Toàn bộ 32 file <code>CMP.sv</code> .. <code>CMP_31.sv</code> có giao diện cổng và mạch trạng thái giống hệt nhau 100%, chỉ khác nhau duy nhất một hằng số so sánh chỉ số cột <code>c ∈ [0..31]</code> tại dòng 69 cho phép áp mặt nạ nhân quả tự động theo đường chéo mà không cần thêm bus địa chỉ cột:</p>
+    <div class="eq-block">
+      CMP.sv   (c = 0) : d_input = (io_in_ctrl_bits_causal &amp; (|io_in_ctrl_bits_causalCounter))     ? 32'h80000000 : io_d_input_bits;<br/>
+      CMP_c.sv (c=1..31): d_input = (io_in_ctrl_bits_causal &amp; (io_in_ctrl_bits_causalCounter &gt; c)) ? 32'h80000000 : io_d_input_bits;
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 3.1 — Danh sách 13 cổng I/O của module CMP_c (CMP.sv:46–59).</caption>
+        <thead><tr><th>Tên cổng RTL</th><th>Chiều</th><th>Độ rộng</th><th>Kết nối trong <code>SystolicArray.sv</code></th><th>Chức năng</th></tr></thead>
+        <tbody>
+          <tr><td><code>clock</code>, <code>reset</code></td><td>Input</td><td>1b, 1b</td><td>Xung nhịp 214.29 MHz &amp; reset đồng bộ</td><td>Reset <code>oldMax/newMax = 32'h80000000</code>, <code>exp2_counter_value = 0</code>.</td></tr>
+          <tr><td><code>io_d_input_bits</code></td><td>Input</td><td>32b</td><td>Từ <code>Pipe(PE[0, c].u_output)</code></td><td>Điểm Attention Score <i>S</i> tích lũy chiều lên từ đỉnh cột <i>c</i>.</td></tr>
+          <tr><td><code>io_d_output_valid</code></td><td>Output</td><td>1b</td><td>Tới <code>Pipe → PE[0, c].u_input</code></td><td>Báo hợp lệ dữ liệu đi xuống (tắt khi <code>cmd == 4</code>).</td></tr>
+          <tr><td><code>io_d_output_bits</code></td><td>Output</td><td>32b</td><td>Tới <code>Pipe → PE[0, c].u_input</code></td><td>Phát <code>0</code>, <code>d_input</code> (dội điểm), <code>−newMax</code> hoặc <code>oldMax − newMax</code>.</td></tr>
+          <tr><td><code>io_in_ctrl_valid</code></td><td>Input</td><td>1b</td><td>Từ <code>cmpCtrlD1</code> (c=0) hoặc <code>Pipe(CMP[c-1])</code></td><td>Bật thực thi lệnh CMP tại chu kỳ hiện tại.</td></tr>
+          <tr><td><code>io_in_ctrl_bits_cmd</code></td><td>Input</td><td>3b</td><td>Từ <code>cmpCtrlD1</code> / <code>Pipe(CMP[c-1])</code></td><td>Mã lệnh <code>0..5</code> chọn chức năng của CMP.</td></tr>
+          <tr><td><code>io_in_ctrl_bits_causal</code></td><td>Input</td><td>1b</td><td>Từ <code>cmpCtrlD1</code> / <code>Pipe(CMP[c-1])</code></td><td>Bật che mặt nạ tam giác nhân quả cho khối đường chéo.</td></tr>
+          <tr><td><code>io_in_ctrl_bits_causalCounter</code></td><td>Input</td><td>8b</td><td>Từ <code>cmpCtrlD1</code> / <code>Pipe(CMP[c-1])</code></td><td>Chỉ số khóa <i>j</i> đang tới đỉnh mảng; che nếu <i>j</i> &gt; <i>c</i> (khóa tương lai).</td></tr>
+          <tr><td><code>io_out_ctrl_*</code> (4 cổng)</td><td>Output</td><td>13b tổng</td><td>Tới <code>Pipe(1c) → CMP[c+1].io_in_ctrl_*</code></td><td>Chuyển tiếp tổ hợp 0 chu kỳ toàn bộ gói điều khiển sang cột bên phải.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Thanh Ghi Trạng Thái, Che Mặt Nạ Nhân Quả và ROM</h2>
+    <p>Mỗi <code>CMP_c</code> chứa đúng <strong>68 Flip-Flop</strong> đồng bộ (<code>32b oldMax + 32b newMax + 4b exp2_counter_value</code>). Hai thanh ghi cực đại khởi tạo bằng <code>32'h80000000</code> (−2,147,483,648) để bảo đảm bất kỳ điểm INT32 hợp lệ nào (kể cả số âm rất lớn) đều thắng phép so sánh <code>$signed(in_a) &gt; $signed(newMax)</code>. Thanh ghi <code>oldMax</code> chỉ cập nhật tại chu kỳ <code>cmd == 2 (OLD_SUB_NEW)</code> — sau khi phép trừ <code>oldMax − newMax</code> đã hoàn tất tổ hợp và được xuất ra <code>io_d_output_bits</code> trong cùng chu kỳ đó — tạo cơ chế cập nhật sạch không cần thanh ghi đệm trung gian.</p>
+    <p>Bảng ROM hằng <code>_GEN[0..15]</code> chứa 16 giá trị giao điểm PWL dạng gói 32-bit từ <code>32'h00000100</code> đến <code>32'h0080000F</code> được giữ lại cho tương thích ngược với FSA v1; trong cấu hình FSA v2 INT8 (sử dụng <code>EXP2</code> 1 chu kỳ nội bộ trong <code>Int8MacCoreBB</code>), bộ điều khiển <code>MatrixControlFSM</code> không bao giờ phát <code>cmd == 5</code> nên Vivado tự động tối ưu gọn khối ROM này.</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Tập 6 Lệnh Điều Khiển CMPCtrl (cmd[2:0])</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 5.1 — Đặc tả chi tiết 6 mã lệnh CMPCtrl (CMP.scala:39–88, CMP.sv:67–124).</caption>
+        <thead><tr><th><code>cmd</code></th><th>Tên lệnh</th><th><code>cmpUnit.in_a</code></th><th><code>io_d_output_bits</code></th><th><code>valid</code></th><th>Cập nhật thanh ghi tại cạnh lên (khi <code>in_ctrl_valid=1</code>)</th></tr></thead>
+        <tbody>
+          <tr><td><code>3'h0</code></td><td><code>UPDATE_NEW_MAX</code></td><td><code>d_input</code></td><td><code>d_input</code> (dội ngược xuống PE)</td><td><code>1</code></td><td><code>newMax &lt;= max(d_input, newMax)</code>; <code>oldMax</code> giữ</td></tr>
+          <tr><td><code>3'h1</code></td><td><code>PROP_NEG_MAX</code></td><td><code>32'h0</code></td><td><code>0 − newMax = −newMax</code></td><td><code>1</code></td><td>Giữ nguyên cả <code>oldMax</code> và <code>newMax</code></td></tr>
+          <tr><td><code>3'h2</code></td><td><code>OLD_SUB_NEW</code></td><td><code>oldMax</code></td><td><code>oldMax − newMax</code></td><td><code>1</code></td><td><strong><code>oldMax &lt;= newMax</code></strong>; <code>newMax</code> giữ</td></tr>
+          <tr><td><code>3'h3</code></td><td><code>PROP_ZERO</code></td><td><code>oldMax</code> (bỏ qua)</td><td><code>32'h00000000</code></td><td><code>1</code></td><td>Giữ nguyên (bơm 0 cho GEMM / Attn Value / RowSum)</td></tr>
+          <tr><td><code>3'h4</code></td><td><code>RESET</code></td><td><code>oldMax</code> (bỏ qua)</td><td>Không dùng</td><td><strong><code>0</code></strong></td><td><code>oldMax &lt;= 32'h80000000</code>; <code>newMax &lt;= 32'h80000000</code></td></tr>
+          <tr><td><code>3'h5</code></td><td><code>PROP_EXP2_INT</code></td><td><code>oldMax</code> (bỏ qua)</td><td><code>_GEN[exp2_counter_value]</code></td><td><code>1</code></td><td><code>exp2_counter_value &lt;= exp2_counter_value + 1</code> (FSA v1)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Luồng Thực Thi Theo Chu Kỳ Trong GEMM và Online FA-2</h2>
+    <p>Trong một lệnh Attention Score đầy đủ (<code>Op 1 / Op 7 / Op 13 / Op 14 / Op 15</code>), chuỗi điều khiển tại <code>CMP_c</code> diễn ra chính xác theo khung thời gian cục bộ (dịch thêm <code>+c</code> chu kỳ so với cột 0 nhờ tầng <code>Pipe(1c)</code> giữa các CMP):</p>
+    <ol>
+      <li><strong>Chu kỳ <code>t = 0</code> (Chỉ ở KV-tile 0 — <code>Op 1 / 7 / 13</code>):</strong> Phát <code>cmd = 4 (RESET)</code> để xóa <code>oldMax = newMax = INT32_MIN</code>. Ở các lệnh nối tiếp <code>Op 14 / Op 15</code> (KV-tile ≥ 1, <code>isCont = true</code>), bước <code>RESET</code> bị lược bỏ để giữ nguyên <code>oldMax</code> và <code>newMax</code> từ tile trước!</li>
+      <li><strong>Chu kỳ <code>t = 33..64</code> (32 nhịp dội điểm &amp; tìm cực đại):</strong> Phát liên tiếp 32 chu kỳ <code>cmd = 0 (UPDATE_NEW_MAX)</code> với <code>causalCounter</code> tăng từ <code>0 → 31</code>. Điểm <i>S</i>[<i>j</i>, <i>c</i>] đi lên chạm <code>CMP_c</code>, được che nhân quả nếu <code>causal &amp;&amp; j &gt; c</code>, cập nhật vào <code>newMax</code> và đồng thời dội ngược ngay xuống <code>PE[0..31, c]</code> qua đường <code>flow_ud</code>.</li>
+      <li><strong>Chu kỳ <code>t = 66</code> (Trừ cực đại):</strong> Phát 1 xung <code>cmd = 1</code>; <code>CMP_c</code> xuất <code>−newMax</code> đi xuống đồng bộ với sóng <code>exp_add</code> tại <code>PE[0..31, c]</code>.</li>
+      <li><strong>Chu kỳ <code>t = 67</code> (Hiệu chỉnh trực tuyến Online Softmax):</strong> Phát 1 xung <code>cmd = 2</code>; <code>CMP_c</code> xuất <code>oldMax − newMax</code> đi xuyên qua toàn bộ 32 hàng PE (<code>flow_ud</code>) xuống tới <code>Accumulator</code> ở đáy mảng để tính α = 2<sup>(m<sub>old</sub> − m<sub>new</sub>)·scale</sup>, đồng thời chép <code>oldMax &lt;= newMax</code> chuẩn bị cho KV-tile kế tiếp.</li>
+      <li><strong>Chu kỳ <code>t = 69</code> (Tổng hàng <i>L</i>) &amp; các lệnh GEMM / Value:</strong> Phát <code>cmd = 3 (PROP_ZERO)</code> để bơm <code>32'h0</code> khởi tạo tổng tích lũy chiều xuống tại hàng 0.</li>
+    </ol>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Tham Số Hóa và Đồng Bộ Chuỗi Dịch Ngang</h2>
+    <ul>
+      <li><strong>Vận tốc sóng ngang 1 chu kỳ/cột:</strong> Vì <code>io_out_ctrl_*</code> nối tổ hợp 0 chu kỳ từ <code>io_in_ctrl_*</code> và có đúng 1 tầng <code>Pipe(1c)</code> đặt giữa <code>CMP_c</code> và <code>CMP_{c+1}</code> trong <code>SystolicArray.sv</code>, thời điểm lệnh tới cột <i>c</i> là <code>T(c) = T<sub>0</sub> + c</code> — khớp chính xác tuyệt đối với thời điểm điểm <i>S</i> từ hàng 0 của cột <i>c</i> đến đỉnh mảng.</li>
+      <li><strong>Tương tác với <code>Op 15</code> (Native 2-Tile FA-2, seq &gt; 32):</strong> Trên KV-tile 1, <code>CMP_c</code> không nhận <code>cmd = 4</code> nên <code>oldMax</code> vẫn giữ <i>m</i><sub>0</sub> của KV-tile 0. Nếu toàn bộ điểm của KV-tile 1 nhỏ hơn <i>m</i><sub>0</sub> (hoặc bị che nhân quả toàn phần thành <code>32'h80000000</code>), <code>newMax</code> vẫn giữ <i>m</i><sub>0</sub> và <code>oldMax − newMax = 0</code> → hệ số α = 2<sup>0</sup> = 1.0 (Q8.24 = <code>1 &lt;&lt; 24</code>), bảo toàn chính xác kết quả <i>O</i><sub>0</sub>.</li>
+    </ul>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Tài nguyên phần cứng và timing của dãy 32 đơn vị CMP..CMP_31.</caption>
+        <thead><tr><th>Chỉ tiêu PPA</th><th>1 đơn vị <code>CMP_c</code></th><th>Toàn dãy 32 cột (<code>CMP..CMP_31</code>)</th><th>Ghi chú kỹ thuật</th></tr></thead>
+        <tbody>
+          <tr><td>Flip-Flop</td><td>68 FF (32b+32b+4b)</td><td><strong>2,176 FF</strong> (0.09% XCVU9P)</td><td>4 FF của <code>exp2_counter</code> có thể bị loại bỏ khi tổng hợp vì <code>cmd==5</code> không được dùng ở FSA v2.</td></tr>
+          <tr><td>DSP48E2 / BRAM</td><td>0 DSP, 0 BRAM</td><td><strong>0 DSP, 0 BRAM</strong></td><td>Toàn bộ so sánh/trừ 32-bit nằm gọn trên chuỗi <code>CARRY8</code> trong <code>Int32CmpUnit</code>.</td></tr>
+          <tr><td>LUT6</td><td>~140 LUT6</td><td>~4,480 LUT6 (0.38% XCVU9P)</td><td>Bao gồm MUX 3-ngõ, MUX 4-ngõ, mặt nạ nhân quả và <code>Int32CmpUnit</code>.</td></tr>
+          <tr><td>Đường găng tổ hợp</td><td>~2.4 ns (<code>d_input → M1 → M2 → U1 → FF2</code>)</td><td>Đóng timing dư dả ở <strong>214.29 / 250 MHz</strong></td><td>Độ trễ thấp hơn nhiều so với đường găng DSP48E2 trong <code>PE</code> (~3.85 ns).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

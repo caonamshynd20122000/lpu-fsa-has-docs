@@ -2,7 +2,7 @@
 
 - **RTL Baseline**: Commit `78f3987` (*FSA v2 Stage 1+2 + 512b GEMV*, before `3118f67`)
 - **Highest Rule**: Every module diagram (except `PE.sv`) is freshly redrawn from scratch in the exact `fsa_pe_architecture.svg` aesthetic (1660×960, Strict 4-Layer SVG, `#1d4ed8` / `#0f172a` / `#047857`, FF clock notches, MUX trapezoids, exact RTL wire names & arrows, `9/9` automated audit PASS + `0` overlaps) with full 8-section Vietnamese HAS documentation.
-- **Progress**: **`1 / 39`** files completed (`2.6%` — Outer: `0/12`, Inner Core: `1/27` | `[v]` = Done, `[-]` = Pending)
+- **Progress**: **`5 / 39`** files completed (`12.8%` — Outer: `0/12`, Inner Core: `5/27` | `[v]` = Done, `[-]` = Pending)
 - **Web Portal**: [index.html](index.html) | [TRM Overview](LPU_FSA_Technical_Reference_Manual.html)
 
 ---
@@ -66,10 +66,10 @@
 |:---:|---:|---|---|---|---|
 | `[-]` | 30 | L3-5 | `SystolicArray.sv` | 32x32 bidirectional array (1,024x PE + 32x CMP, pipe_no_reset grid) | `has/core/systolic_array_architecture.html` |
 | `[v]` | 31 | Leaf | `PE.sv` | Processing Element (shadow weight swap, 2-way vertical, 13-bit PECtrl, x1,024) | [HTML](has/core/fsa_pe_architecture.html) · [SVG](has/core/fsa_pe_architecture.svg) |
-| `[-]` | 32 | Leaf | `Int8MacUnit.sv` | PE arithmetic wrapper connecting PE operands & opcodes to Int8MacCoreBB | `has/core/int8_mac_unit_architecture.html` |
-| `[-]` | 33 | Leaf | `Int8MacCoreBB.sv` | DSP48E2 INT8 MAC + 1-cycle in-PE INT8 EXP2 blackbox core | `has/core/int8_mac_core_bb_architecture.html` |
-| `[-]` | 34 | Leaf | `CMP.sv` (`CMP..CMP_31`) | Top-of-array 32-lane row-max tracker & oldMax-newMax emitter (CMP..CMP_31, x32) | `has/core/cmp_architecture.html` |
-| `[-]` | 35 | Leaf | `Int32CmpUnit.sv` | Signed INT32 saturating comparator/subtractor primitive inside CMP | `has/core/int32_cmp_unit_architecture.html` |
+| `[v]` | 32 | Leaf | `Int8MacUnit.sv` | PE arithmetic wrapper connecting PE operands & opcodes to Int8MacCoreBB | [HTML](has/core/int8_mac_unit_architecture.html) · [SVG](has/core/int8_mac_unit_architecture.svg) |
+| `[v]` | 33 | Leaf | `Int8MacCoreBB.sv` | DSP48E2 INT8 MAC + 1-cycle in-PE INT8 EXP2 blackbox core | [HTML](has/core/int8_mac_core_bb_architecture.html) · [SVG](has/core/int8_mac_core_bb_architecture.svg) |
+| `[v]` | 34 | Leaf | `CMP.sv` (`CMP..CMP_31`) | Top-of-array 32-lane row-max tracker & oldMax-newMax emitter (CMP..CMP_31, x32) | [HTML](has/core/cmp_architecture.html) · [SVG](has/core/cmp_architecture.svg) |
+| `[v]` | 35 | Leaf | `Int32CmpUnit.sv` | Signed INT32 saturating comparator/subtractor primitive inside CMP | [HTML](has/core/int32_cmp_unit_architecture.html) · [SVG](has/core/int32_cmp_unit_architecture.svg) |
 | `[-]` | 36 | L3-6 | `Accumulator.sv` | 32-column online FlashAttention-2 rescale, LSE norm & AccSRAM RMW controller | `has/core/accumulator_architecture.html` |
 | `[-]` | 37 | Leaf | `Int32AccUnit.sv` | Per-column accumulator wrapper combining Int32AccCoreBB + RecipRom4096x25 (x32) | `has/core/int32_acc_unit_architecture.html` |
 | `[-]` | 38 | Leaf | `Int32AccCoreBB.sv` | 2-stage 4-parallel-DSP48E2 scale multiplier + 0-adder PWL 2^x | `has/core/int32_acc_core_bb_architecture.html` |

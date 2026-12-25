@@ -31,7 +31,7 @@
   h1 { margin: 0 0 8px; font-size: 1.5rem; color: #0f172a; line-height: 1.3; }
   .sub { color: var(--ink-soft); margin: 0 0 16px; font-size: 0.91rem; }
   .prog-wrap { background: #e2e8f0; border-radius: 6px; height: 14px; overflow: hidden; margin: 10px 0 18px; }
-  .prog-bar { background: #15803d; height: 100%; width: 2.6%; transition: width 0.3s ease; }
+  .prog-bar { background: #15803d; height: 100%; width: 12.8%; transition: width 0.3s ease; }
   .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px;
               font-family: var(--mono); font-size: 12.5px; }
   .kpi { background: #f8fafc; border: 1px solid var(--border); padding: 8px 12px; border-radius: 5px; font-weight: 700; }
@@ -93,17 +93,17 @@
     <h1>LPU x FSA v2 — Tiến Độ Tài Liệu Kiến Trúc Phần Cứng (HAS)</h1>
     <p class="sub">Toàn bộ 38 khối còn lại (ngoại trừ <code>PE.sv</code>) đều được vẽ lại sơ đồ 2D Strict 4-Layer chuẩn phong cách <code>PE.sv</code> (9/9 Audit PASS, 0 lỗi đè viền) + đặc tả 8 mục đầy đủ theo RTL commit <code>78f3987</code>.</p>
     <div class="kpi-row">
-      <div class="kpi">Tiến độ: 1 / 39 (2.6%)</div>
+      <div class="kpi">Tiến độ: 5 / 39 (12.8%)</div>
       <div class="kpi">Ngoài lõi: 0 / 12</div>
-      <div class="kpi">Trong lõi: 1 / 27</div>
+      <div class="kpi">Trong lõi: 5 / 27</div>
       <div class="kpi">Branch: gh-pages</div>
     </div>
     <div class="prog-wrap"><div class="prog-bar"></div></div>
     <div class="filter-bar">
       <input id="q" type="search" placeholder="Tìm nhanh tên file RTL hoặc chức năng (vd: PE, DMA, GEMV, CMP...)" oninput="applyFilter()" />
       <button id="f-all" class="active" onclick="setMode('all')">Tất cả (39)</button>
-      <button id="f-done" onclick="setMode('done')">Đã xong [v] (1)</button>
-      <button id="f-pend" onclick="setMode('pend')">Đang chờ [-] (38)</button>
+      <button id="f-done" onclick="setMode('done')">Đã xong [v] (5)</button>
+      <button id="f-pend" onclick="setMode('pend')">Đang chờ [-] (34)</button>
     </div>
 
     <h2>Phần 1 — 12 File Ngoài Lõi (<code>LPU/fpga/rtl/</code>)</h2>
@@ -151,10 +151,10 @@
         <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">29</td><td data-label="Cấp">L3-4</td><td data-label="File RTL"><code>AccumulationSRAM.sv</code></td><td data-label="Mô tả">16 KB 2-bank x 16-subbank INT32 Accumulator SRAM</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
         <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">30</td><td data-label="Cấp">L3-5</td><td data-label="File RTL"><code>SystolicArray.sv</code></td><td data-label="Mô tả">32x32 bidirectional array (1,024x PE + 32x CMP, pipe_no_reset grid)</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
         <tr data-status="done"><td data-label="Trạng thái"><span class="st-v">[v]</span></td><td data-label="#">31</td><td data-label="Cấp">Leaf</td><td data-label="File RTL"><code>PE.sv</code></td><td data-label="Mô tả">Processing Element (shadow weight swap, 2-way vertical, 13-bit PECtrl, x1,024)</td><td data-label="Tài liệu"><a class="btn" href="has/core/fsa_pe_architecture.html">HAS HTML</a><a class="btn" href="has/core/fsa_pe_architecture.svg">SVG</a></td></tr>
-        <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">32</td><td data-label="Cấp">Leaf</td><td data-label="File RTL"><code>Int8MacUnit.sv</code></td><td data-label="Mô tả">PE arithmetic wrapper connecting PE operands & opcodes to Int8MacCoreBB</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
-        <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">33</td><td data-label="Cấp">Leaf</td><td data-label="File RTL"><code>Int8MacCoreBB.sv</code></td><td data-label="Mô tả">DSP48E2 INT8 MAC + 1-cycle in-PE INT8 EXP2 blackbox core</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
-        <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">34</td><td data-label="Cấp">Leaf</td><td data-label="File RTL"><code>CMP.sv</code> (<code>CMP..CMP_31</code>)</td><td data-label="Mô tả">Top-of-array 32-lane row-max tracker & oldMax-newMax emitter (CMP..CMP_31, x32)</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
-        <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">35</td><td data-label="Cấp">Leaf</td><td data-label="File RTL"><code>Int32CmpUnit.sv</code></td><td data-label="Mô tả">Signed INT32 saturating comparator/subtractor primitive inside CMP</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
+        <tr data-status="done"><td data-label="Trạng thái"><span class="st-v">[v]</span></td><td data-label="#">32</td><td data-label="Cấp">Leaf</td><td data-label="File RTL"><code>Int8MacUnit.sv</code></td><td data-label="Mô tả">PE arithmetic wrapper connecting PE operands & opcodes to Int8MacCoreBB</td><td data-label="Tài liệu"><a class="btn" href="has/core/int8_mac_unit_architecture.html">HAS HTML</a><a class="btn" href="has/core/int8_mac_unit_architecture.svg">SVG</a></td></tr>
+        <tr data-status="done"><td data-label="Trạng thái"><span class="st-v">[v]</span></td><td data-label="#">33</td><td data-label="Cấp">Leaf</td><td data-label="File RTL"><code>Int8MacCoreBB.sv</code></td><td data-label="Mô tả">DSP48E2 INT8 MAC + 1-cycle in-PE INT8 EXP2 blackbox core</td><td data-label="Tài liệu"><a class="btn" href="has/core/int8_mac_core_bb_architecture.html">HAS HTML</a><a class="btn" href="has/core/int8_mac_core_bb_architecture.svg">SVG</a></td></tr>
+        <tr data-status="done"><td data-label="Trạng thái"><span class="st-v">[v]</span></td><td data-label="#">34</td><td data-label="Cấp">Leaf</td><td data-label="File RTL"><code>CMP.sv</code> (<code>CMP..CMP_31</code>)</td><td data-label="Mô tả">Top-of-array 32-lane row-max tracker & oldMax-newMax emitter (CMP..CMP_31, x32)</td><td data-label="Tài liệu"><a class="btn" href="has/core/cmp_architecture.html">HAS HTML</a><a class="btn" href="has/core/cmp_architecture.svg">SVG</a></td></tr>
+        <tr data-status="done"><td data-label="Trạng thái"><span class="st-v">[v]</span></td><td data-label="#">35</td><td data-label="Cấp">Leaf</td><td data-label="File RTL"><code>Int32CmpUnit.sv</code></td><td data-label="Mô tả">Signed INT32 saturating comparator/subtractor primitive inside CMP</td><td data-label="Tài liệu"><a class="btn" href="has/core/int32_cmp_unit_architecture.html">HAS HTML</a><a class="btn" href="has/core/int32_cmp_unit_architecture.svg">SVG</a></td></tr>
         <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">36</td><td data-label="Cấp">L3-6</td><td data-label="File RTL"><code>Accumulator.sv</code></td><td data-label="Mô tả">32-column online FlashAttention-2 rescale, LSE norm & AccSRAM RMW controller</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
         <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">37</td><td data-label="Cấp">Leaf</td><td data-label="File RTL"><code>Int32AccUnit.sv</code></td><td data-label="Mô tả">Per-column accumulator wrapper combining Int32AccCoreBB + RecipRom4096x25 (x32)</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
         <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">38</td><td data-label="Cấp">Leaf</td><td data-label="File RTL"><code>Int32AccCoreBB.sv</code></td><td data-label="Mô tả">2-stage 4-parallel-DSP48E2 scale multiplier + 0-adder PWL 2^x</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
