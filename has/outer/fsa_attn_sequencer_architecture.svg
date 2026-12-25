@@ -1,0 +1,127 @@
+<svg id="svg-fsa-attn-seq" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="206" y="132" width="1248" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="238" y="178" width="354" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="622" y="178" width="466" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1118" y="178" width="304" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 296 L 268 296" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 412 L 268 412" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 562 456 L 582 456 L 582 514 L 248 514 L 248 616 L 268 616" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 32 156 L 1104 156 L 1104 392 L 1148 392" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 32 852 L 608 852 L 608 370 L 654 370" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 562 274 L 654 274" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 562 556 L 654 556" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 562 748 L 582 748 L 582 866 L 1132 866 L 1132 748 L 1148 748" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 1056 296 L 1148 296" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 1056 370 L 1076 370 L 1076 444 L 636 444 L 636 728 L 654 728" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 1076 444 L 1076 600 L 1148 600" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <circle cx="1076" cy="444" r="3.6" fill="#047857"/>
+    <path d="M 1392 344 L 1408 344 L 1408 880 L 224 880 L 224 756 L 268 756" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1056 650 L 1092 650 L 1092 490 L 1628 490" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arr-navy)"/>
+    <path d="M 1392 600 L 1628 600" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1392 748 L 1628 748" fill="none" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="560" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1110" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="226" y="120" width="274" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FF_CSR" data-kind="FF" data-nin="2" data-box="268,220,294,276" x="268" y="220" width="294" height="276" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="268,476 278,482 268,488" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF_PTR" data-kind="FF" data-nin="2" data-box="268,536,294,300" x="268" y="536" width="294" height="300" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <polygon points="268,816 278,822 268,828" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="FF_FSM" data-kind="FF" data-nin="2" data-box="654,220,402,206" x="654" y="220" width="402" height="206" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+    <polygon points="654,406 664,412 654,418" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="U_LUT" data-kind="ALU" data-nin="2" data-box="654,466,402,370" x="654" y="466" width="402" height="370" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect data-gate="U_SYNC" data-kind="DEC" data-nin="2" data-box="1148,220,244,240" x="1148" y="220" width="244" height="240" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="U_EPI" data-kind="BUS" data-nin="2" data-box="1148,520,244,316" x="1148" y="520" width="244" height="316" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D fsa_attn_sequencer Multi-Head 1-Tile &amp; Native 2-Tile FlashAttention-2 Sequencer (fsa_attn_sequencer.sv)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">AXI4 CSR Config (0x3000_0400..0430) &amp; 51w/85w Emitted ISA Stream to AXI4FSA</text>
+    <text x="584" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Per-Head Address Steppers (Q, K0, VT0, OT, K1, VT1) &amp; Epilogue Pack Sideband</text>
+    <text x="1134" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">12-State FSM (Mode 0/1/2/3), FSA Done Barrier &amp; Single PLIC IRQ Output</text>
+    <text x="363" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">fsa_attn_sequencer (ATTx0B)</text>
+    <text x="254" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">13x CSR BANK &amp; 6x PER-HEAD STEPPERS</text>
+    <text x="640" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">12-STATE FSM &amp; 4-MODE ISA EMITTER LUT</text>
+    <text x="1136" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">FSA BARRIER, EPI PACK &amp; IRQ</text>
+    <text x="24" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM axi_sys_demux M2</text>
+    <text x="1466" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO AXI4FSA / Epilogue / PLIC</text>
+    <text x="415" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF_CSR: 13x 32b CSRs + Staging FF</text>
+    <text x="415" y="266" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">0x00 MAGIC=0x4154540B | 0x04 GO/STAT</text>
+    <text x="415" y="286" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Q/K/VT/OT/K1/VT1 Bases &amp; Strides</text>
+    <text x="415" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">CFG: nh[4:0], pos/k1[5:0], dec, causal</text>
+    <text x="415" y="370" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">pack_epi, irq_en, op_mode[1:0] (0..3)</text>
+    <text x="415" y="404" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">1-cyc csr_wr_pend_q isolates CDC!</text>
+    <text x="415" y="434" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">k_trim_rep = causal ? pos+1 : 32</text>
+    <text x="415" y="562" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF_PTR: 6x Per-Head 32b Steppers</text>
+    <text x="415" y="582" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">cur_q_q (+q_head), cur_k_q (+k_head)</text>
+    <text x="415" y="602" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">cur_vt_q, cur_ot_q, cur_k1_q, cur_vt1_q</text>
+    <text x="415" y="672" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">head_idx_q [4:0] (0 .. n_heads-1)</text>
+    <text x="415" y="704" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">q0/q1_spad = 128/160 + (dec ? pos : 0)</text>
+    <text x="415" y="736" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#0f172a">ot0_mem = pack ? 0x2100_0000 : cur_ot</text>
+    <text x="415" y="768" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">0 CPU Polling Across All 12 Heads!</text>
+    <text x="855" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_FSM: 12-State Multi-Head FSM</text>
+    <text x="855" y="266" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">M0: EMIT_CMD(51w) | M3: EMIT_2TILE(85w)</text>
+    <text x="855" y="286" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">WAIT_B -&gt; WAIT_FSA -&gt; TRIG/WAIT_EPI -&gt; NEXT</text>
+    <text x="855" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">word_idx_q[6:0], tt_pf_g_q, tt_cmp_g_q</text>
+    <text x="855" y="374" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Mode 1/2: TT_START-&gt;PROL-&gt;LOOP-&gt;EPIL</text>
+    <text x="855" y="496" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">U_LUT: 4-Mode FlashAttention-2 Emitter</text>
+    <text x="855" y="534" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">Mode 0 (1-Tile · 51w/head · 0..50):</text>
+    <text x="855" y="558" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">6x Hoisted DMA_LD -&gt; Op11/12/13/2/16 -&gt; ST64</text>
+    <text x="855" y="582" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">Split-Half SPAD: K/V(0..127) | Q(128..191)</text>
+    <text x="855" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#0f172a">Mode 3 (Native 2-Tile · 85w/head · 0..84):</text>
+    <text x="855" y="652" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">T0: causal=0, Op13, O0/1(zero=1)</text>
+    <text x="855" y="676" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">T1: Reuse Q in Half1! Op15 Rescale, zero=0</text>
+    <text x="855" y="700" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">Single Fused Op16 LSE_NORM_D64 -&gt; 0x2100</text>
+    <text x="855" y="746" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Mode 1/2: Batch 2-Tile Score/Value (+2 pf)</text>
+    <text x="855" y="800" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">Emit: m_axi_aw*/w* (0x04 START / 0x00 ISA)</text>
+    <text x="664" y="560" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">ptrs</text>
+    <text x="664" y="732" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">st/w</text>
+    <text x="1046" y="654" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">m_isa</text>
+    <text x="1270" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">U_SYNC: Completion Gate</text>
+    <text x="1270" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">1. seq_b_pending == 0</text>
+    <text x="1270" y="318" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">2. wait_cnt_q == 15</text>
+    <text x="1270" y="340" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">   (15-cyc guard delay)</text>
+    <text x="1270" y="374" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">3. fsa_irq_raw_i == 1</text>
+    <text x="1270" y="402" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">4. fsa_wr_busy_i == 0</text>
+    <text x="1270" y="426" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">   (All DMA B landed!)</text>
+    <text x="1158" y="300" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">b_cnt</text>
+    <text x="1158" y="396" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">fsa_s</text>
+    <text x="1382" y="348" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">head_ok</text>
+    <text x="1270" y="550" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">U_EPI: Pack &amp; PLIC IRQ</text>
+    <text x="1270" y="598" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">attn_pack_req_o (1c)</text>
+    <text x="1270" y="626" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">dst  = cur_ot_q[31:0]</text>
+    <text x="1270" y="652" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">rows = dec ? 1 : M</text>
+    <text x="1270" y="678" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">r0   = dec ? pos : 0</text>
+    <text x="1270" y="712" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">Wait !attn_pack_busy</text>
+    <text x="1270" y="766" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">On All N_HEADS Done:</text>
+    <text x="1270" y="794" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">irq_o &lt;= cfg_irq_en</text>
+    <text x="1158" y="604" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">trig</text>
+    <text x="1158" y="752" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">ot_a</text>
+    <text x="1382" y="604" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">pack</text>
+    <text x="1382" y="752" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">irq_o</text>
+    <text x="194" y="286" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">s_axi_aw*/w* (0x04xx)</text>
+    <text x="194" y="402" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">s_axi_ar*/r* (STAT)</text>
+    <text x="194" y="148" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">fsa_irq_raw / wr_busy</text>
+    <text x="194" y="842" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">attn_pack_busy_i</text>
+    <text x="1466" y="480" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">m_axi_aw*/w* (51w/85w)</text>
+    <text x="1466" y="504" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">-&gt; AXI4FSA (active_o=1)</text>
+    <text x="1466" y="590" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">attn_pack_{req,dst,rows}</text>
+    <text x="1466" y="738" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">irq_o (Single PLIC IRQ)</text>
+  </g>
+</svg>

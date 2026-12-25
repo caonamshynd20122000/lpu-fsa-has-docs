@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>fsa_store_stream_tap — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-STAP-009</span>
+    <span class="tb-title">fsa_store_stream_tap — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="fsa_store_stream_tap_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Bộ Chặn Ghi Không Sao Chép BRAM 32 KB (fsa_store_stream_tap) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả 32 KB Dual-Port BRAM (8x RAMB36E2) chặn ghi 0x2100_xxxx từ WideDMA, cổng ghi trực tiếp 128b từ GEMV và đọc 1 chu kỳ tới Epilogue.</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-STAP-009</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (214.29 MHz)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>fsa_store_stream_tap</code></td>
+        <th>Khối cha / Số lượng</th><td><code>lpu_soc</code> (1 thực thể đặt giữa <code>fsa_wide_dma.m_sram</code> và <code>axi4_arb2_128.m0</code>)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/fpga/rtl/fsa_store_stream_tap.sv</code> (282 dòng, commit 78f3987)</td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan Bộ Chặn Ghi BRAM 32 KB (fsa_store_stream_tap)</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D (Intercept + GEMV Port + 32 KB BRAM)</a></li>
+      <li><a href="#sec3">3. Phân Vùng Địa Chỉ 0x2100_0000..7FFF (2 Băng Ping-Pong 16 KB)</a></li>
+      <li><a href="#sec4">4. Cổng Ghi Trực Tiếp 128-Bit Cho fsa_gemv_engine và Pipeline 1 Chu Kỳ</a></li>
+      <li><a href="#sec5">5. Trì Hoãn Phản Hồi BVALID 1 Chu Kỳ Đảm Bảo Nhất Quán BRAM</a></li>
+      <li><a href="#sec6">6. Tách Nhịp AW/W Nhánh Passthrough Tránh Vòng Lặp Tổ Hợp Với Arb2</a></li>
+      <li><a href="#sec7">7. Giảm 50%–87.5% Lưu Lượng Cầu CDC SRAM 100 MHz</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan Bộ Chặn Ghi BRAM 32 KB (<code>fsa_store_stream_tap</code>)</h2>
+    <p><code>fsa_store_stream_tap</code> (<code>LPU/fpga/rtl/fsa_store_stream_tap.sv:1–282</code>) là điểm chặn ghi không sao chép (zero-copy write-intercept tap) đặt tại 214.29 MHz giữa <code>fsa_wide_dma.m_sram_*</code> và cổng 0 của <code>axi4_arb2_128</code>. Khi <code>AXI4FSA</code> xuất kết quả <code>Store-C</code> hoặc <code>Store-O_t</code> tới cửa sổ ảo <code>0x2100_xxxx</code>, khối này lập tức chặn gói ghi 128-bit vào mảng BRAM hai cổng nội bộ <strong>32 KB</strong> (<code>2048 × 128-bit = 8 × RAMB36E2</code>) để <code>fsa_epilogue_engine</code> đọc trực tiếp với độ trễ 1 chu kỳ ở 214.29 MHz, loại bỏ hoàn toàn vòng đi-về vô ích qua cầu <code>axi4_cdc_128</code> 100 MHz.</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D (Intercept + GEMV Port + 32 KB BRAM)</h2>
+    <p>Hình 2.1 trình bày trọn vẹn 3 vùng chức năng của <code>fsa_store_stream_tap.sv</code>: bộ giải mã <code>0x21</code> &amp; theo dõi burst <code>D0</code>, bộ chọn cổng ghi ưu tiên <code>M_WP</code> ghép nguồn từ <code>fsa_gemv_engine</code>, thanh ghi ống dẫn ghi 1 chu kỳ <code>FF_WR</code> trước khối <code>U_RAM</code> (32 KB), hàng đợi phản hồi trễ 1 chu kỳ <code>FF_BF</code> và bộ ghép phản hồi ưu tiên <code>M_BM</code>.</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="fsa_store_stream_tap_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-fsa-stream-tap" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="206" y="132" width="1248" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="238" y="178" width="358" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="626" y="178" width="456" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1112" y="178" width="310" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 284 L 268 284" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 404 L 268 404" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 32 674 L 360 674" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 514 L 430 514 L 430 572" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 32 848 L 642 848 L 642 748 L 662 748" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 566 272 L 582 272 L 582 158 L 1628 158" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 566 356 L 582 356 L 582 492 L 320 492 L 320 602 L 360 602" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 500 636 L 608 636 L 608 318 L 662 318" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1046 318 L 1064 318 L 1064 428 L 642 428 L 642 556 L 662 556" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 566 432 L 594 432 L 594 444 L 1124 444 L 1124 464 L 1144 464" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 1392 464 L 1408 464 L 1408 796 L 1174 796 L 1174 732 L 1200 732" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 1628 590 L 1174 590 L 1174 664 L 1200 664" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 1268 590 L 1268 636" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <circle cx="1268" cy="590" r="3.6" fill="#047857"/>
+    <path d="M 1046 650 L 1096 650 L 1096 276 L 1628 276" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+    <path d="M 1336 697 L 1628 697" fill="none" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="570" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1110" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="226" y="120" width="368" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="D0" data-kind="DEC" data-nin="2" data-box="268,218,298,256" x="268" y="218" width="298" height="256" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+    <polygon data-gate="M_WP" data-kind="MUX" data-nin="2" data-sel="top" data-box="360,560,140,152" points="360,560 500,572 500,700 360,712" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect data-gate="FF_WR" data-kind="FF" data-nin="1" data-box="662,240,384,156" x="662" y="240" width="384" height="156" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon points="662,376 672,382 662,388" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="U_RAM" data-kind="SRAM" data-nin="2" data-box="662,466,384,366" x="662" y="466" width="384" height="366" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.4"/>
+    <rect data-gate="FF_BF" data-kind="FF" data-nin="1" data-box="1144,378,248,174" x="1144" y="378" width="248" height="174" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <polygon points="1144,532 1154,538 1144,544" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <polygon data-gate="M_BM" data-kind="MUX" data-nin="2" data-sel="top" data-box="1200,624,136,146" points="1200,624 1336,636 1336,758 1200,770" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D fsa_store_stream_tap 32 KB BRAM Write-Intercept &amp; GEMV Direct Port (fsa_store_stream_tap.sv · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Intercepted 0x2100_xxxx Store-C/O_t &amp; Direct 128b GEMV Write -&gt; 32 KB BRAM</text>
+    <text x="594" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Non-0x21 Passthrough (AR/R 0-cyc, AW/W -&gt; Arb2) &amp; Epilogue 1c BRAM Read</text>
+    <text x="1134" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Burst Tracker (wr_active/is_stream), 1c Delayed B-FIFO &amp; Priority B-Mux</text>
+    <text x="410" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">fsa_store_stream_tap (32 KB · 8x RAMB36E2)</text>
+    <text x="254" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">0x21 INTERCEPT &amp; BURST TRACKER</text>
+    <text x="644" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">1c WRITE PIPE &amp; 32 KB STREAM BRAM</text>
+    <text x="1128" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">DELAYED B-FIFO &amp; PASSTHROUGH</text>
+    <text x="24" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM WideDMA &amp; GEMV</text>
+    <text x="1466" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO Arb2 Port0 &amp; Epilogue</text>
+    <text x="417" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#047857">D0: awaddr[31:24] == 8&#x27;h21</text>
+    <text x="417" y="276" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">wr_active_q, wr_is_stream_q</text>
+    <text x="417" y="300" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">wr_addr_q[10:0], wr_id_q[3:0]</text>
+    <text x="417" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">== 0x21: Intercept! Simul AW+W</text>
+    <text x="417" y="382" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">!= 0x21: Forward AW cyc 0,</text>
+    <text x="417" y="406" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">   W streams cyc 1 (0 Loop!)</text>
+    <text x="417" y="446" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">AR/R: 0-Cycle Straight Pass</text>
+    <text x="278" y="288" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">s_aw/w</text>
+    <text x="278" y="408" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s_ar</text>
+    <text x="556" y="276" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">pt_ax</text>
+    <text x="556" y="360" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">st_w</text>
+    <text x="556" y="436" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">b_psh</text>
+    <text x="432" y="633" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M_WP</text>
+    <text x="432" y="650" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">gemv prio</text>
+    <text x="368" y="606" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">tap</text>
+    <text x="368" y="678" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">gemv</text>
+    <text x="430" y="742" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">gemv_st_wr_en_i ? gemv : tap</text>
+    <text x="430" y="766" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Zero-Overhead 128b GEMV Direct Port</text>
+    <text x="854" y="266" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF_WR: 1-Stage BRAM Input Pipeline</text>
+    <text x="854" y="286" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">ram_wr_addr_q[10:0], ram_wr_data_q[127:0]</text>
+    <text x="854" y="306" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">ram_wr_we_q[15:0] (Cuts 6-lvl Cross-Chip)</text>
+    <text x="854" y="496" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">U_RAM: stream_ram [0:2047] x 128b</text>
+    <text x="854" y="522" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">32 KB Dual-Port BRAM (8 x RAMB36E2)</text>
+    <text x="854" y="580" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">Bank 0: 0x2100_0000..3FFF (16 KB)</text>
+    <text x="854" y="604" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">  Up to 4 Prefill N-tiles / 128 Decode</text>
+    <text x="854" y="644" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">Bank 1: 0x2100_4000..7FFF (16 KB)</text>
+    <text x="854" y="668" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">  Ping-Pong Bank (0x2100_1000 compat)</text>
+    <text x="854" y="722" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">Port A: 16-Byte WSTRB Write (FF_WR)</text>
+    <text x="854" y="754" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">Port B: 1-Cycle Sync Read -&gt; Epilogue</text>
+    <text x="854" y="796" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">Saves 50%..87.5% i_cdc_sram Traffic!</text>
+    <text x="672" y="560" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">wr_a/d</text>
+    <text x="672" y="752" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">rd_a</text>
+    <text x="1036" y="654" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">epi_d</text>
+    <text x="1268" y="404" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_BF: Delayed B-FIFO (4x4b)</text>
+    <text x="1268" y="424" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">stream_b_push_d1_q -&gt; st_b_fifo[0:3]</text>
+    <text x="1268" y="444" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">B fires strictly AFTER BRAM commit!</text>
+    <text x="1270" y="694" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">M_BM</text>
+    <text x="1270" y="711" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">m_b prio</text>
+    <text x="1208" y="668" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">m_b</text>
+    <text x="1208" y="736" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">st_b</text>
+    <text x="194" y="274" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">s_axi_aw*/w* (128b)</text>
+    <text x="194" y="394" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#0f172a">s_axi_ar*/r* (0c Pass)</text>
+    <text x="194" y="664" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">gemv_st_wr_{en,a,d}</text>
+    <text x="194" y="504" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">gemv_st_wr_en_i</text>
+    <text x="194" y="838" text-anchor="end" font-family="Consolas, monospace" font-size="8.6" font-weight="800" fill="#0f172a">epi_stream_rd_{en,addr}</text>
+    <text x="1466" y="148" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m_axi_* -&gt; Arb2 Port0</text>
+    <text x="850" y="150" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">Non-0x21 Write &amp; 0-Cycle AR/R Passthrough</text>
+    <text x="1466" y="580" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">m_axi_b* (From Arb2)</text>
+    <text x="1466" y="266" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">epi_stream_rd_data_o</text>
+    <text x="1466" y="290" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">128b, 1-Cycle -&gt; Epilogue</text>
+    <text x="1466" y="687" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">s_axi_b* (OKAY -&gt; WDMA)</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D khối fsa_store_stream_tap (fsa_store_stream_tap.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Ánh xạ giao diện và tài nguyên của fsa_store_stream_tap.sv.</caption>
+        <thead><tr><th>Giao diện / Khối</th><th>Độ rộng / Dung lượng</th><th>Độ trễ</th><th>Mục đích</th></tr></thead>
+        <tbody>
+          <tr><td><code>stream_ram [0:2047]</code></td><td>2048 × 128-bit = <strong>32 KB</strong> (8 × RAMB36E2)</td><td>1 chu kỳ đọc</td><td>Hai băng Ping-Pong 16 KB (<code>0x2100_0000</code> &amp; <code>0x2100_4000</code>).</td></tr>
+          <tr><td><code>gemv_st_wr_*</code></td><td>128-bit ghi trực tiếp (ưu tiên cao nhất)</td><td>1 chu kỳ (<code>FF_WR</code>)</td><td>Đẩy kết quả INT32 từ <code>fsa_gemv_engine</code> thẳng vào Epilogue.</td></tr>
+          <tr><td><code>epi_stream_rd_*</code></td><td>128-bit đọc đồng bộ (<code>addr[10:0]</code>)</td><td>1 chu kỳ BRAM</td><td>Cấp dữ liệu 3.43 GB/s cho 4 làn FP32 FMA của Epilogue.</td></tr>
+          <tr><td><code>m_axi_ar*/r*</code></td><td>128-bit AXI4</td><td>0 chu kỳ</td><td>Đi thẳng 100% tới <code>axi4_arb2_128</code> không tốn độ trễ.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Phân Vùng Địa Chỉ <code>0x2100_0000..7FFF</code> (2 Băng Ping-Pong 16 KB)</h2>
+    <ul>
+      <li><strong>Bank 0 (<code>0x2100_0000 .. 0x2100_3FFF</code>, 16 KB):</strong> Chứa tối đa 4 N-tile Prefill <i>M</i>=32 (4 × 32 × 128 B = 16 KB) hoặc 128 N-tile Decode <i>M</i>=1, hoặc một ma trận <code>O_t[64][32]</code> (8 KB) của Attention.</li>
+      <li><strong>Bank 1 (<code>0x2100_4000 .. 0x2100_7FFF</code>, 16 KB):</strong> Băng đối xứng Ping-Pong cho phép <code>AXI4FSA</code> (hoặc <code>GEMV</code>) ghi lô kết quả tiếp theo trong khi <code>fsa_epilogue_engine</code> vẫn đang đọc và hậu xử lý lô trước đó trên Bank 0 mà không bị xung đột địa chỉ.</li>
+    </ul>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Cổng Ghi Trực Tiếp 128-Bit Cho <code>fsa_gemv_engine</code> và Pipeline 1 Chu Kỳ</h2>
+    <p>Bộ chọn <code>M_WP</code> ghép hai nguồn ghi vào cùng một cổng ghi BRAM: khi <code>gemv_st_wr_en_i = 1</code>, địa chỉ/dữ liệu của động cơ GEMV đi thẳng vào tầng thanh ghi cục bộ <code>FF_WR</code> (<code>ram_wr_addr_q, ram_wr_data_q, ram_wr_we_q</code>) với đủ 16-byte enable. Thanh ghi <code>FF_WR</code> cắt đứt đường định tuyến 6 tầng logic xuyên chip từ <code>i_fsa_gemv / i_fsa_wide_dma</code> vào chân <code>DINADIN/WEA</code> của 8 khối RAMB36E2.</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Trì Hoãn Phản Hồi <code>BVALID</code> 1 Chu Kỳ Đảm Bảo Nhất Quán BRAM</h2>
+    <p>Vì dữ liệu ghi nằm 1 chu kỳ trong <code>FF_WR</code> trước khi thực sự ghi xuống mảng <code>stream_ram</code>, xung đẩy <code>stream_b_push</code> cũng được trễ tương ứng đúng 1 chu kỳ qua thanh ghi <code>stream_b_push_d1_q</code> trước khi đưa vào <code>st_b_fifo[0:3]</code>. Nhờ đó <code>fsa_wide_dma.wr_pending</code> chỉ giảm về 0 và mở ngắt <code>f_irq_o</code> <em>sau khi</em> dữ liệu đã chắc chắn nằm trong BRAM — đảm bảo <code>fsa_epilogue_engine</code> không bao giờ đọc phải dữ liệu cũ.</p>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Tách Nhịp AW/W Nhánh Passthrough Tránh Vòng Lặp Tổ Hợp Với <code>Arb2</code></h2>
+    <p>Ở dòng 177–185, khi một giao dịch ghi không thuộc <code>0x21</code> (tức đi xuống SRAM <code>0x200x</code> hoặc URAM <code>0x220x</code>) đến lúc rảnh, khối chỉ phát <code>m_axi_awvalid = 1</code> ở chu kỳ 0 và giữ <code>m_axi_wvalid = 0</code> (đẩy beat W0 ở chu kỳ 1 khi <code>wr_active_q = 1</code>). Cách tách này xóa bỏ hoàn toàn vòng lặp tổ hợp giữa <code>m_axi_wvalid</code> và <code>m0_awready</code> bên trong <code>axi4_arb2_128</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Giảm 50%–87.5% Lưu Lượng Cầu CDC SRAM 100 MHz</h2>
+    <p>Kết quả INT32 từ mảng Systolic nặng gấp 4× kết quả INT8 cuối cùng (sau khi Epilogue chuẩn hóa, cộng bias, GELU và lượng tử hóa). Chặn toàn bộ luồng INT32 ngay trong <code>stream_ram</code> 214.29 MHz giúp cắt giảm từ 50% đến 87.5% lưu lượng vượt cầu <code>axi4_cdc_128</code> 100 MHz và giải phóng hoàn toàn vùng đệm SRAM <code>PREF_C_BUF</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Chỉ tiêu PPA của fsa_store_stream_tap.sv trên VCU118.</caption>
+        <thead><tr><th>Hạng mục</th><th>Giá trị</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>Block RAM</td><td><strong>8 × RAMB36E2</strong> (32 KB = 0.37% tổng BRAM)</td><td>Đọc 1 chu kỳ, ghi có 16-byte WSTRB.</td></tr>
+          <tr><td>Flip-Flop</td><td>~220 FF</td><td>Gồm <code>FF_WR</code> 155b + <code>st_b_fifo</code> 4×4b + tracker.</td></tr>
+          <tr><td>Băng thông đọc Epilogue</td><td><strong>3.43 GB/s</strong> (128-bit @ 214.29 MHz)</td><td>Không tranh chấp bus với <code>WideDMA</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

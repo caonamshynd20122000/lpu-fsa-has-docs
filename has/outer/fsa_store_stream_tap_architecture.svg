@@ -1,0 +1,115 @@
+<svg id="svg-fsa-stream-tap" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="206" y="132" width="1248" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="238" y="178" width="358" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="626" y="178" width="456" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1112" y="178" width="310" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 284 L 268 284" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 404 L 268 404" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 32 674 L 360 674" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 514 L 430 514 L 430 572" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 32 848 L 642 848 L 642 748 L 662 748" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 566 272 L 582 272 L 582 158 L 1628 158" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 566 356 L 582 356 L 582 492 L 320 492 L 320 602 L 360 602" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 500 636 L 608 636 L 608 318 L 662 318" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1046 318 L 1064 318 L 1064 428 L 642 428 L 642 556 L 662 556" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 566 432 L 594 432 L 594 444 L 1124 444 L 1124 464 L 1144 464" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 1392 464 L 1408 464 L 1408 796 L 1174 796 L 1174 732 L 1200 732" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 1628 590 L 1174 590 L 1174 664 L 1200 664" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 1268 590 L 1268 636" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <circle cx="1268" cy="590" r="3.6" fill="#047857"/>
+    <path d="M 1046 650 L 1096 650 L 1096 276 L 1628 276" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+    <path d="M 1336 697 L 1628 697" fill="none" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="570" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1110" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="226" y="120" width="368" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="D0" data-kind="DEC" data-nin="2" data-box="268,218,298,256" x="268" y="218" width="298" height="256" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+    <polygon data-gate="M_WP" data-kind="MUX" data-nin="2" data-sel="top" data-box="360,560,140,152" points="360,560 500,572 500,700 360,712" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect data-gate="FF_WR" data-kind="FF" data-nin="1" data-box="662,240,384,156" x="662" y="240" width="384" height="156" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon points="662,376 672,382 662,388" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="U_RAM" data-kind="SRAM" data-nin="2" data-box="662,466,384,366" x="662" y="466" width="384" height="366" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.4"/>
+    <rect data-gate="FF_BF" data-kind="FF" data-nin="1" data-box="1144,378,248,174" x="1144" y="378" width="248" height="174" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <polygon points="1144,532 1154,538 1144,544" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <polygon data-gate="M_BM" data-kind="MUX" data-nin="2" data-sel="top" data-box="1200,624,136,146" points="1200,624 1336,636 1336,758 1200,770" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D fsa_store_stream_tap 32 KB BRAM Write-Intercept &amp; GEMV Direct Port (fsa_store_stream_tap.sv · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Intercepted 0x2100_xxxx Store-C/O_t &amp; Direct 128b GEMV Write -&gt; 32 KB BRAM</text>
+    <text x="594" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Non-0x21 Passthrough (AR/R 0-cyc, AW/W -&gt; Arb2) &amp; Epilogue 1c BRAM Read</text>
+    <text x="1134" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Burst Tracker (wr_active/is_stream), 1c Delayed B-FIFO &amp; Priority B-Mux</text>
+    <text x="410" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">fsa_store_stream_tap (32 KB · 8x RAMB36E2)</text>
+    <text x="254" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">0x21 INTERCEPT &amp; BURST TRACKER</text>
+    <text x="644" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">1c WRITE PIPE &amp; 32 KB STREAM BRAM</text>
+    <text x="1128" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">DELAYED B-FIFO &amp; PASSTHROUGH</text>
+    <text x="24" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM WideDMA &amp; GEMV</text>
+    <text x="1466" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO Arb2 Port0 &amp; Epilogue</text>
+    <text x="417" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#047857">D0: awaddr[31:24] == 8&#x27;h21</text>
+    <text x="417" y="276" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">wr_active_q, wr_is_stream_q</text>
+    <text x="417" y="300" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">wr_addr_q[10:0], wr_id_q[3:0]</text>
+    <text x="417" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">== 0x21: Intercept! Simul AW+W</text>
+    <text x="417" y="382" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">!= 0x21: Forward AW cyc 0,</text>
+    <text x="417" y="406" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">   W streams cyc 1 (0 Loop!)</text>
+    <text x="417" y="446" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">AR/R: 0-Cycle Straight Pass</text>
+    <text x="278" y="288" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">s_aw/w</text>
+    <text x="278" y="408" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s_ar</text>
+    <text x="556" y="276" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">pt_ax</text>
+    <text x="556" y="360" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">st_w</text>
+    <text x="556" y="436" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">b_psh</text>
+    <text x="432" y="633" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M_WP</text>
+    <text x="432" y="650" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">gemv prio</text>
+    <text x="368" y="606" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">tap</text>
+    <text x="368" y="678" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">gemv</text>
+    <text x="430" y="742" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">gemv_st_wr_en_i ? gemv : tap</text>
+    <text x="430" y="766" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">Zero-Overhead 128b GEMV Direct Port</text>
+    <text x="854" y="266" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF_WR: 1-Stage BRAM Input Pipeline</text>
+    <text x="854" y="286" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">ram_wr_addr_q[10:0], ram_wr_data_q[127:0]</text>
+    <text x="854" y="306" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">ram_wr_we_q[15:0] (Cuts 6-lvl Cross-Chip)</text>
+    <text x="854" y="496" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">U_RAM: stream_ram [0:2047] x 128b</text>
+    <text x="854" y="522" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#047857">32 KB Dual-Port BRAM (8 x RAMB36E2)</text>
+    <text x="854" y="580" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">Bank 0: 0x2100_0000..3FFF (16 KB)</text>
+    <text x="854" y="604" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">  Up to 4 Prefill N-tiles / 128 Decode</text>
+    <text x="854" y="644" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">Bank 1: 0x2100_4000..7FFF (16 KB)</text>
+    <text x="854" y="668" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">  Ping-Pong Bank (0x2100_1000 compat)</text>
+    <text x="854" y="722" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">Port A: 16-Byte WSTRB Write (FF_WR)</text>
+    <text x="854" y="754" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">Port B: 1-Cycle Sync Read -&gt; Epilogue</text>
+    <text x="854" y="796" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">Saves 50%..87.5% i_cdc_sram Traffic!</text>
+    <text x="672" y="560" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">wr_a/d</text>
+    <text x="672" y="752" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">rd_a</text>
+    <text x="1036" y="654" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">epi_d</text>
+    <text x="1268" y="404" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_BF: Delayed B-FIFO (4x4b)</text>
+    <text x="1268" y="424" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">stream_b_push_d1_q -&gt; st_b_fifo[0:3]</text>
+    <text x="1268" y="444" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">B fires strictly AFTER BRAM commit!</text>
+    <text x="1270" y="694" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">M_BM</text>
+    <text x="1270" y="711" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">m_b prio</text>
+    <text x="1208" y="668" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">m_b</text>
+    <text x="1208" y="736" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">st_b</text>
+    <text x="194" y="274" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">s_axi_aw*/w* (128b)</text>
+    <text x="194" y="394" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#0f172a">s_axi_ar*/r* (0c Pass)</text>
+    <text x="194" y="664" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">gemv_st_wr_{en,a,d}</text>
+    <text x="194" y="504" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">gemv_st_wr_en_i</text>
+    <text x="194" y="838" text-anchor="end" font-family="Consolas, monospace" font-size="8.6" font-weight="800" fill="#0f172a">epi_stream_rd_{en,addr}</text>
+    <text x="1466" y="148" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">m_axi_* -&gt; Arb2 Port0</text>
+    <text x="850" y="150" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">Non-0x21 Write &amp; 0-Cycle AR/R Passthrough</text>
+    <text x="1466" y="580" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">m_axi_b* (From Arb2)</text>
+    <text x="1466" y="266" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">epi_stream_rd_data_o</text>
+    <text x="1466" y="290" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">128b, 1-Cycle -&gt; Epilogue</text>
+    <text x="1466" y="687" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">s_axi_b* (OKAY -&gt; WDMA)</text>
+  </g>
+</svg>

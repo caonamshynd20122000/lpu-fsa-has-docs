@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>fsa_attn_sequencer — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-ASEQ-007</span>
+    <span class="tb-title">fsa_attn_sequencer — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="fsa_attn_sequencer_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Bộ Điều Phối FlashAttention-2 Đa Head (fsa_attn_sequencer) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả bộ điều phối tự động 1..31 head hỗ trợ 1-Tile (51w) và Native 2-Tile Online FlashAttention-2 (85w, 0 CPU Softmax) kèm Epilogue Pack.</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-ASEQ-007</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (126/126 PASS, ATTN_MAX_ERR=0)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>fsa_attn_sequencer</code></td>
+        <th>Khối cha / Số lượng</th><td><code>lpu_soc</code> (1 thực thể gắn nhánh <code>axi_sys_demux.m2</code>, <code>0x3000_0400</code>)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/fpga/rtl/fsa_attn_sequencer.sv</code> (874 dòng, commit 78f3987)</td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan Bộ Điều Phối FlashAttention-2 Đa Head (fsa_attn_sequencer)</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D (13 CSR + 12-State FSM + 4-Mode LUT)</a></li>
+      <li><a href="#sec3">3. Bản Đồ 13 Thanh Ghi MMIO (0x3000_0400..0430) và Tầng Đệm CDC</a></li>
+      <li><a href="#sec4">4. Chế Độ 0: 1-Tile FlashAttention-2 (51 Từ/Head + Hoisted DMA + k_trim)</a></li>
+      <li><a href="#sec5">5. Chế Độ 3: Native 2-Tile Online FlashAttention-2 (85 Từ/Head, 0 CPU Softmax)</a></li>
+      <li><a href="#sec6">6. Chế Độ 1 & 2: Batch Two-Tile Score / Value (+2 Prefetch)</a></li>
+      <li><a href="#sec7">7. Hàng Rào Đồng Bộ 15 Chu Kỳ, Bắt Tay Epilogue Pack và Ngắt PLIC</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan Bộ Điều Phối FlashAttention-2 Đa Head (<code>fsa_attn_sequencer</code>)</h2>
+    <p><code>fsa_attn_sequencer</code> (<code>LPU/fpga/rtl/fsa_attn_sequencer.sv:1–874</code>) nằm ở nhánh <code>M2</code> của <code>axi_sys_demux</code> (<code>0x3000_0400..04FF</code>, mã nhận diện <code>ATTN_MAGIC = 32'h4154_540B</code>). Khối này thực thi trọn vẹn vòng lặp <code>1..31</code> head FlashAttention-2 (<i>d</i><sub>head</sub> = 64) nối tiếp nhau hoàn toàn bằng phần cứng ở 214.29 MHz — loại bỏ 100% chi phí CPU 100 MHz thăm dò qua cầu CDC giữa các lệnh hay giữa các head — và chỉ phát duy nhất 1 ngắt PLIC <code>irq_o</code> khi tất cả 12 head đều hoàn tất và đã được <code>fsa_epilogue_engine</code> đóng gói về INT8.</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D (13 CSR + 12-State FSM + 4-Mode LUT)</h2>
+    <p>Hình 2.1 mô tả đầy đủ kiến trúc nội tại gồm ngân hàng 13 thanh ghi cấu hình có tầng đệm ghi 1 chu kỳ <code>FF_CSR</code>, 6 bộ bước địa chỉ mỗi head <code>FF_PTR</code> (<code>cur_q, cur_k, cur_vt, cur_ot, cur_k1, cur_vt1</code>), máy trạng thái 12 trạng thái <code>FF_FSM</code>, bảng sinh lệnh 4 chế độ <code>U_LUT</code>, cổng đồng bộ hoàn tất <code>U_SYNC</code> và khối phát sideband Epilogue / PLIC IRQ <code>U_EPI</code>.</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="fsa_attn_sequencer_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-fsa-attn-seq" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="206" y="132" width="1248" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="238" y="178" width="354" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="622" y="178" width="466" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1118" y="178" width="304" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 296 L 268 296" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 412 L 268 412" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 562 456 L 582 456 L 582 514 L 248 514 L 248 616 L 268 616" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 32 156 L 1104 156 L 1104 392 L 1148 392" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 32 852 L 608 852 L 608 370 L 654 370" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 562 274 L 654 274" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 562 556 L 654 556" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 562 748 L 582 748 L 582 866 L 1132 866 L 1132 748 L 1148 748" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <path d="M 1056 296 L 1148 296" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 1056 370 L 1076 370 L 1076 444 L 636 444 L 636 728 L 654 728" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 1076 444 L 1076 600 L 1148 600" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <circle cx="1076" cy="444" r="3.6" fill="#047857"/>
+    <path d="M 1392 344 L 1408 344 L 1408 880 L 224 880 L 224 756 L 268 756" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1056 650 L 1092 650 L 1092 490 L 1628 490" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arr-navy)"/>
+    <path d="M 1392 600 L 1628 600" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1392 748 L 1628 748" fill="none" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="560" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1110" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="226" y="120" width="274" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FF_CSR" data-kind="FF" data-nin="2" data-box="268,220,294,276" x="268" y="220" width="294" height="276" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="268,476 278,482 268,488" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF_PTR" data-kind="FF" data-nin="2" data-box="268,536,294,300" x="268" y="536" width="294" height="300" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <polygon points="268,816 278,822 268,828" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="FF_FSM" data-kind="FF" data-nin="2" data-box="654,220,402,206" x="654" y="220" width="402" height="206" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+    <polygon points="654,406 664,412 654,418" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="U_LUT" data-kind="ALU" data-nin="2" data-box="654,466,402,370" x="654" y="466" width="402" height="370" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect data-gate="U_SYNC" data-kind="DEC" data-nin="2" data-box="1148,220,244,240" x="1148" y="220" width="244" height="240" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="U_EPI" data-kind="BUS" data-nin="2" data-box="1148,520,244,316" x="1148" y="520" width="244" height="316" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D fsa_attn_sequencer Multi-Head 1-Tile &amp; Native 2-Tile FlashAttention-2 Sequencer (fsa_attn_sequencer.sv)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">AXI4 CSR Config (0x3000_0400..0430) &amp; 51w/85w Emitted ISA Stream to AXI4FSA</text>
+    <text x="584" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Per-Head Address Steppers (Q, K0, VT0, OT, K1, VT1) &amp; Epilogue Pack Sideband</text>
+    <text x="1134" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">12-State FSM (Mode 0/1/2/3), FSA Done Barrier &amp; Single PLIC IRQ Output</text>
+    <text x="363" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">fsa_attn_sequencer (ATTx0B)</text>
+    <text x="254" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">13x CSR BANK &amp; 6x PER-HEAD STEPPERS</text>
+    <text x="640" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">12-STATE FSM &amp; 4-MODE ISA EMITTER LUT</text>
+    <text x="1136" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">FSA BARRIER, EPI PACK &amp; IRQ</text>
+    <text x="24" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM axi_sys_demux M2</text>
+    <text x="1466" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO AXI4FSA / Epilogue / PLIC</text>
+    <text x="415" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF_CSR: 13x 32b CSRs + Staging FF</text>
+    <text x="415" y="266" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">0x00 MAGIC=0x4154540B | 0x04 GO/STAT</text>
+    <text x="415" y="286" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Q/K/VT/OT/K1/VT1 Bases &amp; Strides</text>
+    <text x="415" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">CFG: nh[4:0], pos/k1[5:0], dec, causal</text>
+    <text x="415" y="370" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">pack_epi, irq_en, op_mode[1:0] (0..3)</text>
+    <text x="415" y="404" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">1-cyc csr_wr_pend_q isolates CDC!</text>
+    <text x="415" y="434" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">k_trim_rep = causal ? pos+1 : 32</text>
+    <text x="415" y="562" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF_PTR: 6x Per-Head 32b Steppers</text>
+    <text x="415" y="582" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">cur_q_q (+q_head), cur_k_q (+k_head)</text>
+    <text x="415" y="602" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">cur_vt_q, cur_ot_q, cur_k1_q, cur_vt1_q</text>
+    <text x="415" y="672" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">head_idx_q [4:0] (0 .. n_heads-1)</text>
+    <text x="415" y="704" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">q0/q1_spad = 128/160 + (dec ? pos : 0)</text>
+    <text x="415" y="736" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#0f172a">ot0_mem = pack ? 0x2100_0000 : cur_ot</text>
+    <text x="415" y="768" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">0 CPU Polling Across All 12 Heads!</text>
+    <text x="855" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_FSM: 12-State Multi-Head FSM</text>
+    <text x="855" y="266" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">M0: EMIT_CMD(51w) | M3: EMIT_2TILE(85w)</text>
+    <text x="855" y="286" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">WAIT_B -&gt; WAIT_FSA -&gt; TRIG/WAIT_EPI -&gt; NEXT</text>
+    <text x="855" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">word_idx_q[6:0], tt_pf_g_q, tt_cmp_g_q</text>
+    <text x="855" y="374" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Mode 1/2: TT_START-&gt;PROL-&gt;LOOP-&gt;EPIL</text>
+    <text x="855" y="496" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">U_LUT: 4-Mode FlashAttention-2 Emitter</text>
+    <text x="855" y="534" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">Mode 0 (1-Tile · 51w/head · 0..50):</text>
+    <text x="855" y="558" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">6x Hoisted DMA_LD -&gt; Op11/12/13/2/16 -&gt; ST64</text>
+    <text x="855" y="582" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">Split-Half SPAD: K/V(0..127) | Q(128..191)</text>
+    <text x="855" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#0f172a">Mode 3 (Native 2-Tile · 85w/head · 0..84):</text>
+    <text x="855" y="652" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">T0: causal=0, Op13, O0/1(zero=1)</text>
+    <text x="855" y="676" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">T1: Reuse Q in Half1! Op15 Rescale, zero=0</text>
+    <text x="855" y="700" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#1d4ed8">Single Fused Op16 LSE_NORM_D64 -&gt; 0x2100</text>
+    <text x="855" y="746" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Mode 1/2: Batch 2-Tile Score/Value (+2 pf)</text>
+    <text x="855" y="800" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">Emit: m_axi_aw*/w* (0x04 START / 0x00 ISA)</text>
+    <text x="664" y="560" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">ptrs</text>
+    <text x="664" y="732" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">st/w</text>
+    <text x="1046" y="654" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">m_isa</text>
+    <text x="1270" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">U_SYNC: Completion Gate</text>
+    <text x="1270" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">1. seq_b_pending == 0</text>
+    <text x="1270" y="318" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">2. wait_cnt_q == 15</text>
+    <text x="1270" y="340" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">   (15-cyc guard delay)</text>
+    <text x="1270" y="374" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">3. fsa_irq_raw_i == 1</text>
+    <text x="1270" y="402" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">4. fsa_wr_busy_i == 0</text>
+    <text x="1270" y="426" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">   (All DMA B landed!)</text>
+    <text x="1158" y="300" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">b_cnt</text>
+    <text x="1158" y="396" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">fsa_s</text>
+    <text x="1382" y="348" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">head_ok</text>
+    <text x="1270" y="550" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">U_EPI: Pack &amp; PLIC IRQ</text>
+    <text x="1270" y="598" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">attn_pack_req_o (1c)</text>
+    <text x="1270" y="626" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">dst  = cur_ot_q[31:0]</text>
+    <text x="1270" y="652" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">rows = dec ? 1 : M</text>
+    <text x="1270" y="678" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">r0   = dec ? pos : 0</text>
+    <text x="1270" y="712" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">Wait !attn_pack_busy</text>
+    <text x="1270" y="766" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">On All N_HEADS Done:</text>
+    <text x="1270" y="794" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">irq_o &lt;= cfg_irq_en</text>
+    <text x="1158" y="604" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">trig</text>
+    <text x="1158" y="752" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">ot_a</text>
+    <text x="1382" y="604" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">pack</text>
+    <text x="1382" y="752" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">irq_o</text>
+    <text x="194" y="286" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">s_axi_aw*/w* (0x04xx)</text>
+    <text x="194" y="402" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">s_axi_ar*/r* (STAT)</text>
+    <text x="194" y="148" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">fsa_irq_raw / wr_busy</text>
+    <text x="194" y="842" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">attn_pack_busy_i</text>
+    <text x="1466" y="480" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">m_axi_aw*/w* (51w/85w)</text>
+    <text x="1466" y="504" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">-&gt; AXI4FSA (active_o=1)</text>
+    <text x="1466" y="590" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">attn_pack_{req,dst,rows}</text>
+    <text x="1466" y="738" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">irq_o (Single PLIC IRQ)</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D bộ điều phối FlashAttention-2 fsa_attn_sequencer (fsa_attn_sequencer.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Bản đồ 13 thanh ghi CSR của fsa_attn_sequencer.sv (0x3000_0400).</caption>
+        <thead><tr><th>Offset</th><th>Thanh ghi</th><th>Chức năng chính</th></tr></thead>
+        <tbody>
+          <tr><td><code>0x00</code></td><td><code>OFF_MAGIC</code></td><td>RO: <code>32'h4154_540B</code> (<code>"ATT"</code>, v3 hỗ trợ Native 2-Tile + <code>k_trim</code>).</td></tr>
+          <tr><td><code>0x04</code></td><td><code>OFF_CTRL_STAT</code></td><td>W: <code>[0] GO</code>, <code>[31] CLR_IRQ</code> | R: <code>{head_idx[4:0], state[3:0], 21'd0, irq_pend, active}</code>.</td></tr>
+          <tr><td><code>0x08..0x14</code></td><td><code>Q / K / VT / OT_BASE</code></td><td>Địa chỉ 32-bit nền cho <i>Q</i>, <i>K</i><sub>t0</sub>, <i>V</i><sup>T</sup><sub>t0</sub> và đầu ra <i>O</i><sub>t</sub>.</td></tr>
+          <tr><td><code>0x18..0x20</code></td><td><code>Q / K / VO_STRIDE</code></td><td>Bước nhảy giữa các head (16b thấp) và giữa các hàng (16b cao).</td></tr>
+          <tr><td><code>0x24</code></td><td><code>OFF_CFG</code></td><td><code>[4:0] nh</code>, <code>[10:5] pos/k1_rep</code>, <code>[11] dec</code>, <code>[12] causal</code>, <code>[13] pack_epi</code>, <code>[14] irq_en</code>, <code>[16:15] op_mode</code>.</td></tr>
+          <tr><td><code>0x28..0x30</code></td><td><code>K1 / VT1_BASE, KV1_STRIDE</code></td><td>Địa chỉ &amp; bước head cho Tile 1 (<code>pos &ge; 32</code>, <i>K</i><sub>t1</sub> &amp; <i>V</i><sup>T</sup><sub>t1</sub> trong URAM).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Bản Đồ 13 Thanh Ghi MMIO (<code>0x3000_0400..0430</code>) và Tầng Đệm CDC</h2>
+    <p>Mọi lệnh ghi CSR đi qua thanh ghi đệm 1 chu kỳ <code>csr_wr_pend_q</code> trước khi cập nhật các thanh ghi <code>csr_*_q</code>, giúp cắt đứt đường timing xuyên die từ <code>axi4_cdc_32 → axi_sys_demux</code> và đảm bảo đóng mốc 214.29 MHz sạch sẽ.</p>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Chế Độ 0: 1-Tile FlashAttention-2 (51 Từ/Head + Hoisted DMA + <code>k_trim</code>)</h2>
+    <p>Trong trạng thái <code>ST_EMIT_CMD</code> (<code>word_idx = 0..50</code>), bộ điều phối đưa toàn bộ 6 lệnh <code>DMA_LD</code> rời rạc (<code>Q0, Q1</code> vào nửa trên <code>SPAD 128..191</code>; <code>K0, K1, V0, V1</code> vào nửa dưới <code>SPAD 0..127</code>) lên đầu vào <code>Queue16_DMA</code> trước để DMA nạp gối đầu tối đa không xung đột cổng <code>splitHalfRead</code>. Với <code>cfg_causal_q = 1</code>, số hàng khóa nạp vào được tự động cắt gọn về <code>k_trim_rep = pos + 1</code> (Decode) hoặc <code>M</code> (Prefill), giảm mạnh lưu lượng đọc <i>K</i> ở các token đầu câu. Chuỗi tính ma trận tiếp nối: <code>Op 11 (Q0) → Op 12 (S0) → Op 11 (Q1) → Op 13 (S1 + 1-cyc EXP2) → Op 2 (O0, O1) → Op 16 (LSE_NORM_D64) → DMA_ST(64 hàng → 0x2100_0000) → FENCE(stop=1)</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Chế Độ 3: Native 2-Tile Online FlashAttention-2 (85 Từ/Head, 0 CPU Softmax)</h2>
+    <p>Khi độ dài chuỗi đạt <code>33..64</code> token (<code>op_mode == 2'd3</code>, trạng thái <code>ST_EMIT_2TILE</code>, <code>word_idx = 0..84</code>), phần cứng tự chạy trọn vẹn thuật toán <strong>Online FlashAttention-2 hai tile mà không cần bất kỳ bước Softmax nào trên CPU</strong>:</p>
+    <ol>
+      <li><strong>Tile 0 (từ 1..42):</strong> Nạp <code>Q0/Q1</code> <em>một lần duy nhất</em> vào nửa trên <code>SPAD 128..191</code>; nạp đủ 32 khóa <code>K0_t0/K1_t0/V0_t0/V1_t0</code> vào nửa dưới <code>SPAD 0..127</code>; tính <code>Op 13 (causal=0)</code> và <code>Op 2 O0/O1 (zero=1)</code> khởi tạo tổng tử số <i>O</i> và mẫu số <i>L</i>.</li>
+      <li><strong>Tile 1 (từ 43..76):</strong> Tái sử dụng trực tiếp <code>Q0/Q1</code> đang sẵn trong SPAD Half 1 (0 lần nạp lại <i>Q</i>!), chỉ nạp <code>k_trim_rep</code> khóa mới <code>K0_t1/K1_t1/V0_t1/V1_t1</code> vào SPAD Half 0, gọi <strong><code>Op 15 (ATTENTION_SCORE_ACCUM_SWAP_CONT)</code></strong> kích hoạt tự động nhân hiệu chỉnh <i>&alpha;</i> = 2<sup><i>m</i><sub>old</sub> &minus; <i>m</i><sub>new</sub></sup> trên <code>Accumulator</code> rồi cộng dồn <code>Op 2 O0/O1 (zero=0)</code>.</li>
+      <li><strong>Chuẩn hóa &amp; Xả (từ 77..84):</strong> Chạy duy nhất 1 lệnh <code>Op 16 (LSE_NORM_D64)</code> → <code>DMA_ST 64 hàng → 0x2100_0000</code> → <code>FENCE(stop=1)</code>.</li>
+    </ol>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Chế Độ 1 &amp; 2: Batch Two-Tile Score / Value (+2 Prefetch)</h2>
+    <p>Hai chế độ tương thích <code>op_mode = 1 (TWO_TILE_SCORE)</code> và <code>2 (TWO_TILE_VALUE)</code> thực thi lô <code>4 × n_heads</code> tiểu khối theo sơ đồ prefetch +2 (<code>ST_TT_START → ST_TT_PROLOGUE → ST_TT_LOOP → ST_TT_EPILOGUE</code>) rồi xả <code>2 × n_heads</code> hàng về bộ nhớ đệm chỉ định.</p>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Hàng Rào Đồng Bộ 15 Chu Kỳ, Bắt Tay Epilogue Pack và Ngắt PLIC</h2>
+    <p>Sau khi đẩy xong từ cuối cùng của 1 head và xả hết phản hồi <code>B</code> (<code>seq_b_pending_q == 0</code>), trạng thái <code>ST_WAIT_FSA</code> đếm đủ 15 chu kỳ bảo vệ trước khi kiểm tra <code>fsa_irq_raw_i &amp;&amp; !fsa_wr_busy_i</code> (tránh đọc nhầm cờ IRQ cũ từ head trước). Nếu <code>cfg_pack_via_epi_q = 1</code>, khối phát xung 1 chu kỳ <code>attn_pack_req_o</code> tới <code>fsa_epilogue_engine</code> để tự đóng gói trực tiếp kết quả <code>O_t[64][32]</code> từ BRAM <code>0x2100_0000</code> về mảng INT8 đã kẹp biên tại <code>cur_ot_q</code> rồi chuyển ngay sang head tiếp theo.</p>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Chỉ tiêu PPA của fsa_attn_sequencer.sv (silicon VCU118).</caption>
+        <thead><tr><th>Hạng mục</th><th>Giá trị</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>Flip-Flop</td><td>~680 FF</td><td>13 CSR + 6 bộ bước 32-bit + FSM 12 trạng thái.</td></tr>
+          <tr><td>LUT6</td><td>~920 LUT6</td><td>Bảng LUT phát lệnh 51w (1-Tile) &amp; 85w (2-Tile).</td></tr>
+          <tr><td>Hiệu năng đo silicon</td><td>2.77 ms (1-Tile) · 3.51 ms (2-Tile) @ 100M eq</td><td><strong>126/126 PASS (max_attn_err = 0)</strong> không tốn CPU Softmax.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

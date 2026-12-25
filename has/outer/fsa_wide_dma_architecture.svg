@@ -1,0 +1,173 @@
+<svg id="svg-fsa-wide-dma" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="206" y="132" width="1248" height="764" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="238" y="178" width="326" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="596" y="178" width="434" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1100" y="178" width="322" height="694" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 282 L 264 282" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 538 258 L 630 258" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 32 448 L 264 448" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 538 424 L 630 424" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 32 614 L 264 614" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 538 590 L 630 590" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 32 780 L 264 780" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 538 756 L 630 756" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 32 882 L 1086 882 L 1086 784 L 1126 784" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 538 310 L 578 310 L 578 156 L 1086 156 L 1086 388 L 1126 388" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 538 476 L 578 476" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 578 310 L 578 476" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <circle cx="578" cy="476" r="3.6" fill="#1d4ed8"/>
+    <path d="M 538 642 L 578 642" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 578 310 L 578 642" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <circle cx="578" cy="642" r="3.6" fill="#1d4ed8"/>
+    <path d="M 538 808 L 578 808" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 578 310 L 578 808" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <circle cx="578" cy="808" r="3.6" fill="#1d4ed8"/>
+    <path d="M 1006 258 L 1066 258 L 1066 756" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1006 424 L 1066 424" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <path d="M 1006 590 L 1628 590" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+    <path d="M 1006 756 L 1066 756" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <circle cx="1066" cy="424" r="3.6" fill="#0f172a"/>
+    <circle cx="1066" cy="590" r="3.6" fill="#0f172a"/>
+    <path d="M 1006 310 L 1046 310 L 1046 808" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1006 476 L 1046 476" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1006 642 L 1046 642" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1006 808 L 1046 808" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1046 690 L 1126 690" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <circle cx="1046" cy="476" r="3.6" fill="#047857"/>
+    <circle cx="1046" cy="642" r="3.6" fill="#047857"/>
+    <circle cx="1046" cy="690" r="3.6" fill="#047857"/>
+    <path d="M 1394 484 L 1408 484 L 1408 608 L 1110 608 L 1110 690" fill="none" stroke="#047857" stroke-width="1.7"/>
+    <circle cx="1110" cy="690" r="3.6" fill="#047857"/>
+    <path d="M 1394 316 L 1628 316" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arr-navy)"/>
+    <path d="M 1394 734 L 1628 734" fill="none" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="570" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1110" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="226" y="120" width="432" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="DMX0" data-kind="DEC" data-nin="1" data-box="264,218,274,128" x="264" y="218" width="274" height="128" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="DMX1" data-kind="DEC" data-nin="1" data-box="264,384,274,128" x="264" y="384" width="274" height="128" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="DMX2" data-kind="DEC" data-nin="1" data-box="264,550,274,128" x="264" y="550" width="274" height="128" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="DMX3" data-kind="DEC" data-nin="1" data-box="264,716,274,128" x="264" y="716" width="274" height="128" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="MUX0" data-kind="ALU" data-nin="1" data-box="630,218,376,128" x="630" y="218" width="376" height="128" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="MUX1" data-kind="ALU" data-nin="1" data-box="630,384,376,128" x="630" y="384" width="376" height="128" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="MUX2" data-kind="ALU" data-nin="1" data-box="630,550,376,128" x="630" y="550" width="376" height="128" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="MUX3" data-kind="ALU" data-nin="1" data-box="630,716,376,128" x="630" y="716" width="376" height="128" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="U_SB" data-kind="SRAM" data-nin="1" data-box="1126,218,268,340" x="1126" y="218" width="268" height="340" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect data-gate="FF_WP" data-kind="FF" data-nin="2" data-box="1126,628,268,212" x="1126" y="628" width="268" height="212" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.2"/>
+    <polygon points="1126,820 1136,826 1126,832" fill="none" stroke="#047857" stroke-width="1.4"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D fsa_wide_dma 8-Ch 64b -&gt; 4x 128b DDR4 + 1x 128b SRAM Crossbar (fsa_wide_dma.sv · 1,596 Lines · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">8x 64b FSA Channels -&gt; 8x fsa_ch_demux64 (0xC000+: DDR4 vs 0x2000+: SRAM)</text>
+    <text x="594" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">4x 128b DDR4 Ports (4x fsa_mux2to1_128) &amp; 1x 128b SRAM Port (8x64-&gt;128)</text>
+    <text x="1134" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Global wr_pending[7:0] Tracker (AW - B across DDR4+SRAM) &amp; IRQ Gating</text>
+    <text x="442" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">fsa_wide_dma (8x64b -&gt; 4x128b DDR + 1x128b SRAM)</text>
+    <text x="254" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">8x fsa_ch_demux64 (ADDR[31:30]==11)</text>
+    <text x="614" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">4x fsa_mux2to1_128 (512b AGG DDR4)</text>
+    <text x="1116" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">SRAM BRIDGE (8x64-&gt;128) &amp; WR TRACK</text>
+    <text x="24" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM AXI4FSA DMA (8x 64b)</text>
+    <text x="1466" y="120" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO WCache/DDR4 &amp; StreamTap</text>
+    <text x="401" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="10.4" font-weight="700" fill="#1d4ed8">D0..1: fsa_ch_demux64 [0,1]</text>
+    <text x="401" y="272" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">2-Ent AR Skid + Pre-Reg is_ddr</text>
+    <text x="401" y="296" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">16-deep rd_fifo | 4-deep wr_fifo</text>
+    <text x="401" y="320" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">2-Ent W Skid (Cuts 5.01ns Acc)</text>
+    <text x="274" y="286" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">c0,1</text>
+    <text x="528" y="262" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">ddr</text>
+    <text x="528" y="314" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">sram</text>
+    <text x="401" y="410" text-anchor="middle" font-family="Consolas, monospace" font-size="10.4" font-weight="700" fill="#1d4ed8">D2..3: fsa_ch_demux64 [2,3]</text>
+    <text x="401" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">2-Ent AR Skid + Pre-Reg is_ddr</text>
+    <text x="401" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">16-deep rd_fifo | 4-deep wr_fifo</text>
+    <text x="401" y="486" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">2-Ent W Skid (Cuts 5.01ns Acc)</text>
+    <text x="274" y="452" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">c2,3</text>
+    <text x="528" y="428" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">ddr</text>
+    <text x="528" y="480" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">sram</text>
+    <text x="401" y="576" text-anchor="middle" font-family="Consolas, monospace" font-size="10.4" font-weight="700" fill="#1d4ed8">D4..5: fsa_ch_demux64 [4,5]</text>
+    <text x="401" y="604" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">2-Ent AR Skid + Pre-Reg is_ddr</text>
+    <text x="401" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">16-deep rd_fifo | 4-deep wr_fifo</text>
+    <text x="401" y="652" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">2-Ent W Skid (Cuts 5.01ns Acc)</text>
+    <text x="274" y="618" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">c4,5</text>
+    <text x="528" y="594" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">ddr</text>
+    <text x="528" y="646" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">sram</text>
+    <text x="401" y="742" text-anchor="middle" font-family="Consolas, monospace" font-size="10.4" font-weight="700" fill="#1d4ed8">D6..7: fsa_ch_demux64 [6,7]</text>
+    <text x="401" y="770" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">2-Ent AR Skid + Pre-Reg is_ddr</text>
+    <text x="401" y="794" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">16-deep rd_fifo | 4-deep wr_fifo</text>
+    <text x="401" y="818" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">2-Ent W Skid (Cuts 5.01ns Acc)</text>
+    <text x="274" y="784" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">c6,7</text>
+    <text x="528" y="760" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">ddr</text>
+    <text x="528" y="812" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">sram</text>
+    <text x="818" y="244" text-anchor="middle" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#0f172a">U_M0: fsa_mux2to1_128 (Ch 0,1-&gt;DDR0)</text>
+    <text x="818" y="272" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#334155">16-deep rd_meta (0c Head FF) + 8x128b R-FIFO</text>
+    <text x="818" y="296" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#047857">128-&gt;64 Unpack + 2-Ent rout_mem (5.64ns SLR)</text>
+    <text x="818" y="322" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#1d4ed8">2-Ent AR Skid + 2x128B W Stage + WTX FSM</text>
+    <text x="640" y="262" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">2x64</text>
+    <text x="996" y="262" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d0</text>
+    <text x="996" y="314" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">bf0</text>
+    <text x="818" y="410" text-anchor="middle" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#0f172a">U_M1: fsa_mux2to1_128 (Ch 2,3-&gt;DDR1)</text>
+    <text x="818" y="438" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#334155">16-deep rd_meta (0c Head FF) + 8x128b R-FIFO</text>
+    <text x="818" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#047857">128-&gt;64 Unpack + 2-Ent rout_mem (5.64ns SLR)</text>
+    <text x="818" y="488" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#1d4ed8">2-Ent AR Skid + 2x128B W Stage + WTX FSM</text>
+    <text x="640" y="428" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">2x64</text>
+    <text x="996" y="428" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d1</text>
+    <text x="996" y="480" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">bf1</text>
+    <text x="818" y="576" text-anchor="middle" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#0f172a">U_M2: fsa_mux2to1_128 (Ch 4,5-&gt;DDR2)</text>
+    <text x="818" y="604" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#334155">16-deep rd_meta (0c Head FF) + 8x128b R-FIFO</text>
+    <text x="818" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#047857">128-&gt;64 Unpack + 2-Ent rout_mem (5.64ns SLR)</text>
+    <text x="818" y="654" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#1d4ed8">2-Ent AR Skid + 2x128B W Stage + WTX FSM</text>
+    <text x="640" y="594" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">2x64</text>
+    <text x="996" y="594" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d2</text>
+    <text x="996" y="646" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">bf2</text>
+    <text x="818" y="742" text-anchor="middle" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#0f172a">U_M3: fsa_mux2to1_128 (Ch 6,7-&gt;DDR3)</text>
+    <text x="818" y="770" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#334155">16-deep rd_meta (0c Head FF) + 8x128b R-FIFO</text>
+    <text x="818" y="794" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#047857">128-&gt;64 Unpack + 2-Ent rout_mem (5.64ns SLR)</text>
+    <text x="818" y="820" text-anchor="middle" font-family="Consolas, monospace" font-size="8.4" font-weight="700" fill="#1d4ed8">2-Ent AR Skid + 2x128B W Stage + WTX FSM</text>
+    <text x="640" y="760" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">2x64</text>
+    <text x="996" y="760" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">d3</text>
+    <text x="996" y="812" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">bf3</text>
+    <text x="1260" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">U_SB: fsa_sram_bridge</text>
+    <text x="1260" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">(8x 64-bit -&gt; 1x 128-bit)</text>
+    <text x="1260" y="320" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">RD: 8 Outst. (1/ch) + RR</text>
+    <text x="1260" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#047857">2-Ent ar_out Skid (No Loop)</text>
+    <text x="1260" y="368" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">128-&gt;64 Split (r_half/odd)</text>
+    <text x="1260" y="418" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">WR: 8x 128B Staging RAM</text>
+    <text x="1260" y="442" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#334155">64x128b LUTRAM (lo/hi+strb)</text>
+    <text x="1260" y="470" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">0 Head-of-Line Blocking!</text>
+    <text x="1260" y="504" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">WTX_IDLE / DATA / AW FSM</text>
+    <text x="1136" y="392" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">8x64s</text>
+    <text x="1384" y="320" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">s128</text>
+    <text x="1384" y="488" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">s_bf</text>
+    <text x="1260" y="654" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF_WP: wr_pending_tracker</text>
+    <text x="1260" y="674" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">wr_pending[7:0] += aw_cnt - b_cnt</text>
+    <text x="1260" y="694" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">f_irq_o = f_irq_i &amp; (wr_pending==0)</text>
+    <text x="1260" y="760" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#334155">aw_cnt = sum(f_aw_fire[0..7])</text>
+    <text x="1260" y="786" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#047857">b_cnt = sram_bf + sum(ddr_bf)</text>
+    <text x="1260" y="812" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" font-weight="800" fill="#0f172a">wr_busy_o = (wr_pending != 0)</text>
+    <text x="194" y="272" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">f_ch[0..1] (64b)</text>
+    <text x="194" y="438" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">f_ch[2..3] (64b)</text>
+    <text x="194" y="604" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">f_ch[4..5] (64b)</text>
+    <text x="194" y="770" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">f_ch[6..7] (64b)</text>
+    <text x="194" y="872" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#047857">f_irq_i + f_aw_fire[7:0]</text>
+    <text x="830" y="148" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">8x 64-bit SRAM Bus (addr[31:30] != 2&#x27;b11)</text>
+    <text x="1466" y="580" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">m_ddr[0..3] (4x 128b)</text>
+    <text x="1466" y="604" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">-&gt; WCache / ddr4_smc</text>
+    <text x="1466" y="306" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">m_sram_* (1x 128b)</text>
+    <text x="1466" y="330" font-family="Consolas, monospace" font-size="8.6" font-weight="700" fill="#475569">-&gt; fsa_store_stream_tap</text>
+    <text x="1466" y="724" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">f_irq_o / wr_busy_o</text>
+  </g>
+</svg>
