@@ -2,7 +2,7 @@
 
 - **RTL Baseline**: Commit `78f3987` (*FSA v2 Stage 1+2 + 512b GEMV*, before `3118f67`)
 - **Highest Rule**: Every module diagram (except `PE.sv`) is freshly redrawn from scratch in the exact `fsa_pe_architecture.svg` aesthetic (1660×960, Strict 4-Layer SVG, `#1d4ed8` / `#0f172a` / `#047857`, FF clock notches, MUX trapezoids, exact RTL wire names & arrows, `9/9` automated audit PASS + `0` overlaps) with full 8-section Vietnamese HAS documentation.
-- **Progress**: **`17 / 39`** files completed (`43.6%` — Outer: `0/12`, Inner Core: `17/27` | `[v]` = Done, `[-]` = Pending)
+- **Progress**: **`22 / 39`** files completed (`56.4%` — Outer: `0/12`, Inner Core: `22/27` | `[v]` = Done, `[-]` = Pending)
 - **Web Portal**: [index.html](index.html) | [TRM Overview](LPU_FSA_Technical_Reference_Manual.html)
 
 ---
@@ -42,16 +42,16 @@
 
 | Status | # | Hierarchy | RTL File | Role & Submodules | HAS Page & SVG |
 |:---:|---:|---|---|---|---|
-| `[-]` | 18 | L2-C1.2 | `DMA.sv` | Top-level 8-channel 64-bit AXI4 DMA (Partitioner + LoadQ x8 + StoreQ x8) | `has/core/dma_architecture.html` |
-| `[-]` | 19 | L3 | `RequestPartitioner.sv` | 2D tile address/stride splitter across 8 parallel DMA channels | `has/core/request_partitioner_architecture.html` |
-| `[-]` | 20 | L3 | `LoadQueue.sv` | Per-channel AXI4 read engine -> ScratchPadSRAM narrowWrite (x8) | `has/core/load_queue_architecture.html` |
-| `[-]` | 21 | L3 | `StoreQueue.sv` | Per-channel AccumulationSRAM narrowRead -> AXI4 write engine (x8) | `has/core/store_queue_architecture.html` |
+| `[v]` | 18 | L2-C1.2 | `DMA.sv` | Top-level 8-channel 64-bit AXI4 DMA (Partitioner + LoadQ x8 + StoreQ x8) | [HTML](has/core/dma_architecture.html) · [SVG](has/core/dma_architecture.svg) |
+| `[v]` | 19 | L3 | `RequestPartitioner.sv` | 2D tile address/stride splitter across 8 parallel DMA channels | [HTML](has/core/request_partitioner_architecture.html) · [SVG](has/core/request_partitioner_architecture.svg) |
+| `[v]` | 20 | L3 | `LoadQueue.sv` | Per-channel AXI4 read engine -> ScratchPadSRAM narrowWrite (x8) | [HTML](has/core/load_queue_architecture.html) · [SVG](has/core/load_queue_architecture.svg) |
+| `[v]` | 21 | L3 | `StoreQueue.sv` | Per-channel AccumulationSRAM narrowRead -> AXI4 write engine (x8) | [HTML](has/core/store_queue_architecture.html) · [SVG](has/core/store_queue_architecture.svg) |
 
 ### 2C. FSA Compute Datapath, Control & On-Core SRAM (L2–L3)
 
 | Status | # | Hierarchy | RTL File | Role & Submodules | HAS Page & SVG |
 |:---:|---:|---|---|---|---|
-| `[-]` | 22 | L2-C1.3 | `FSA.sv` | Compute datapath top (Controller, Delayers, SA, Accumulator, SRAMs) | `has/core/fsa_core_architecture.html` |
+| `[v]` | 22 | L2-C1.3 | `FSA.sv` | Compute datapath top (Controller, Delayers, SA, Accumulator, SRAMs) | [HTML](has/core/fsa_core_architecture.html) · [SVG](has/core/fsa_core_architecture.svg) |
 | `[v]` | 23 | L3-1 | `MatrixEngineController.sv` | Dispatches 17 MxFunc ops across 8 MatrixControlFSM + Arbiter8_Semaphore | [HTML](has/core/matrix_engine_controller_architecture.html) · [SVG](has/core/matrix_engine_controller_architecture.svg) |
 | `[v]` | 24 | L3-1 | `MatrixControlFSM.sv` | Per-slot wavefront generator emitting 13-bit PECtrl & schedules (x8) | [HTML](has/core/matrix_control_fsm_architecture.html) · [SVG](has/core/matrix_control_fsm_architecture.svg) |
 | `[v]` | 25 | L3-2 | `InputDelayer.sv` | 32-lane INT8 triangular skew buffer (inputDelayer A + wInputDelayer W) | [HTML](has/core/input_delayer_architecture.html) · [SVG](has/core/input_delayer_architecture.svg) |

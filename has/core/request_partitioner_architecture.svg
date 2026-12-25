@@ -1,0 +1,134 @@
+<svg id="svg-request-partitioner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="744" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="252" y="178" width="520" height="664" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="804" y="178" width="608" height="664" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 272 L 300 272" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 32 334 L 300 334" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 32 460 L 300 460" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 32 522 L 300 522" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 32 660 L 300 660" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 32 740 L 300 740" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 232 L 242 232 L 242 206 L 826 206 L 826 234 L 856 234" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 826 268 L 856 268" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 724 300 L 786 300 L 786 730 L 856 730" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 786 346 L 856 346" fill="none" stroke="#1d4ed8" stroke-width="1.9"/>
+    <circle cx="786" cy="346" r="3.6" fill="#1d4ed8"/>
+    <path d="M 786 474 L 856 474" fill="none" stroke="#1d4ed8" stroke-width="1.9"/>
+    <circle cx="786" cy="474" r="3.6" fill="#1d4ed8"/>
+    <path d="M 786 602 L 856 602" fill="none" stroke="#1d4ed8" stroke-width="1.9"/>
+    <circle cx="786" cy="602" r="3.6" fill="#1d4ed8"/>
+    <path d="M 724 488 L 814 488 L 814 370 L 856 370" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 814 488 L 814 754 L 856 754" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 814 498 L 856 498" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <circle cx="814" cy="498" r="3.6" fill="#0f172a"/>
+    <path d="M 814 626 L 856 626" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <circle cx="814" cy="626" r="3.6" fill="#0f172a"/>
+    <circle cx="814" cy="488" r="3.6" fill="#0f172a"/>
+    <path d="M 724 698 L 834 698 L 834 394 L 856 394" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 834 698 L 834 778 L 856 778" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 834 522 L 856 522" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <circle cx="834" cy="522" r="3.6" fill="#047857"/>
+    <path d="M 834 650 L 856 650" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <circle cx="834" cy="650" r="3.6" fill="#047857"/>
+    <circle cx="834" cy="698" r="3.6" fill="#047857"/>
+    <path d="M 1370 250 L 1628 250" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1370 370 L 1628 370" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1370 498 L 1628 498" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1370 626 L 1628 626" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1370 754 L 1628 754" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="540" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1070" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="232" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="2" data-box="300,224,424,152" x="300" y="224" width="424" height="152" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="U2" data-kind="ALU" data-nin="2" data-box="300,412,424,152" x="300" y="412" width="424" height="152" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="U3" data-kind="ALU" data-nin="2" data-box="300,600,424,198" x="300" y="600" width="424" height="198" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="FFV" data-kind="FF" data-nin="2" data-box="856,214,514,72" x="856" y="214" width="514" height="72" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <polygon points="856,266 866,272 856,278" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="FF0" data-kind="FF" data-nin="3" data-box="856,322,514,96" x="856" y="322" width="514" height="96" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.9"/>
+    <polygon points="856,398 866,404 856,410" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="FF1" data-kind="FF" data-nin="3" data-box="856,450,514,96" x="856" y="450" width="514" height="96" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.9"/>
+    <polygon points="856,526 866,532 856,538" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="FF2" data-kind="FF" data-nin="3" data-box="856,578,514,96" x="856" y="578" width="514" height="96" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.9"/>
+    <polygon points="856,654 866,660 856,666" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="FF7" data-kind="FF" data-nin="3" data-box="856,706,514,96" x="856" y="706" width="514" height="96" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.9"/>
+    <polygon points="856,782 866,788 856,794" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D RequestPartitioner 1-to-8 2D Tile Splitter Architecture (RequestPartitioner.sv · DMARequest.scala:20 · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Incoming 192-bit DMAInstruction &amp; Channel Address/Stride Arithmetic</text>
+    <text x="564" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">8x Registered Partitioned Sub-Request Outputs (reqs_0 .. reqs_7)</text>
+    <text x="1094" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Ready/Valid Handshake &amp; Channel Repeat Masking (subRepeat_c)</text>
+    <text x="352" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">RequestPartitioner (1-&gt;8)</text>
+    <text x="268" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">COMBINATIONAL 8-CHANNEL 2D STRIDE ARITHMETIC</text>
+    <text x="820" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">REGISTERED 8-CHANNEL OUTPUT BUFFER (reqs_0..7 + valid)</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM Decoder (DMAInst 192b)</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO 8x LoadQ / StoreQ</text>
+    <text x="512" y="252" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">U1: Memory Base &amp; Stride x8</text>
+    <text x="512" y="292" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">memAddr_c   = memAddr + c * memStride</text>
+    <text x="512" y="320" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">memStride_c = memStride &lt;&lt; 3  (x8)</text>
+    <text x="512" y="354" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">32-bit AXI4 Byte Address (c = 0..7)</text>
+    <text x="310" y="276" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">memAddr</text>
+    <text x="310" y="338" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">memStrd</text>
+    <text x="714" y="304" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">mAddr[0..7]</text>
+    <text x="512" y="440" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">U2: SRAM Base &amp; Stride x8</text>
+    <text x="512" y="480" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">sramAddr_c   = sramAddr + c * sramStride</text>
+    <text x="512" y="508" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#0f172a">sramStride_c = sramStride &lt;&lt; 3  (x8)</text>
+    <text x="512" y="542" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">SPAD (8b) / AccRAM (7b) Row Interleave</text>
+    <text x="310" y="464" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">sramAdr</text>
+    <text x="310" y="526" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">sramStr</text>
+    <text x="714" y="492" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">sAddr[0..7]</text>
+    <text x="512" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">U3: Per-Channel Repeat &amp; Sem Splitter</text>
+    <text x="512" y="668" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">subRepeat_c = (repeat + 7 - c) &gt;&gt; 3</text>
+    <text x="512" y="696" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">If c &gt;= repeat: subRepeat_c = 0 (NOP)</text>
+    <text x="512" y="724" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">Replicates semId, acq/rel, size, isLoad</text>
+    <text x="512" y="750" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">to all 8 channels cleanly in 1 cycle</text>
+    <text x="310" y="664" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">rep/sz</text>
+    <text x="310" y="744" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sem/ld</text>
+    <text x="714" y="702" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">meta[0..7]</text>
+    <text x="1113" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FFV: valid (1-bit Output Stage Valid)</text>
+    <text x="1113" y="266" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">io_in_ready = !valid | io_out_ready (1-stage Skid)</text>
+    <text x="1113" y="348" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF0: reqs_0 (Channel 0)</text>
+    <text x="1113" y="368" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">memAddr_0, sramAddr_0, stride*8, subRep_0</text>
+    <text x="1113" y="388" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: io_in_valid &amp; io_in_ready</text>
+    <text x="1113" y="476" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF1: reqs_1 .. reqs_3 (Ch 1..3)</text>
+    <text x="1113" y="496" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">3x Partitioned Row-Interleaved Descriptors</text>
+    <text x="1113" y="516" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: io_in_valid &amp; io_in_ready</text>
+    <text x="1113" y="604" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF2: reqs_4 .. reqs_6 (Ch 4..6)</text>
+    <text x="1113" y="624" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">3x Partitioned Row-Interleaved Descriptors</text>
+    <text x="1113" y="644" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: io_in_valid &amp; io_in_ready</text>
+    <text x="1113" y="732" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF7: reqs_7 (Channel 7)</text>
+    <text x="1113" y="752" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">memAddr_7, sramAddr_7, stride*8, subRep_7</text>
+    <text x="1113" y="772" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: io_in_valid &amp; io_in_ready</text>
+    <text x="204" y="262" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">io_in_bits_memAddr</text>
+    <text x="204" y="324" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">io_in_bits_memStride</text>
+    <text x="204" y="450" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">io_in_bits_sramAddr</text>
+    <text x="204" y="512" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">io_in_bits_sramStride</text>
+    <text x="204" y="650" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">repeat / size</text>
+    <text x="204" y="730" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">semId / acq / rel / isLoad</text>
+    <text x="204" y="224" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#047857">io_in_valid</text>
+    <text x="850" y="258" text-anchor="end" font-family="Consolas, monospace" font-size="8.2" font-weight="700" fill="#047857">out_rdy</text>
+    <text x="1456" y="240" font-family="Consolas, monospace" font-size="10.0" font-weight="800" fill="#047857">io_out_valid</text>
+    <text x="1456" y="360" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_out_bits_0 (Ch 0)</text>
+    <text x="1456" y="488" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_out_bits_1..3</text>
+    <text x="1456" y="616" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_out_bits_4..6</text>
+    <text x="1456" y="744" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_out_bits_7 (Ch 7)</text>
+  </g>
+</svg>

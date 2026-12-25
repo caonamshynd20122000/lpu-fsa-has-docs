@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RequestPartitioner — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-RP-019</span>
+    <span class="tb-title">RequestPartitioner — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="request_partitioner_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Bộ Phân Tách Yêu Cầu DMA 2D 1→8 (RequestPartitioner) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả bộ chia lệnh 2D theo hàng xen kẽ 8 kênh (stride ×8, subRepeat) với tầng thanh ghi đường ống 1 chu kỳ cho DMA lõi FSA.</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-RP-019</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (214.29 MHz)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>RequestPartitioner</code></td>
+        <th>Khối cha / Số lượng</th><td><code>DMA</code> (1 thực thể cấp lệnh cho 8× <code>LoadQueue</code> &amp; 8× <code>StoreQueue</code>)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/hdl/verilog/fsa/RequestPartitioner.sv</code>, <code>DMARequest.scala:20–65</code>, <code>DMA.sv</code></td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan Bộ Phân Tách Lệnh DMA 2D (1 → 8 Kênh)</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D và Ánh Xạ Phần Tử</a></li>
+      <li><a href="#sec3">3. Đặc Tả 107 Cổng Giao Tiếp Ready/Valid</a></li>
+      <li><a href="#sec4">4. Công Thức Chia Hàng Xen Kẽ 8 Kênh (Row-Interleaved Stride)</a></li>
+      <li><a href="#sec5">5. Xử Lý Trường Hợp Biên (repeat < 8 và Không Chia Hết Cho 8)</a></li>
+      <li><a href="#sec6">6. Tầng Đệm 1 Chu Kỳ và Bắt Tay Không Mất Nhịp</a></li>
+      <li><a href="#sec7">7. Tích Hợp Với LoadQueue / StoreQueue Trong DMA</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan Bộ Phân Tách Lệnh DMA 2D (1 → 8 Kênh)</h2>
+    <p><code>RequestPartitioner</code> (<code>LPU/hdl/verilog/fsa/RequestPartitioner.sv:1–563</code>, sinh từ <code>DMARequest.scala:20–65</code>) là bộ tiền xử lý đường ống 1 chu kỳ ở lối vào khối <code>DMA</code>, chuyển đổi một lệnh truyền 2D đơn lẻ <code>DMAInstruction</code> (192-bit, truyền <code>repeat</code> hàng × <code>size</code> byte/hàng) thành <strong>8 lệnh con chạy song song</strong> gán cho 8 kênh <code>LoadQueue</code> hoặc <code>StoreQueue</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D và Ánh Xạ Phần Tử</h2>
+    <p>Hình 2.1 trình bày cấu trúc 2 tầng của <code>RequestPartitioner.sv</code>: tầng tổ hợp tính địa chỉ khởi đầu, bước nhảy ×8 và số lượt lặp cho 8 kênh (<code>U1, U2, U3</code>), và tầng thanh ghi ngõ ra 1 chu kỳ <code>FF0..FF7</code> + <code>FFV: valid</code>.</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="request_partitioner_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-request-partitioner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="744" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="252" y="178" width="520" height="664" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="804" y="178" width="608" height="664" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 272 L 300 272" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 32 334 L 300 334" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 32 460 L 300 460" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 32 522 L 300 522" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+    <path d="M 32 660 L 300 660" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 32 740 L 300 740" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 232 L 242 232 L 242 206 L 826 206 L 826 234 L 856 234" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 826 268 L 856 268" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 724 300 L 786 300 L 786 730 L 856 730" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 786 346 L 856 346" fill="none" stroke="#1d4ed8" stroke-width="1.9"/>
+    <circle cx="786" cy="346" r="3.6" fill="#1d4ed8"/>
+    <path d="M 786 474 L 856 474" fill="none" stroke="#1d4ed8" stroke-width="1.9"/>
+    <circle cx="786" cy="474" r="3.6" fill="#1d4ed8"/>
+    <path d="M 786 602 L 856 602" fill="none" stroke="#1d4ed8" stroke-width="1.9"/>
+    <circle cx="786" cy="602" r="3.6" fill="#1d4ed8"/>
+    <path d="M 724 488 L 814 488 L 814 370 L 856 370" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 814 488 L 814 754 L 856 754" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 814 498 L 856 498" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <circle cx="814" cy="498" r="3.6" fill="#0f172a"/>
+    <path d="M 814 626 L 856 626" fill="none" stroke="#0f172a" stroke-width="1.9"/>
+    <circle cx="814" cy="626" r="3.6" fill="#0f172a"/>
+    <circle cx="814" cy="488" r="3.6" fill="#0f172a"/>
+    <path d="M 724 698 L 834 698 L 834 394 L 856 394" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 834 698 L 834 778 L 856 778" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 834 522 L 856 522" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <circle cx="834" cy="522" r="3.6" fill="#047857"/>
+    <path d="M 834 650 L 856 650" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <circle cx="834" cy="650" r="3.6" fill="#047857"/>
+    <circle cx="834" cy="698" r="3.6" fill="#047857"/>
+    <path d="M 1370 250 L 1628 250" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1370 370 L 1628 370" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1370 498 L 1628 498" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1370 626 L 1628 626" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1370 754 L 1628 754" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="540" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1070" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="232" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="2" data-box="300,224,424,152" x="300" y="224" width="424" height="152" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="U2" data-kind="ALU" data-nin="2" data-box="300,412,424,152" x="300" y="412" width="424" height="152" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="U3" data-kind="ALU" data-nin="2" data-box="300,600,424,198" x="300" y="600" width="424" height="198" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="FFV" data-kind="FF" data-nin="2" data-box="856,214,514,72" x="856" y="214" width="514" height="72" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <polygon points="856,266 866,272 856,278" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="FF0" data-kind="FF" data-nin="3" data-box="856,322,514,96" x="856" y="322" width="514" height="96" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.9"/>
+    <polygon points="856,398 866,404 856,410" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="FF1" data-kind="FF" data-nin="3" data-box="856,450,514,96" x="856" y="450" width="514" height="96" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.9"/>
+    <polygon points="856,526 866,532 856,538" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="FF2" data-kind="FF" data-nin="3" data-box="856,578,514,96" x="856" y="578" width="514" height="96" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.9"/>
+    <polygon points="856,654 866,660 856,666" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="FF7" data-kind="FF" data-nin="3" data-box="856,706,514,96" x="856" y="706" width="514" height="96" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.9"/>
+    <polygon points="856,782 866,788 856,794" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D RequestPartitioner 1-to-8 2D Tile Splitter Architecture (RequestPartitioner.sv · DMARequest.scala:20 · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">Incoming 192-bit DMAInstruction &amp; Channel Address/Stride Arithmetic</text>
+    <text x="564" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">8x Registered Partitioned Sub-Request Outputs (reqs_0 .. reqs_7)</text>
+    <text x="1094" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Ready/Valid Handshake &amp; Channel Repeat Masking (subRepeat_c)</text>
+    <text x="352" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">RequestPartitioner (1-&gt;8)</text>
+    <text x="268" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">COMBINATIONAL 8-CHANNEL 2D STRIDE ARITHMETIC</text>
+    <text x="820" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">REGISTERED 8-CHANNEL OUTPUT BUFFER (reqs_0..7 + valid)</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM Decoder (DMAInst 192b)</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO 8x LoadQ / StoreQ</text>
+    <text x="512" y="252" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">U1: Memory Base &amp; Stride x8</text>
+    <text x="512" y="292" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">memAddr_c   = memAddr + c * memStride</text>
+    <text x="512" y="320" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">memStride_c = memStride &lt;&lt; 3  (x8)</text>
+    <text x="512" y="354" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">32-bit AXI4 Byte Address (c = 0..7)</text>
+    <text x="310" y="276" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">memAddr</text>
+    <text x="310" y="338" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">memStrd</text>
+    <text x="714" y="304" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">mAddr[0..7]</text>
+    <text x="512" y="440" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">U2: SRAM Base &amp; Stride x8</text>
+    <text x="512" y="480" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#334155">sramAddr_c   = sramAddr + c * sramStride</text>
+    <text x="512" y="508" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#0f172a">sramStride_c = sramStride &lt;&lt; 3  (x8)</text>
+    <text x="512" y="542" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">SPAD (8b) / AccRAM (7b) Row Interleave</text>
+    <text x="310" y="464" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">sramAdr</text>
+    <text x="310" y="526" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">sramStr</text>
+    <text x="714" y="492" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">sAddr[0..7]</text>
+    <text x="512" y="628" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">U3: Per-Channel Repeat &amp; Sem Splitter</text>
+    <text x="512" y="668" text-anchor="middle" font-family="Consolas, monospace" font-size="9.6" font-weight="700" fill="#1d4ed8">subRepeat_c = (repeat + 7 - c) &gt;&gt; 3</text>
+    <text x="512" y="696" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">If c &gt;= repeat: subRepeat_c = 0 (NOP)</text>
+    <text x="512" y="724" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">Replicates semId, acq/rel, size, isLoad</text>
+    <text x="512" y="750" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">to all 8 channels cleanly in 1 cycle</text>
+    <text x="310" y="664" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">rep/sz</text>
+    <text x="310" y="744" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sem/ld</text>
+    <text x="714" y="702" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">meta[0..7]</text>
+    <text x="1113" y="246" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FFV: valid (1-bit Output Stage Valid)</text>
+    <text x="1113" y="266" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">io_in_ready = !valid | io_out_ready (1-stage Skid)</text>
+    <text x="1113" y="348" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF0: reqs_0 (Channel 0)</text>
+    <text x="1113" y="368" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">memAddr_0, sramAddr_0, stride*8, subRep_0</text>
+    <text x="1113" y="388" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: io_in_valid &amp; io_in_ready</text>
+    <text x="1113" y="476" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF1: reqs_1 .. reqs_3 (Ch 1..3)</text>
+    <text x="1113" y="496" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">3x Partitioned Row-Interleaved Descriptors</text>
+    <text x="1113" y="516" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: io_in_valid &amp; io_in_ready</text>
+    <text x="1113" y="604" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF2: reqs_4 .. reqs_6 (Ch 4..6)</text>
+    <text x="1113" y="624" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">3x Partitioned Row-Interleaved Descriptors</text>
+    <text x="1113" y="644" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: io_in_valid &amp; io_in_ready</text>
+    <text x="1113" y="732" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FF7: reqs_7 (Channel 7)</text>
+    <text x="1113" y="752" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">memAddr_7, sramAddr_7, stride*8, subRep_7</text>
+    <text x="1113" y="772" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">EN: io_in_valid &amp; io_in_ready</text>
+    <text x="204" y="262" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">io_in_bits_memAddr</text>
+    <text x="204" y="324" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">io_in_bits_memStride</text>
+    <text x="204" y="450" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">io_in_bits_sramAddr</text>
+    <text x="204" y="512" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">io_in_bits_sramStride</text>
+    <text x="204" y="650" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">repeat / size</text>
+    <text x="204" y="730" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">semId / acq / rel / isLoad</text>
+    <text x="204" y="224" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#047857">io_in_valid</text>
+    <text x="850" y="258" text-anchor="end" font-family="Consolas, monospace" font-size="8.2" font-weight="700" fill="#047857">out_rdy</text>
+    <text x="1456" y="240" font-family="Consolas, monospace" font-size="10.0" font-weight="800" fill="#047857">io_out_valid</text>
+    <text x="1456" y="360" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_out_bits_0 (Ch 0)</text>
+    <text x="1456" y="488" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_out_bits_1..3</text>
+    <text x="1456" y="616" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_out_bits_4..6</text>
+    <text x="1456" y="744" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">io_out_bits_7 (Ch 7)</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D khối RequestPartitioner (RequestPartitioner.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Ánh xạ 1-đối-1 giữa Hình 2.1 và RequestPartitioner.sv.</caption>
+        <thead><tr><th>Mã khối</th><th>Tên trong RTL</th><th>Chức năng chính</th></tr></thead>
+        <tbody>
+          <tr><td><code>U1</code></td><td>Bộ tính <code>memAddr + c*memStride</code></td><td>Tính địa chỉ bộ nhớ ngoài khởi đầu cho từng kênh <code>c = 0..7</code> và bước nhảy <code>memStride &lt;&lt; 3</code>.</td></tr>
+          <tr><td><code>U2</code></td><td>Bộ tính <code>sramAddr + c*sramStride</code></td><td>Tính địa chỉ hàng SRAM khởi đầu và bước nhảy <code>sramStride &lt;&lt; 3</code>.</td></tr>
+          <tr><td><code>U3</code></td><td>Bộ chia <code>subRepeat_c</code> &amp; nhân bản cờ</td><td>Tính số hàng kênh <i>c</i> đảm nhiệm <code>(repeat + 7 − c) &gt;&gt; 3</code> và sao chép <code>semId/acquire/release/size/isLoad</code>.</td></tr>
+          <tr><td><code>FF0..FF7, FFV</code></td><td><code>reqs_0..7_*</code>, <code>valid</code></td><td>Thanh ghi đường ống 1 chu kỳ giữ 8 lệnh con cho tới khi cả 8 hàng đợi đích sẵn sàng (<code>io_out_ready</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Đặc Tả 107 Cổng Giao Tiếp Ready/Valid</h2>
+    <p>Khối có 1 giao diện nhận lệnh <code>io_in_{ready,valid,bits_*}</code> (13 trường con của <code>DMAInstruction</code>) và 1 giao diện xuất đồng bộ 8 kênh <code>io_out_{ready,valid,bits_0..7_*}</code> (tổng 107 cổng, trong đó <code>isLoad</code> được truyền qua kênh 0 để <code>DMA.sv</code> rẽ nhánh).</p>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Công Thức Chia Hàng Xen Kẽ 8 Kênh (Row-Interleaved Stride)</h2>
+    <div class="eq-block">
+      Với mỗi kênh c ∈ [0..7]:<br/>
+      &nbsp;&nbsp;reqs_c_memAddr    = io_in_bits_memAddr  + c * io_in_bits_memStride<br/>
+      &nbsp;&nbsp;reqs_c_memStride  = io_in_bits_memStride &lt;&lt; 3   (nhảy 8 hàng mỗi bước)<br/>
+      &nbsp;&nbsp;reqs_c_sramAddr   = io_in_bits_sramAddr + c * io_in_bits_sramStride<br/>
+      &nbsp;&nbsp;reqs_c_sramStride = io_in_bits_sramStride &lt;&lt; 3<br/>
+      &nbsp;&nbsp;reqs_c_repeat     = (io_in_bits_repeat + 7 − c) &gt;&gt; 3
+    </div>
+    <p>Phép chia xen kẽ hàng (row-interleaving) thay vì chia khối liên tiếp giúp 8 kênh trải đều truy cập lên cả 4 bank <code>ScratchPadSRAM</code> và 2 bank <code>AccumulationSRAM</code> ngay từ chu kỳ đầu tiên, tránh tắc nghẽn bank khi tải hoặc xả ma trận 32×32 (mỗi kênh nhận đúng 4 hàng: kênh 0 làm hàng 0, 8, 16, 24; kênh 1 làm hàng 1, 9, 17, 25; ...).</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Xử Lý Trường Hợp Biên (repeat < 8 và Không Chia Hết Cho 8)</h2>
+    <p>Với chế độ cắt gọn <code>M-Trim</code> (ví dụ Decode <code>repeat = 1</code> hoặc chuỗi ngắn <code>repeat = 5</code>), các kênh có <code>c ≥ repeat</code> nhận <code>subRepeat_c = 0</code>. Khi nạp vào <code>LoadQueue/StoreQueue</code>, các kênh có <code>repeat == 0</code> không phát bất kỳ giao dịch AXI4 nào mà hoàn tất tức thì để tham gia rào chắn nhả semaphore cùng các kênh hoạt động.</p>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Tầng Đệm 1 Chu Kỳ và Bắt Tay Không Mất Nhịp</h2>
+    <p>Tín hiệu <code>io_in_ready = ~valid | io_out_ready</code> cho phép truyền ống liên tục 1 lệnh DMA mỗi chu kỳ (100% throughput) đồng thời cắt hoàn toàn đường tổ hợp nhân/cộng địa chỉ <code>c * memStride</code> trước khi đi vào bộ nạp của 16 hàng đợi <code>LoadQueue/StoreQueue</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Tích Hợp Với LoadQueue / StoreQueue Trong DMA</h2>
+    <p><code>io_out_ready</code> được <code>DMA.sv</code> tạo bằng phép AND trạng thái sẵn sàng của cả 8 <code>LoadQueue</code> (khi <code>reqs_0_isLoad = 1</code>) hoặc cả 8 <code>StoreQueue</code> (khi <code>reqs_0_isLoad = 0</code>), đảm bảo toàn bộ 8 mảnh của cùng một lệnh 2D luôn được nạp nguyên tử trong cùng một chu kỳ.</p>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Chỉ tiêu PPA của RequestPartitioner trên VCU118 @ 214.29 MHz.</caption>
+        <thead><tr><th>Hạng mục PPA</th><th>Giá trị</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>Flip-Flop</td><td>~1,050 FF (8× descriptor + 1b <code>valid</code>)</td><td>0.04% XCVU9P.</td></tr>
+          <tr><td>LUT6</td><td>~640 LUT6 (cộng/dịch <code>c * stride</code> với c=1..7)</td><td>Hằng số nhân <code>c=1..7</code> tối ưu thành dịch + cộng (0 DSP).</td></tr>
+          <tr><td>Độ trễ</td><td>1 chu kỳ</td><td>Che khuất hoàn toàn nhờ hàng đợi 16-entry của <code>LoadQueue</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

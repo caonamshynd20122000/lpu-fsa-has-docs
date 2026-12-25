@@ -1,0 +1,152 @@
+<svg id="svg-dma-top" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="756" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="252" y="178" width="304" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="586" y="178" width="412" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1028" y="178" width="384" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 380 L 282 380" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 526 316 L 548 316 L 548 548 L 266 548 L 266 650 L 282 650" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 526 454 L 534 454 L 534 562 L 252 562 L 252 736 L 282 736" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 526 650 L 604 650 L 604 284 L 636 284" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 604 496 L 636 496" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 604 650 L 604 708 L 636 708" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <circle cx="604" cy="496" r="3.6" fill="#1d4ed8"/>
+    <circle cx="604" cy="650" r="3.6" fill="#1d4ed8"/>
+    <path d="M 526 736 L 570 736 L 570 824 L 1044 824 L 1044 284 L 1068 284" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 1044 496 L 1068 496" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <path d="M 1044 708 L 1068 708" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+    <circle cx="1044" cy="496" r="3.6" fill="#0f172a"/>
+    <circle cx="1044" cy="708" r="3.6" fill="#0f172a"/>
+    <path d="M 618 338 L 636 338" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1056 338 L 1068 338" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 618 550 L 636 550" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1056 550 L 1068 550" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 618 762 L 636 762" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 1056 762 L 1068 762" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <path d="M 32 872 L 618 872 L 618 338" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 618 872 L 1056 872 L 1056 338" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <circle cx="618" cy="872" r="3.6" fill="#0f172a"/>
+    <path d="M 962 284 L 984 284 L 984 162 L 1628 162" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 962 338 L 984 338" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 962 496 L 984 496" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 962 550 L 984 550" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 962 708 L 984 708 L 984 284" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 962 762 L 984 762 L 984 708" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 1378 284 L 1628 284" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1378 496 L 1628 496" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1378 708 L 1628 708" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1378 338 L 1402 338 L 1402 762 L 1628 762" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1378 550 L 1402 550" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1378 762 L 1402 762" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <circle cx="1402" cy="550" r="3.6" fill="#047857"/>
+    <circle cx="1402" cy="762" r="3.6" fill="#047857"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="510" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1070" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="212" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="U0" data-kind="ALU" data-nin="1" data-box="282,236,244,290" x="282" y="236" width="244" height="290" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect data-gate="D0" data-kind="DEC" data-nin="2" data-box="282,578,244,224" x="282" y="578" width="244" height="224" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="LQ0" data-kind="ALU" data-nin="2" data-box="636,224,326,152" x="636" y="224" width="326" height="152" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="LQ1" data-kind="ALU" data-nin="2" data-box="636,436,326,152" x="636" y="436" width="326" height="152" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="LQ7" data-kind="ALU" data-nin="2" data-box="636,648,326,152" x="636" y="648" width="326" height="152" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="SQ0" data-kind="ALU" data-nin="2" data-box="1068,224,310,152" x="1068" y="224" width="310" height="152" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="SQ1" data-kind="ALU" data-nin="2" data-box="1068,436,310,152" x="1068" y="436" width="310" height="152" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <rect data-gate="SQ7" data-kind="ALU" data-nin="2" data-box="1068,648,310,152" x="1068" y="648" width="310" height="152" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D Core 8-Channel 64-bit AXI4 DMA Top Architecture (DMA.sv · RequestPartitioner + 8x LoadQ + 8x StoreQ · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">192-bit DMAInstruction -&gt; 8x Partitioned Channel Sub-Requests</text>
+    <text x="534" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">8x 64-bit AXI4 Read/Write Channels &lt;-&gt; SPAD NarrowWrite &amp; AccRAM NarrowRead</text>
+    <text x="1094" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Per-Channel Semaphore Acquire/Release Handshake &amp; Global io_busy</text>
+    <text x="342" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">DMA (8-Ch 64b AXI4)</text>
+    <text x="268" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">2D TILE PARTITIONER</text>
+    <text x="604" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">8x LOAD QUEUES (AXI R -&gt; SPAD)</text>
+    <text x="1046" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">8x STORE QUEUES (AccRAM -&gt; AXI W)</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM Decoder / Semaphores</text>
+    <text x="1456" y="182" font-family="Segoe UI, Inter, sans-serif" font-size="9.4" font-weight="800" fill="#64748b">TO 8x AXI4 / SRAMs</text>
+    <text x="404" y="266" text-anchor="middle" font-family="Consolas, monospace" font-size="11.6" font-weight="800" fill="#1d4ed8">U0: partitioner</text>
+    <text x="404" y="288" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">RequestPartitioner</text>
+    <text x="404" y="342" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">Splits 192b DMAInst</text>
+    <text x="404" y="364" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">into 8 parallel channels</text>
+    <text x="404" y="418" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">memAddr + c*stride</text>
+    <text x="404" y="440" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">sramAddr + c*sStride</text>
+    <text x="404" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">subRep = (rep+7-c)&gt;&gt;3</text>
+    <text x="292" y="384" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">inst192</text>
+    <text x="516" y="320" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">req[0..7]</text>
+    <text x="516" y="458" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">isLoad</text>
+    <text x="404" y="606" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#047857">D0: Load/Store Router</text>
+    <text x="404" y="674" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1d4ed8">isLoad == 1 -&gt; LoadQ[0..7]</text>
+    <text x="404" y="700" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">isLoad == 0 -&gt; StoreQ[0..7]</text>
+    <text x="404" y="762" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">All-8 Ready Barrier</text>
+    <text x="292" y="654" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">req[0..7]</text>
+    <text x="292" y="740" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">isLoad</text>
+    <text x="516" y="654" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">to_LQ</text>
+    <text x="516" y="740" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">to_SQ</text>
+    <text x="799" y="252" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">LQ0: loadQueues_0 (Ch 0)</text>
+    <text x="799" y="276" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">16-Entry · Master Sem Release</text>
+    <text x="799" y="348" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">AXI4 64b AR/R -&gt; SPAD W0</text>
+    <text x="646" y="288" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">req</text>
+    <text x="646" y="342" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">r_64b</text>
+    <text x="952" y="288" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">ar_o</text>
+    <text x="952" y="342" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">sp_nw</text>
+    <text x="799" y="464" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">LQ1: loadQueues_1..6 (Ch 1..6)</text>
+    <text x="799" y="488" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">6x 16-Entry AXI4 AR/R Engines</text>
+    <text x="799" y="560" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">AXI4 64b AR/R -&gt; SPAD W0</text>
+    <text x="646" y="500" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">req</text>
+    <text x="646" y="554" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">r_64b</text>
+    <text x="952" y="500" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">ar_o</text>
+    <text x="952" y="554" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">sp_nw</text>
+    <text x="799" y="676" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">LQ7: loadQueues_7 (Ch 7)</text>
+    <text x="799" y="700" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">16-Entry -&gt; SPAD narrowWrite_7</text>
+    <text x="799" y="772" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">AXI4 64b AR/R -&gt; SPAD W0</text>
+    <text x="646" y="712" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">req</text>
+    <text x="646" y="766" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">r_64b</text>
+    <text x="952" y="712" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">ar_o</text>
+    <text x="952" y="766" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">sp_nw</text>
+    <text x="1223" y="252" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">SQ0: storeQueues_0 (Ch 0)</text>
+    <text x="1223" y="276" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">8-Entry + Queue2_UInt64</text>
+    <text x="1223" y="348" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">AccRAM 64b NR -&gt; AXI4 AW/W</text>
+    <text x="1078" y="288" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">req</text>
+    <text x="1078" y="342" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">acc_r</text>
+    <text x="1368" y="288" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">aw/w</text>
+    <text x="1368" y="342" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sem</text>
+    <text x="1223" y="464" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">SQ1: storeQueues_1..6 (Ch 1..6)</text>
+    <text x="1223" y="488" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">6x 8-Entry AccRAM -&gt; AXI4 AW/W</text>
+    <text x="1223" y="560" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">AccRAM 64b NR -&gt; AXI4 AW/W</text>
+    <text x="1078" y="500" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">req</text>
+    <text x="1078" y="554" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">acc_r</text>
+    <text x="1368" y="500" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">aw/w</text>
+    <text x="1368" y="554" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sem</text>
+    <text x="1223" y="676" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">SQ7: storeQueues_7 (Ch 7)</text>
+    <text x="1223" y="700" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">8-Entry -&gt; auto_out_7 AW/W/B</text>
+    <text x="1223" y="772" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">AccRAM 64b NR -&gt; AXI4 AW/W</text>
+    <text x="1078" y="712" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">req</text>
+    <text x="1078" y="766" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">acc_r</text>
+    <text x="1368" y="712" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">aw/w</text>
+    <text x="1368" y="766" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sem</text>
+    <text x="204" y="370" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">io_inst (192b DMA)</text>
+    <text x="204" y="862" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">auto_out_0..7_r (64b)</text>
+    <text x="830" y="864" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">AXI4 R Data (64b x8) &amp; AccRAM NarrowRead Data (64b x8)</text>
+    <text x="1456" y="152" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">auto_out_ar + spad_wr x8</text>
+    <text x="1456" y="274" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">auto_out_0_aw/w (64b)</text>
+    <text x="1456" y="486" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">auto_out_1..6_aw/w</text>
+    <text x="1456" y="698" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">auto_out_7_aw/w (64b)</text>
+    <text x="1456" y="752" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">io_sem_{acq,rel} &amp; busy</text>
+  </g>
+</svg>

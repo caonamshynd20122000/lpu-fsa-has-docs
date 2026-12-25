@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StoreQueue — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-STQ-021</span>
+    <span class="tb-title">StoreQueue — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="store_queue_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Hàng Đợi Xả AXI4 8-Entry (StoreQueue) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả động cơ DMA ghi AXI4 64-bit đọc hẹp từ AccumulationSRAM qua đệm Queue2_UInt64 chống mất beat khi backpressure (8 thực thể).</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-STQ-021</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (214.29 MHz)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>StoreQueue</code> (chứa <code>Queue2_UInt64 writeQueue</code>)</td>
+        <th>Khối cha / Số lượng</th><td><code>DMA</code> (8 thực thể song song: <code>storeQueues_0..7</code>)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/hdl/verilog/fsa/StoreQueue.sv</code>, <code>StoreQueue.scala</code>, <code>DMA.sv</code></td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan Động Cơ Xả AXI4 8-Entry (StoreQueue)</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D và FIFO Đệm Queue2_UInt64</a></li>
+      <li><a href="#sec3">3. Đặc Tả 42 Cổng Giao Tiếp (AccRAM, AXI4 AW/W/B, Semaphores)</a></li>
+      <li><a href="#sec4">4. Cơ Chế 5 Con Trỏ Độc Lập và Đóng Gói 2×INT32 → 64-Bit</a></li>
+      <li><a href="#sec5">5. Vai Trò Queue2_UInt64 Trong Hấp Thụ Độ Trễ Đọc 1c Của AccRAM</a></li>
+      <li><a href="#sec6">6. Luồng Xả Kết Quả 1 Tile 32×32 (4 KB) Ra Stream Tap / Epilogue</a></li>
+      <li><a href="#sec7">7. Đồng Bộ Bắt Tay Với fsa_store_stream_tap và Epilogue Engine</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan Động Cơ Xả AXI4 8-Entry (StoreQueue)</h2>
+    <p><code>StoreQueue</code> (<code>LPU/hdl/verilog/fsa/StoreQueue.sv:1–839</code>, sinh từ <code>StoreQueue.scala</code>) là động cơ DMA ghi AXI4 64-bit theo từng kênh (<strong>8 thực thể song song</strong> trong <code>DMA.sv</code>), đảm nhiệm đọc kết quả INT32 từ <code>AccumulationSRAM</code> (2 phần tử INT32 = 64-bit mỗi beat qua <code>accRead</code>) và phát các burst ghi AXI4 <code>AW/W</code> ra hệ thống ngoài (đi vào <code>fsa_wide_dma</code> / <code>fsa_store_stream_tap</code> → <code>fsa_epilogue_engine</code> hoặc <code>fsa_uram_scratch</code>).</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D và FIFO Đệm Queue2_UInt64</h2>
+    <p>Hình 2.1 trình bày đầy đủ kiến trúc bên trong <code>StoreQueue.sv</code> gồm hàng đợi 8 mục <code>FFQ</code>, 5 con trỏ vòng 3-bit <code>FFP</code>, bộ phát địa chỉ ghi <code>U1 (AXI4 AW)</code>, bộ điều khiển semaphore <code>U2</code>, bộ đọc hẹp <code>U3 (AccRAM Reader)</code>, hàng đợi đệm 2 mục 64-bit <code>Q1 (Queue2_UInt64)</code> và máy trạng thái phát beat ghi <code>U4 (AXI4 W FSM)</code>.</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="store_queue_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-store-queue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="756" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="252" y="178" width="420" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="702" y="178" width="710" height="326" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="702" y="528" width="710" height="326" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 300 L 286 300" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 680 L 286 680" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 874 L 722 874 L 722 740 L 746 740" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 638 300 L 746 300" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 686 300 L 686 642 L 746 642" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <circle cx="686" cy="300" r="3.6" fill="#1d4ed8"/>
+    <path d="M 638 480 L 660 480 L 660 594 L 266 594 L 266 754 L 286 754" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 638 680 L 660 680 L 660 608 L 250 608 L 250 480 L 286 480" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 638 740 L 700 740 L 700 404 L 746 404" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 1050 300 L 1076 300 L 1076 200 L 1628 200" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1076 300 L 1100 300" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <circle cx="1076" cy="300" r="3.6" fill="#0f172a"/>
+    <path d="M 1050 404 L 1100 404" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1380 348 L 1628 348" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 952 698 L 994 698" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1168 698 L 1206 698" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1380 698 L 1628 698" fill="none" stroke="#0f172a" stroke-width="2.6" marker-end="url(#arr-ink)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="540" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1070" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="232" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FFQ" data-kind="FF" data-nin="2" data-box="286,224,352,356" x="286" y="224" width="352" height="356" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon points="286,560 296,566 286,572" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FFP" data-kind="FF" data-nin="2" data-box="286,616,352,206" x="286" y="616" width="352" height="206" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <polygon points="286,802 296,808 286,814" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="2" data-box="746,224,304,248" x="746" y="224" width="304" height="248" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="U2" data-kind="DEC" data-nin="2" data-box="1100,224,280,248" x="1100" y="224" width="280" height="248" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="U3" data-kind="ALU" data-nin="2" data-box="746,586,206,224" x="746" y="586" width="206" height="224" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <rect data-gate="Q1" data-kind="FF" data-nin="1" data-box="994,608,174,180" x="994" y="608" width="174" height="180" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon points="994,768 1004,774 994,780" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="U4" data-kind="ALU" data-nin="1" data-box="1206,586,174,224" x="1206" y="586" width="174" height="224" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D StoreQueue 8-Entry AXI4 Write Engine &amp; Queue2_UInt64 Architecture (StoreQueue.sv · x8 Channels · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">8-Entry Descriptor Queue &amp; AccRAM 64b NarrowRead -&gt; Queue2_UInt64 FIFO</text>
+    <text x="564" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">AXI4 AW Address Burst Issuer (32b addr, 8b len) &amp; W 64-bit Data Stream</text>
+    <text x="1094" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">5 Decoupled Pointers (enq/acq/aw/r/deq), wBeatCnt &amp; Semaphore Sync</text>
+    <text x="352" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">StoreQueue (x8 · 8-Entry)</text>
+    <text x="268" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">8-ENTRY QUEUE &amp; 5 POINTERS</text>
+    <text x="720" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">AXI4 AW ISSUER &amp; SEMAPHORE CTRL</text>
+    <text x="720" y="550" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">ACCRAM READ -&gt; Queue2_UInt64 -&gt; AXI4 W</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM Partitioner / AccRAM</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO AXI4 AW/W &amp; Sem</text>
+    <text x="462" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FFQ: entries_0..7 + entryValid[7:0]</text>
+    <text x="462" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">8 In-Flight DMA Store Slots (dmaStoreInflight=8)</text>
+    <text x="462" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">memAddr, memStride, sramAddr, repeat, size, rRepeat</text>
+    <text x="462" y="642" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FFP: 5 Decoupled 3-bit Pointers</text>
+    <text x="462" y="662" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">enqPtr | acqPtr | awPtr | rPtr | deqPtr</text>
+    <text x="462" y="682" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Decouples AccRAM Read from AXI4 AW/W</text>
+    <text x="898" y="252" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">U1: AXI4 AW Issuer</text>
+    <text x="898" y="288" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#0f172a">aw_bits_addr = memAddr</text>
+    <text x="898" y="316" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">aw_bits_len  = (size&gt;&gt;3)-1</text>
+    <text x="898" y="346" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#475569">e.g. 128B row -&gt; len = 15</text>
+    <text x="898" y="386" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">memAddr += memStride</text>
+    <text x="898" y="410" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">awRepeat -= 1 -&gt; awPtr++</text>
+    <text x="756" y="304" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">ent[aw]</text>
+    <text x="756" y="408" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">depRdy</text>
+    <text x="1040" y="304" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">aw_ch</text>
+    <text x="1040" y="408" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">aw_done</text>
+    <text x="1240" y="252" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">U2: Sem &amp; Retire Ctrl</text>
+    <text x="1240" y="298" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">acqPtr: io_semAcquire</text>
+    <text x="1240" y="322" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">waits FSA matrix done!</text>
+    <text x="1240" y="376" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">deqPtr: io_semRelease</text>
+    <text x="1240" y="400" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">fires on final w_last</text>
+    <text x="1240" y="444" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">io_busy / io_active</text>
+    <text x="1110" y="304" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">ent[a/d]</text>
+    <text x="1110" y="408" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">w_done</text>
+    <text x="1370" y="352" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sem_io</text>
+    <text x="849" y="614" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#1d4ed8">U3: AccRAM Reader</text>
+    <text x="849" y="654" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">sub[3:0] = rBeatCnt</text>
+    <text x="849" y="680" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">2x INT32 -&gt; 64b</text>
+    <text x="849" y="730" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#334155">1c Sync Read Reg:</text>
+    <text x="849" y="754" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">enq_valid_REG</text>
+    <text x="756" y="646" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">ent[r]</text>
+    <text x="756" y="744" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">acc_64b</text>
+    <text x="942" y="702" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">enq_64b</text>
+    <text x="1081" y="634" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">Q1: writeQueue</text>
+    <text x="1081" y="654" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">Queue2_UInt64 (2x 64b)</text>
+    <text x="1081" y="674" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Absorbs 1c SRAM + W stall</text>
+    <text x="1293" y="614" text-anchor="middle" font-family="Consolas, monospace" font-size="11.0" font-weight="800" fill="#0f172a">U4: AXI4 W FSM</text>
+    <text x="1293" y="648" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">wBeatCnt track</text>
+    <text x="1293" y="742" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#0f172a">w_bits_data 64b</text>
+    <text x="1293" y="770" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">w_bits_last</text>
+    <text x="1216" y="702" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">deq_64b</text>
+    <text x="1370" y="702" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">w_ch</text>
+    <text x="204" y="290" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">io_req (Partitioned)</text>
+    <text x="204" y="670" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">io_sem_{acq,rel}_rdy</text>
+    <text x="204" y="864" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">accRead_data_0..1 (64b)</text>
+    <text x="1456" y="192" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">aw_{valid,addr,len}</text>
+    <text x="1456" y="338" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">io_sem_{acq,rel} / busy</text>
+    <text x="1456" y="688" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">w_{valid,data[63:0],last}</text>
+    <text x="1456" y="714" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">-&gt; WideDMA / StreamTap</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D khối StoreQueue (StoreQueue.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Ánh xạ các phần tử bên trong StoreQueue.sv.</caption>
+        <thead><tr><th>Mã khối</th><th>Tên trong RTL</th><th>Chức năng chính</th></tr></thead>
+        <tbody>
+          <tr><td><code>FFQ</code></td><td><code>entries_0..7, entryValid[7:0]</code></td><td>8 slot lưu lệnh xả đã phân tách (<code>dmaStoreInflight = 8</code>).</td></tr>
+          <tr><td><code>FFP</code></td><td><code>enqPtr, acqPtr, awPtr, rPtr, deqPtr</code></td><td>5 con trỏ 3-bit cho phép phát <code>AW</code>, đọc <code>AccRAM</code> và đẩy <code>W</code> gối đầu không dừng.</td></tr>
+          <tr><td><code>U1</code></td><td><code>aw_valid, aw_bits_addr, aw_bits_len</code></td><td>Phát burst địa chỉ ghi AXI4; mỗi hàng 32×INT32 (128 B) tương ứng <code>aw_bits_len = 8'd15</code> (16 beat 64b).</td></tr>
+          <tr><td><code>U3</code></td><td><code>accRead_*, writeQueue_io_enq_valid_REG</code></td><td>Đọc 16 sub-bank (<code>subBankIdx[3:0] = rBeatCnt</code>) của <code>AccRAM</code> và chốt cờ nạp vào FIFO sau 1c đọc SRAM.</td></tr>
+          <tr><td><code>Q1</code></td><td><code>Queue2_UInt64 writeQueue</code></td><td>FIFO 2×64-bit hấp thụ độ trễ đọc đồng bộ 1 chu kỳ của <code>AccRAM</code> khi <code>w_ready</code> tạm hạ về 0.</td></tr>
+          <tr><td><code>U4</code></td><td><code>w_valid, w_bits_data, w_bits_last, wBeatCnt</code></td><td>Rút dữ liệu 64-bit từ <code>Q1</code> phát ra bus AXI4 W và gắn cờ <code>w_bits_last</code> đúng beat cuối mỗi hàng.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Đặc Tả 42 Cổng Giao Tiếp (AccRAM, AXI4 AW/W/B, Semaphores)</h2>
+    <p>Mỗi <code>StoreQueue</code> có 42 cổng: <code>io_req_*</code> từ <code>RequestPartitioner</code>, cổng đọc hẹp <code>accRead_{valid,addr[7:0],ready,subBankIdx[3:0],data_0..1[31:0]}</code> nối tới <code>AccumulationSRAM</code>, kênh ghi AXI4 64-bit <code>aw_* / w_* / b_*</code> và bộ bắt tay semaphore <code>io_semAcquire / io_semRelease / io_doSemRelease</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Cơ Chế 5 Con Trỏ Độc Lập và Đóng Gói 2×INT32 → 64-Bit</h2>
+    <p>Khác với <code>LoadQueue</code> giải nén 64b→8×8b, <code>StoreQueue</code> ghép cặp 2 phần tử INT32 kề nhau đọc từ một sub-bank <code>AccumulationSRAM</code> (<code>{accRead_data_1, accRead_data_0}</code>) thành đúng một beat 64-bit đẩy vào <code>writeQueue</code>. Do mỗi hàng kết quả rộng 32×4 = 128 byte, mỗi hàng đòi hỏi đúng 16 beat (<code>subBankIdx = 0..15</code>).</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Vai Trò Queue2_UInt64 Trong Hấp Thụ Độ Trễ Đọc 1c Của AccRAM</h2>
+    <p>Vì <code>AccumulationSRAM</code> có độ trễ đọc đồng bộ 1 chu kỳ, nếu <code>w_ready</code> đột ngột hạ về 0 ngay chu kỳ sau khi <code>StoreQueue</code> vừa phát <code>accRead_valid = 1</code>, dữ liệu đọc từ SRAM vẫn sẽ đổ ra ở chu kỳ kế tiếp. Thanh ghi <code>writeQueue_io_enq_valid_REG</code> kết hợp hàng đợi 2 mục <code>Queue2_UInt64</code> đảm bảo <code>U3</code> chỉ phát lệnh đọc mới khi <code>writeQueue</code> còn đủ chỗ cho dữ liệu đang bay trong đường ống — tuyệt đối <strong>0 mất beat dữ liệu</strong> dưới mọi kịch bản backpressure AXI4.</p>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Luồng Xả Kết Quả 1 Tile 32×32 (4 KB) Ra Stream Tap / Epilogue</h2>
+    <p>Một tile kết quả 32×32 INT32 (4,096 B) được chia đều cho 8 <code>StoreQueue</code> (mỗi kênh xả 4 hàng × 16 beat = 64 beat 64-bit). Với 8 kênh chạy song song, toàn bộ 4 KB kết quả rời khỏi <code>AccRAM</code> chỉ trong <strong>~64 chu kỳ</strong> (~300 ns @ 214.29 MHz), hoàn toàn có thể ẩn sau thời gian tính của tile kế tiếp.</p>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Đồng Bộ Bắt Tay Với fsa_store_stream_tap và Epilogue Engine</h2>
+    <p>Khi chạy chuỗi GEMM/Attention ở chế độ tăng tốc phần cứng FSA v2, các burst ghi 64-bit từ 8 <code>StoreQueue</code> sau khi qua <code>fsa_wide_dma</code> (gộp thành 128-bit) được <code>fsa_store_stream_tap</code> bắt chặn trực tiếp vào đệm BRAM 32 KB mà không cần ghi xuống DDR4, cho phép <code>fsa_epilogue_engine</code> thực hiện Dequant + Bias + GELU + Residual + Requant ngay trên chip.</p>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Chỉ tiêu PPA của StoreQueue (1 kênh và 8 kênh trong DMA).</caption>
+        <thead><tr><th>Hạng mục PPA</th><th>1 kênh <code>StoreQueue</code></th><th>8 kênh trong <code>DMA</code></th></tr></thead>
+        <tbody>
+          <tr><td>Flip-Flop</td><td>~620 FF (8-entry + <code>Queue2_UInt64</code> 128b + ptrs)</td><td>~4,960 FF (0.21% XCVU9P)</td></tr>
+          <tr><td>BRAM / DSP</td><td><strong>0 BRAM / 0 DSP</strong></td><td><strong>0 BRAM / 0 DSP</strong></td></tr>
+          <tr><td>Băng thông xả đỉnh</td><td>8 B/chu kỳ (1.71 GB/s @ 214M)</td><td><strong>64 B/chu kỳ (13.7 GB/s)</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

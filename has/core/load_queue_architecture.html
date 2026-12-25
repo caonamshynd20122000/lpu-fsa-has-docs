@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LoadQueue — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-LDQ-020</span>
+    <span class="tb-title">LoadQueue — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="load_queue_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Hàng Đợi Tải AXI4 16-Entry (LoadQueue) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả động cơ DMA đọc AXI4 64-bit với 5 con trỏ độc lập ghi trực tiếp beat vào ScratchPadSRAM không cần Data FIFO (8 thực thể).</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-LDQ-020</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (214.29 MHz)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>LoadQueue</code></td>
+        <th>Khối cha / Số lượng</th><td><code>DMA</code> (8 thực thể song song: <code>loadQueues_0..7</code>)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/hdl/verilog/fsa/LoadQueue.sv</code>, <code>LoadQueue.scala</code>, <code>DMA.sv</code></td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan Động Cơ Đọc AXI4 16-Entry (LoadQueue)</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D và 5 Con Trỏ Tách Rời</a></li>
+      <li><a href="#sec3">3. Đặc Tả 48 Cổng Giao Tiếp (AXI4 AR/R, SPAD, Semaphores)</a></li>
+      <li><a href="#sec4">4. Cơ Chế 5 Con Trỏ Độc Lập (enq / acq / ar / r / deq)</a></li>
+      <li><a href="#sec5">5. Ghi Trực Tiếp Beat 64-Bit Vào ScratchPadSRAM Không Cần Data FIFO</a></li>
+      <li><a href="#sec6">6. Luồng Hoạt Động Theo Chu Kỳ Cho 1 Tile Trọng Số / Activation</a></li>
+      <li><a href="#sec7">7. Đồng Bộ Nhả Semaphore Liên Kênh (io_doSemRelease)</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan Động Cơ Đọc AXI4 16-Entry (LoadQueue)</h2>
+    <p><code>LoadQueue</code> (<code>LPU/hdl/verilog/fsa/LoadQueue.sv:1–1377</code>, sinh từ <code>LoadQueue.scala</code>) là động cơ DMA đọc AXI4 64-bit theo từng kênh (khởi tạo <strong>8 thực thể song song</strong> trong <code>DMA.sv</code>). Mỗi kênh duy trì hàng đợi vòng <strong>16 mục</strong> (<code>dmaLoadInflight = 16</code>) cho phép phát trước nhiều burst địa chỉ <code>AR</code> gối đầu (outstanding reads) để che hoàn toàn độ trễ đọc bộ nhớ ngoài DDR4/URAM, đồng thời đẩy thẳng dữ liệu <code>R</code> 64-bit (8 byte INT8) vào cổng ghi hẹp <code>spadWrite</code> của <code>ScratchPadSRAM</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D và 5 Con Trỏ Tách Rời</h2>
+    <p>Hình 2.1 trình bày sơ đồ kiến trúc 1:1 của <code>LoadQueue.sv</code> với hàng đợi mô tả 16 mục <code>FFQ</code>, cụm 5 con trỏ 4-bit độc lập <code>FFP</code>, bộ phát địa chỉ burst <code>U1 (AXI4 AR)</code>, bộ điều khiển semaphore <code>U2</code>, bộ đếm beat/hàng <code>FFB (rBeatCnt)</code> và mạch giải nén 64b→8×8b <code>U3</code>.</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="load_queue_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-load-queue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="756" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="252" y="178" width="434" height="676" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="716" y="178" width="696" height="326" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="716" y="528" width="696" height="326" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 300 L 286 300" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 680 L 286 680" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 874 L 1036 874 L 1036 754 L 1068 754" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 736 874 L 736 754 L 760 754" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <circle cx="736" cy="874" r="3.6" fill="#1d4ed8"/>
+    <path d="M 652 300 L 760 300" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 696 300 L 696 642 L 760 642" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <circle cx="696" cy="300" r="3.6" fill="#1d4ed8"/>
+    <path d="M 652 480 L 674 480 L 674 594 L 266 594 L 266 754 L 286 754" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 652 680 L 674 680 L 674 608 L 250 608 L 250 480 L 286 480" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 652 740 L 710 740 L 710 404 L 760 404" fill="none" stroke="#047857" stroke-width="1.9"/>
+    <path d="M 1064 300 L 1088 300 L 1088 200 L 1628 200" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+    <path d="M 1088 300 L 1110 300" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+    <circle cx="1088" cy="300" r="3.6" fill="#0f172a"/>
+    <path d="M 1064 404 L 1110 404" fill="none" stroke="#047857" stroke-width="1.8"/>
+    <path d="M 1380 348 L 1628 348" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1008 642 L 1068 642" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 1008 698 L 1068 698" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 1380 698 L 1628 698" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arr-navy)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="540" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1070" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="236" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FFQ" data-kind="FF" data-nin="2" data-box="286,224,366,356" x="286" y="224" width="366" height="356" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon points="286,560 296,566 286,572" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FFP" data-kind="FF" data-nin="2" data-box="286,616,366,206" x="286" y="616" width="366" height="206" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <polygon points="286,802 296,808 286,814" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="U1" data-kind="ALU" data-nin="2" data-box="760,224,304,248" x="760" y="224" width="304" height="248" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect data-gate="U2" data-kind="DEC" data-nin="2" data-box="1110,224,270,248" x="1110" y="224" width="270" height="248" rx="6" fill="#ffffff" stroke="#047857" stroke-width="2.0"/>
+    <rect data-gate="FFB" data-kind="FF" data-nin="2" data-box="760,586,248,224" x="760" y="586" width="248" height="224" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+    <polygon points="760,790 770,796 760,802" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <rect data-gate="U3" data-kind="ALU" data-nin="3" data-box="1068,586,312,224" x="1068" y="586" width="312" height="224" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D LoadQueue 16-Entry Decoupled AXI4 Read Engine Architecture (LoadQueue.sv · x8 Channels · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">16-Entry Descriptor Queue &amp; AXI4 Read Data -&gt; SPAD NarrowWrite (64b)</text>
+    <text x="564" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">AXI4 AR Address Generator (32b addr, 8b len) &amp; SubBank Beat Tracker</text>
+    <text x="1094" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">5 Decoupled Pointers (enq/acq/ar/r/deq) &amp; Semaphore Acquire/Release</text>
+    <text x="354" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">LoadQueue (x8 · 16-Entry)</text>
+    <text x="268" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">16-ENTRY CIRCULAR QUEUE &amp; 5 POINTERS</text>
+    <text x="734" y="200" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">AXI4 AR ADDRESS BURST ISSUER</text>
+    <text x="734" y="550" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">AXI4 R DATA -&gt; SPAD NARROW WRITE ENGINE</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">FROM Partitioner / AXI4 R</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.0" font-weight="800" fill="#64748b">TO AXI4 AR / SPAD / Sem</text>
+    <text x="469" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FFQ: entries_0..15 + entryValid[15:0]</text>
+    <text x="469" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">16 In-Flight DMA Load Slots (dmaLoadInflight=16)</text>
+    <text x="469" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">memAddr, memStride, sramAddr, sramStride, repeat, size, depReady</text>
+    <text x="469" y="642" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FFP: 5 Decoupled 4-bit Pointers</text>
+    <text x="469" y="662" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">enqPtr | acqPtr (Sem) | arPtr | rPtr | deqPtr</text>
+    <text x="469" y="682" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Out-of-lockstep AR issue vs R data retirement</text>
+    <text x="912" y="252" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">U1: AXI4 AR Issuer</text>
+    <text x="912" y="288" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#0f172a">ar_bits_addr = memAddr</text>
+    <text x="912" y="316" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">ar_bits_len  = (size&gt;&gt;3)-1</text>
+    <text x="912" y="358" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">On ar_fire:</text>
+    <text x="912" y="382" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">memAddr += memStride</text>
+    <text x="912" y="406" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#047857">arRepeat -= 1 -&gt; arPtr++</text>
+    <text x="770" y="304" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">ent[ar]</text>
+    <text x="770" y="408" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">depRdy</text>
+    <text x="1054" y="304" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">ar_ch</text>
+    <text x="1054" y="408" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">ar_done</text>
+    <text x="1245" y="252" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">U2: Semaphore FSM</text>
+    <text x="1245" y="298" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">acqPtr: io_semAcquire</text>
+    <text x="1245" y="322" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#334155">sets depReady &lt;= 1</text>
+    <text x="1245" y="376" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">deqPtr: io_semRelease</text>
+    <text x="1245" y="400" text-anchor="middle" font-family="Consolas, monospace" font-size="9.0" font-weight="700" fill="#1d4ed8">+ io_doSemRelease sync</text>
+    <text x="1245" y="444" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">io_busy / io_active</text>
+    <text x="1120" y="304" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">ent[a/d]</text>
+    <text x="1120" y="408" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">r_done</text>
+    <text x="1370" y="352" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">sem_io</text>
+    <text x="884" y="612" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#0f172a">FFB: rBeatCnt &amp; Row Step</text>
+    <text x="884" y="632" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">subBankIdx[1:0] = rBeatCnt</text>
+    <text x="884" y="652" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">On r_last: sramAddr += sramStride</text>
+    <text x="1224" y="614" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">U3: SPAD 64b Unpacker</text>
+    <text x="1224" y="654" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">r_bits_data[63:0] -&gt;</text>
+    <text x="1224" y="680" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#1d4ed8">spadWrite_data_0..7 (8x 8b)</text>
+    <text x="1224" y="728" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#334155">Backpressure:</text>
+    <text x="1224" y="754" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#047857">r_ready = spadWrite_ready</text>
+    <text x="1224" y="784" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" font-weight="700" fill="#475569">Zero Extra Data FIFO!</text>
+    <text x="1078" y="646" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">sramAdr</text>
+    <text x="1078" y="702" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">sub[1:0]</text>
+    <text x="1078" y="758" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">r_64b</text>
+    <text x="1370" y="702" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">sp_nw</text>
+    <text x="204" y="290" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#1d4ed8">io_req (Partitioned)</text>
+    <text x="204" y="670" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#047857">io_sem_{acq,rel}_rdy</text>
+    <text x="204" y="864" text-anchor="end" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">r_{valid,data[63:0],last}</text>
+    <text x="1456" y="192" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#0f172a">ar_{valid,addr,len}</text>
+    <text x="1456" y="338" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#047857">io_sem_{acq,rel} / busy</text>
+    <text x="1456" y="688" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">spadWrite_{v,addr,sub,64b}</text>
+    <text x="1456" y="714" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">8x 8b -&gt; ScratchPadSRAM</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D khối LoadQueue (LoadQueue.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Vai trò 5 con trỏ vòng 4-bit trong LoadQueue.sv.</caption>
+        <thead><tr><th>Con trỏ RTL</th><th>Độ rộng</th><th>Pha xử lý đảm nhiệm</th><th>Điều kiện tăng (+1)</th></tr></thead>
+        <tbody>
+          <tr><td><code>enqPtr_value</code></td><td>4b (0..15)</td><td>Nạp lệnh mới từ <code>RequestPartitioner</code></td><td><code>io_req_valid &amp; io_req_ready</code></td></tr>
+          <tr><td><code>acqPtr_value</code></td><td>4b (0..15)</td><td>Xin quyền <code>io_semAcquire</code></td><td><code>acquireValid == 0</code> hoặc <code>io_semAcquire</code> bắt tay thành công → bật <code>depReady = 1</code></td></tr>
+          <tr><td><code>arPtr_value</code></td><td>4b (0..15)</td><td>Phát các burst đọc <code>AXI4 AR</code></td><td>Đã phát đủ <code>repeat</code> hàng (<code>arRepeat == 0</code>)</td></tr>
+          <tr><td><code>rPtr_value</code></td><td>4b (0..15)</td><td>Nhận dữ liệu <code>AXI4 R</code> ghi <code>SPAD</code></td><td>Nhận xong beat <code>r_bits_last</code> của hàng cuối cùng</td></tr>
+          <tr><td><code>deqPtr_value</code></td><td>4b (0..15)</td><td>Giải phóng mục &amp; nhả <code>Semaphore</code></td><td>Hoàn tất <code>rPtr</code> và nhả <code>io_semRelease</code> xong</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Đặc Tả 48 Cổng Giao Tiếp (AXI4 AR/R, SPAD, Semaphores)</h2>
+    <p>Mỗi <code>LoadQueue</code> sở hữu đủ 4 giao diện: lệnh vào <code>io_req_*</code> (từ <code>RequestPartitioner</code>), kênh đọc AXI4 64-bit <code>ar_{ready,valid,addr,len}</code> + <code>r_{ready,valid,id,data[63:0],resp,last}</code>, cổng ghi hẹp <code>spadWrite_{valid,addr[7:0],ready,subBankIdx[1:0],data_0..7[7:0]}</code> và giao diện <code>io_semAcquire / io_semRelease / io_doSemRelease / io_busy / io_active</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Cơ Chế 5 Con Trỏ Độc Lập (enq / acq / ar / r / deq)</h2>
+    <p>Nhờ tách rời <code>arPtr</code> khỏi <code>rPtr</code> và <code>acqPtr</code> khỏi <code>enqPtr</code>, một <code>LoadQueue</code> có thể cùng lúc đang ghi dữ liệu <code>R</code> của <i>K</i>-tile <i>k</i> vào <code>SPAD</code>, phát burst <code>AR</code> lấy trước <i>K</i>-tile <i>k</i>+1, kiểm tra semaphore của <i>k</i>+2 và tiếp nhận mô tả của <i>k</i>+3..<i>k</i>+15 — tận dụng 100% băng thông ống dẫn AXI4 không dừng.</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Ghi Trực Tiếp Beat 64-Bit Vào ScratchPadSRAM Không Cần Data FIFO</h2>
+    <p>Mỗi hàng 32 byte của <code>ScratchPadSRAM</code> gồm đúng 4 sub-bank × 8 byte (64-bit), khớp chính xác 4 beat của một burst AXI4 64-bit (<code>ar_bits_len = 8'd3</code>). Bộ đếm <code>rBeatCnt[1:0]</code> nối thẳng ra <code>spadWrite_subBankIdx[1:0]</code>, còn <code>r_ready = spadWrite_ready</code> truyền trực tiếp backpressure từ trọng tài sub-bank lên bus AXI4 mà không cần bất kỳ FIFO dữ liệu trung gian nào!</p>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Luồng Hoạt Động Theo Chu Kỳ Cho 1 Tile Trọng Số / Activation</h2>
+    <p>Với một tile 32×32 (1,024 B), <code>RequestPartitioner</code> chia cho mỗi <code>LoadQueue</code> đúng 4 hàng (<code>repeat = 4, size = 32 B</code>). Kênh phát 4 burst <code>AR</code> (mỗi burst <code>len = 3</code> → 4 beat × 8 B = 32 B), tổng 16 beat dữ liệu <code>R</code> ghi gọn trong 16 chu kỳ vào <code>ScratchPadSRAM</code> (8 kênh song song nạp trọn 1 KB tile chỉ trong <strong>~16 chu kỳ</strong>, dư gấp đôi tốc độ tiêu thụ 32 cyc/<i>K</i>-tile của mảng Systolic!).</p>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Đồng Bộ Nhả Semaphore Liên Kênh (io_doSemRelease)</h2>
+    <p>Tín hiệu <code>io_doSemRelease</code> chỉ bật khi mục tại <code>deqPtr</code> đã nhận đủ toàn bộ beat <code>R</code>. Ở cấp <code>DMA.sv</code>, các kênh chờ nhau tại hàng rào <code>&amp;all_doSemRelease</code> để đảm bảo chỉ nhả semaphore cho <code>MatrixEngineController</code> khi cả 32 hàng của tile đều đã nằm an toàn trong <code>ScratchPadSRAM</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Chỉ tiêu PPA của LoadQueue (1 kênh và 8 kênh trong DMA).</caption>
+        <thead><tr><th>Hạng mục PPA</th><th>1 kênh <code>LoadQueue</code></th><th>8 kênh trong <code>DMA</code></th></tr></thead>
+        <tbody>
+          <tr><td>Flip-Flop</td><td>~1,450 FF (16-entry descriptors + 5 ptrs)</td><td>~11,600 FF (0.49% XCVU9P)</td></tr>
+          <tr><td>BRAM / DSP</td><td><strong>0 BRAM / 0 DSP</strong></td><td><strong>0 BRAM / 0 DSP</strong></td></tr>
+          <tr><td>Băng thông đọc đỉnh</td><td>8 B/chu kỳ (1.71 GB/s @ 214M)</td><td><strong>64 B/chu kỳ (13.7 GB/s)</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
