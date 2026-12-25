@@ -186,6 +186,7 @@
     padding: 1px 4px;
     border-radius: 3px;
     color: #0f172a;
+    overflow-wrap: anywhere;
   }
   .eq-block {
     font-family: var(--mono);
@@ -196,6 +197,7 @@
     padding: 11px 16px;
     margin: 10px 0 14px;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     line-height: 1.65;
   }
   .note-block {
@@ -211,8 +213,22 @@
     background: #ffffff;
     padding: 14px;
     margin: 12px 0 16px;
-    overflow-x: auto;
   }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
   .figure-cap {
     font-size: 0.83rem;
     font-weight: 700;
@@ -221,7 +237,7 @@
     margin-top: 10px;
   }
 
-  .tbl-wrap { overflow-x: auto; margin: 10px 0 18px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
   table.spec-tbl {
     width: 100%;
     border-collapse: collapse;
@@ -249,13 +265,36 @@
   }
   table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
 
+  html, body { overflow-x: hidden; }
   @media (max-width: 900px) {
-    .doc-shell { padding: 22px 18px 40px; }
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
     .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
   }
   @media print {
     body { background: #ffffff; }
-    .topbar { display: none; }
+    .topbar, .fig-tools { display: none; }
     .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
     section.spec-sec { break-inside: auto; }
     table.spec-tbl tr { break-inside: avoid; }
@@ -270,11 +309,10 @@
     <span class="tb-title">FSA v2 Processing Element (PE) — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
   </div>
   <nav class="tb-links">
-    <a href="FSA_v2_PE_Hardware_Architecture_Specification.html">English HAS</a>
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
     <a href="fsa_pe_architecture.html" class="active-lang">Tiếng Việt HAS</a>
-    <a href="LPU_FSA_QKV_PE_Live_Mapper.html">Mô Phỏng Sống 1:1 PE</a>
-    <a href="LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
-    <a href="fsa_pe_architecture.svg">SVG Xuất Word</a>
+    <a href="fsa_pe_architecture.svg" target="_blank">SVG Xuất Word</a>
   </nav>
 </header>
 
@@ -355,6 +393,16 @@
     <h2>2. Sơ Đồ Khối Vi Kiến Trúc 2D</h2>
     <p>Hình 2.1 trình bày sơ đồ mạch mức RTL đầy đủ 4 hướng của một phần tử xử lý <code>PE[r, c]</code> ánh xạ trực tiếp 1:1 từ <code>PE.scala:39–162</code> và <code>Int8MacCoreBB.sv:1–97</code>. Vị trí các cổng phản ánh chính xác tô-pô lưới Systolic 2D: các bus dịch ngang và điều khiển đi vào từ láng giềng bên trái <code>PE[r, c-1]</code> và đi ra sang láng giềng bên phải <code>PE[r, c+1]</code>; đường tích lũy chiều xuống đi vào từ hàng trên <code>PE[r-1, c]</code> và đi ra hàng dưới <code>PE[r+1, c]</code>; đường tích lũy chiều lên đi vào từ hàng dưới <code>PE[r+1, c]</code> và đi ra hàng trên <code>PE[r-1, c]</code>. Năm thanh ghi đường ống 1 chu kỳ liên PE (<code>pipe_no_reset</code>) nằm ngay ngoài ranh giới PE trong <code>SystolicArray.scala</code> và được đặc tả tại Mục 3.2.</p>
     <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="fsa_pe_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
 <svg id="svg-pe-arch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
   <defs>
     <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
@@ -511,6 +559,7 @@
     <text x="1294" y="542" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">mac &amp;&amp; acc_ui</text>
   </g>
 </svg>
+      </div>
       <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D chuẩn 4 hướng của 1 Processing Element (PE.scala + Int8MacCoreBB.sv, FSA v2).</div>
     </div>
   </section>
@@ -1144,5 +1193,15 @@
     </div>
   </section>
 </main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
 </body>
 </html>
