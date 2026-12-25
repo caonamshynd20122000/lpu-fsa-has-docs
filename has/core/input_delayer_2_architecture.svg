@@ -1,0 +1,82 @@
+<svg id="svg-input-delayer-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="216" y="132" width="1228" height="744" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="256" y="182" width="1148" height="660" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 268 L 336 268" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 1320 268 L 1628 268" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 32 376 L 336 376" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 1236 376 L 1628 376" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 32 480 L 336 480" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 1096 480 L 1628 480" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 32 624 L 336 624" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 720 624 L 1628 624" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 32 718 L 336 718" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 596 718 L 1628 718" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+    <path d="M 32 798 L 1628 798" fill="none" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-ink)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="560" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1070" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="236" y="120" width="212" height="24" rx="4" fill="#0f172a"/>
+    <rect data-gate="FF0" data-kind="FF" data-nin="1" data-box="336,224,984,88" x="336" y="224" width="984" height="88" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon points="336,292 346,298 336,304" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF1" data-kind="FF" data-nin="1" data-box="336,336,900,82" x="336" y="336" width="900" height="82" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.0"/>
+    <polygon points="336,398 346,404 336,410" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF2" data-kind="FF" data-nin="1" data-box="336,442,760,76" x="336" y="442" width="760" height="76" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <polygon points="336,498 346,504 336,510" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF29" data-kind="FF" data-nin="1" data-box="336,588,384,72" x="336" y="588" width="384" height="72" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <polygon points="336,640 346,646 336,652" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF30" data-kind="FF" data-nin="1" data-box="336,682,260,72" x="336" y="682" width="260" height="72" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <polygon points="336,734 346,740 336,746" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D InputDelayer_2 Fixed 32-Lane INT32 Reverse-Triangular Deskew Engine (InputDelayer_2.sv · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">32-bit Per-Column Shift-Register Chains (Lane c Delayed by 31 - c Cycles)</text>
+    <text x="584" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">Lane 31 Direct 0-Cycle Wire-Through &amp; Aligned 32x INT32 Output Bus</text>
+    <text x="1094" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Constant-Folded Configuration (rev_in=1, delay=1, rev_out=1 · 0 Control Pins)</text>
+    <text x="342" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">InputDelayer_2 (INT32)</text>
+    <text x="272" y="204" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">REVERSE-TRIANGULAR 32-BIT SHIFT-REGISTER ARRAY (496 x 32b = 15,872 FF)</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.2" font-weight="800" fill="#64748b">FROM OutputDelayer (SA Bottom)</text>
+    <text x="1456" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.2" font-weight="800" fill="#64748b">TO OutputDelayer (Acc)</text>
+    <text x="828" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF0: Column 0 Chain (31 Stages x 32-bit = 992 FF)</text>
+    <text x="828" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">out_delay_r_465 -&gt; out_delay_r_466 -&gt; ... -&gt; out_delay_r_495</text>
+    <text x="828" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Arrives earliest at SA bottom (T+31) -&gt; Delayed +31c -&gt; Exits at T+62</text>
+    <text x="786" y="373" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF1: Column 1 Chain (30 Stages x 32-bit = 960 FF)</text>
+    <text x="786" y="393" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">out_delay_r_435 -&gt; ... -&gt; out_delay_r_464 (Delayed +30c -&gt; T+62)</text>
+    <text x="716" y="476" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF2: Column 2 Chain (29 Stages x 32-bit = 928 FF)</text>
+    <text x="716" y="496" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">out_delay_r_406 -&gt; ... -&gt; out_delay_r_434 (Delayed +29c -&gt; T+62)</text>
+    <text x="528" y="620" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF29: Column 29 (2 Stages)</text>
+    <text x="528" y="640" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">out_delay_r_1 -&gt; out_delay_r_2 (+2c)</text>
+    <text x="466" y="714" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF30: Column 30 (1 Stage)</text>
+    <text x="466" y="734" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">out_delay_r (+1c)</text>
+    <text x="204" y="259" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">io_in_bits_data_0[31:0]</text>
+    <text x="1456" y="259" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">io_out_0[31:0]  (+31c)</text>
+    <text x="204" y="367" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">io_in_bits_data_1[31:0]</text>
+    <text x="1456" y="367" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">io_out_1[31:0]  (+30c)</text>
+    <text x="204" y="471" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">io_in_bits_data_2[31:0]</text>
+    <text x="1456" y="471" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">io_out_2[31:0]  (+29c)</text>
+    <text x="204" y="615" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">io_in_bits_data_29[31:0]</text>
+    <text x="1456" y="615" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">io_out_29[31:0] (+2c)</text>
+    <text x="204" y="709" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">io_in_bits_data_30[31:0]</text>
+    <text x="1456" y="709" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">io_out_30[31:0] (+1c)</text>
+    <text x="204" y="788" text-anchor="end" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">io_in_bits_data_31[31:0]</text>
+    <text x="1456" y="788" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">io_out_31[31:0] (+0c)</text>
+    <text x="830" y="788" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#0f172a">Column 31: 0 Flip-Flops (Direct Combinational Wire · Arrives last at T+62)</text>
+    <text x="830" y="554" text-anchor="middle" font-family="Consolas, monospace" font-size="10.0" font-weight="800" fill="#047857">... Columns 3 .. 28: (31 - c) Stages x 32-bit Shift Chains (SRLC32E Packed) ...</text>
+  </g>
+</svg>

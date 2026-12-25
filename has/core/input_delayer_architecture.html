@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>InputDelayer — Đặc Tả Kiến Trúc Phần Cứng (HAS)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --page: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #1d4ed8;
+    --ctrl: #047857;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 24px;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .tb-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .tb-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+  }
+  .tb-links a:hover { background: #1e293b; color: #ffffff; }
+  .tb-links a.active-lang { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .doc-shell {
+    max-width: 1440px;
+    margin: 22px auto 64px;
+    background: var(--page);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    padding: 40px 48px 56px;
+  }
+  .doc-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .doc-subtitle { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-soft); }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 10px; }
+  .meta-table th, .meta-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .meta-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 17%; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--border); padding: 16px 22px; margin-bottom: 30px; }
+  .toc-hd { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .toc-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 36px; font-size: 0.85rem; }
+  .toc-list li { margin-bottom: 4px; break-inside: avoid; }
+  .toc-list a { color: #0f172a; text-decoration: none; font-weight: 600; }
+  .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+  section.spec-sec { margin-bottom: 36px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.22rem; font-weight: 800; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 6px; margin: 0 0 14px; }
+  h3 { font-size: 1.0rem; font-weight: 800; color: #0f172a; margin: 22px 0 8px; }
+  h4 { font-size: 0.91rem; font-weight: 800; color: #1e293b; margin: 16px 0 6px; }
+  p { margin: 0 0 11px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  code { font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; overflow-wrap: anywhere; }
+  .eq-block {
+    font-family: var(--mono); font-size: 0.81rem; background: #f8fafc;
+    border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    padding: 11px 16px; margin: 10px 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.65;
+  }
+  .note-block {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--ctrl);
+    padding: 11px 16px; margin: 12px 0 16px; font-size: 0.88rem;
+  }
+  .figure-box { border: 1px solid var(--border); background: #ffffff; padding: 14px; margin: 12px 0 16px; }
+  .fig-tools {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem;
+  }
+  .fig-hint { color: var(--muted); font-weight: 600; }
+  .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #0f172a;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 9px; cursor: pointer; text-decoration: none;
+  }
+  .fig-btn:hover, .fig-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .svg-scroll.z-100 svg { width: 1180px !important; max-width: none !important; height: auto !important; }
+  .svg-scroll.z-150 svg { width: 1660px !important; max-width: none !important; height: auto !important; }
+  .figure-cap { font-size: 0.83rem; font-weight: 700; color: #334155; text-align: center; margin-top: 10px; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; line-height: 1.5; }
+  table.spec-tbl caption { caption-side: top; text-align: left; font-size: 0.84rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+  table.spec-tbl th, table.spec-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.spec-tbl th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+  table.spec-tbl tbody tr:nth-child(even) { background: #fafbfc; }
+  html, body { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .doc-shell { padding: 22px 18px 40px; margin: 10px auto 36px; }
+    .toc-list { columns: 1; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; line-height: 1.65; }
+    .topbar { position: static; padding: 10px 14px; }
+    .tb-title { font-size: 0.84rem; }
+    .tb-links { width: 100%; }
+    .tb-links a { flex: 1 1 auto; text-align: center; padding: 6px 8px; }
+    .doc-shell { margin: 0; border: none; box-shadow: none; padding: 16px 14px 36px; }
+    .doc-header h1 { font-size: 1.28rem; line-height: 1.3; }
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.96rem; }
+    p { text-align: left; }
+    .meta-table, .meta-table tbody, .meta-table tr { display: block; width: 100%; }
+    .meta-table tr { display: grid; grid-template-columns: 112px 1fr; border: 1px solid var(--border); border-bottom: none; }
+    .meta-table tr:last-child { border-bottom: 1px solid var(--border); }
+    .meta-table th, .meta-table td { width: auto; border: none; border-bottom: 1px solid var(--border-light); white-space: normal; padding: 6px 8px; }
+    .meta-table th { border-right: 1px solid var(--border-light); }
+    .meta-table td[colspan] { grid-column: 2; }
+    .figure-box { padding: 10px; }
+    .fig-btn { padding: 6px 10px; font-size: 0.78rem; }
+    table.spec-tbl { min-width: 560px; font-size: 0.78rem; }
+    .eq-block { padding: 10px 12px; font-size: 0.77rem; }
+  }
+  @media print {
+    body { background: #ffffff; }
+    .topbar, .fig-tools { display: none; }
+    .doc-shell { border: none; box-shadow: none; margin: 0; padding: 0; }
+    section.spec-sec { break-inside: auto; }
+    table.spec-tbl tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="doc-id">LPU-FSA-HAS-IDLY-025</span>
+    <span class="tb-title">InputDelayer — Đặc Tả Kiến Trúc Phần Cứng (HAS)</span>
+  </div>
+  <nav class="tb-links">
+    <a href="../../index.html">Cổng HAS (39 File)</a>
+    <a href="../../LPU_FSA_Technical_Reference_Manual.html">TRM Hệ Thống</a>
+    <a href="../core/fsa_pe_architecture.html">PE.sv Chuẩn</a>
+    <a href="input_delayer_architecture.svg" target="_blank" class="active-lang">SVG Xuất Word</a>
+  </nav>
+</header>
+
+<main class="doc-shell">
+  <div class="doc-header">
+    <div class="doc-kicker">Đặc Tả Kiến Trúc Phần Cứng — Hardware Architecture Specification (HAS)</div>
+    <h1>Bộ Tạo Độ Lệch Tam Giác 32 Làn INT8 (InputDelayer) — Đặc Tả Kiến Trúc Phần Cứng</h1>
+    <p class="doc-subtitle">Đặc tả bộ đệm dịch tam giác 496×8-bit có chốt điều khiển dính, đảo hàng hai đầu và chế độ bỏ qua 0 chu kỳ cho luồng Activation A và Shadow Weight W.</p>
+    <table class="meta-table">
+      <tr>
+        <th>Mã tài liệu</th><td><code>LPU-FSA-HAS-IDLY-025</code></td>
+        <th>Phiên bản</th><td><code>2.0 (FSA v2 Stage 1 + Stage 2)</code></td>
+        <th>Trạng thái</th><td>Đã kiểm chứng RTL &amp; Silicon (214.29 MHz)</td>
+      </tr>
+      <tr>
+        <th>Khối đặc tả</th><td><code>InputDelayer</code></td>
+        <th>Khối cha / Số lượng</th><td><code>FSA</code> (2 thực thể: <code>inputDelayer</code> Port 0 + <code>wInputDelayer</code> Port 1)</td>
+        <th>Cơ sở RTL</th><td><code>LPUxFSA</code> commit <code>78f3987</code></td>
+      </tr>
+      <tr>
+        <th>Mã nguồn đối chiếu</th>
+        <td colspan="5"><code>LPU/hdl/verilog/fsa/InputDelayer.sv</code>, <code>InputDelayer.scala:13–40</code>, <code>FSA.sv</code></td>
+      </tr>
+    </table>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-hd">Mục Lục Đặc Tả</div>
+    <ol class="toc-list">
+      <li><a href="#sec1">1. Tổng Quan và Hai Thực Thể Trong Lõi FSA v2</a></li>
+      <li><a href="#sec2">2. Sơ Đồ Vi Kiến Trúc 2D và Ánh Xạ Phần Tử</a></li>
+      <li><a href="#sec3">3. Đặc Tả 69 Cổng Giao Tiếp I/O</a></li>
+      <li><a href="#sec4">4. Kiến Trúc Bậc Thang Tam Giác 496 Thanh Ghi 8-Bit</a></li>
+      <li><a href="#sec5">5. Cơ Chế Chốt Điều Khiển Dính (delay_r, rev_out_r)</a></li>
+      <li><a href="#sec6">6. Bốn Chế Độ Định Dạng Sóng (Prefill, Decode, Score, Shadow)</a></li>
+      <li><a href="#sec7">7. Khác Biệt Đấu Nối Giữa inputDelayer (Port 0) và wInputDelayer (Port 1)</a></li>
+      <li><a href="#sec8">8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</a></li>
+    </ol>
+  </nav>
+
+
+  <section class="spec-sec" id="sec1">
+    <h2>1. Tổng Quan và Hai Thực Thể Trong Lõi FSA v2</h2>
+    <p><code>InputDelayer</code> (<code>LPU/hdl/verilog/fsa/InputDelayer.sv</code>, 1,733 dòng, sinh từ <code>InputDelayer.scala:13–40</code>) là bộ đệm tạo độ lệch thời gian tam giác (triangular skew buffer) 32 làn × 8-bit chuyển đổi vector hàng thẳng đọc ra từ <code>ScratchPadSRAM</code> thành sóng chéo (wavefront) lệch đúng <code>r</code> chu kỳ giữa các hàng <code>r = 0..31</code> để đi vào cạnh trái của mảng <code>SystolicArray</code>.</p>
+    <p>Trong FSA v2 (commit <code>78f3987</code>), lõi <code>FSA.sv</code> khởi tạo <strong>đúng 2 thực thể</strong> của <code>InputDelayer</code>: (1) <code>inputDelayer</code> phục vụ luồng Activation/<i>K</i>/<i>V</i> từ cổng đọc <code>ScratchPadSRAM.fullRead(0)</code> vào <code>PE.l_input</code>, và (2) <code>wInputDelayer</code> phục vụ luồng nạp trọng số bóng từ cổng đọc thứ hai <code>ScratchPadSRAM.fullRead(1)</code> vào <code>PE.w_input</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec2">
+    <h2>2. Sơ Đồ Vi Kiến Trúc 2D và Ánh Xạ Phần Tử</h2>
+    <p>Hình 2.1 trình bày cấu trúc 4 tầng chính xác theo <code>InputDelayer.sv</code>: tầng đảo làn đầu vào <code>M1 (rev_input)</code>, mảng bậc thang tam giác <code>496 × 8-bit</code> (<code>FF1..FF3</code> đại diện làn 1..31), tầng chọn trễ/bỏ qua <code>M2 (delay)</code>, tầng đảo làn đầu ra <code>M3 (rev_out)</code> và hai thanh ghi chốt điều khiển dính <code>FF4 (delay_r)</code>, <code>FF5 (rev_out_r)</code>.</p>
+    <div class="figure-box">
+      <div class="fig-tools">
+        <span class="fig-hint">Sơ đồ Vector 2D (Vuốt ngang hoặc chọn phóng to trên điện thoại):</span>
+        <div class="fig-btns">
+          <button type="button" class="fig-btn active" onclick="setSvgZoom(this,'fit')">Vừa khung</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-100')">100%</button>
+          <button type="button" class="fig-btn" onclick="setSvgZoom(this,'z-150')">150%</button>
+          <a class="fig-btn" href="input_delayer_architecture.svg" target="_blank">Mở SVG toàn màn hình</a>
+        </div>
+      </div>
+      <div class="svg-scroll">
+<svg id="svg-input-delayer" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 960" width="1660" height="960" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <g id="layer-containers">
+    <rect data-role="container" x="0" y="0" width="1660" height="960" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect data-role="container" x="206" y="132" width="1248" height="756" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <rect data-role="container" x="238" y="176" width="212" height="536" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="476" y="176" width="464" height="536" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="966" y="176" width="206" height="536" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="1198" y="176" width="224" height="536" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <rect data-role="container" x="238" y="732" width="1184" height="134" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  </g>
+  <g id="layer-wires">
+    <path d="M 32 340 L 300 340" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 566 L 300 566" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <path d="M 32 224 L 348 224 L 348 268" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 396 452 L 496 452 L 496 288 L 1228 288 L 1228 340 L 1264 340" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 496 370 L 536 370" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 496 466 L 536 466" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 496 452 L 496 682 L 994 682 L 994 596 L 1024 596" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+    <path d="M 496 596 L 536 596" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <circle cx="496" cy="370" r="3.6" fill="#1d4ed8"/>
+    <circle cx="496" cy="452" r="3.6" fill="#1d4ed8"/>
+    <circle cx="496" cy="466" r="3.6" fill="#1d4ed8"/>
+    <circle cx="496" cy="596" r="3.6" fill="#1d4ed8"/>
+    <path d="M 672 370 L 924 370 L 924 596" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <path d="M 768 466 L 1024 466" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 902 596 L 924 596" fill="none" stroke="#1d4ed8" stroke-width="2.0"/>
+    <circle cx="924" cy="466" r="3.6" fill="#1d4ed8"/>
+    <path d="M 1120 492 L 1228 492 L 1228 566 L 1264 566" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+    <path d="M 1360 452 L 1628 452" fill="none" stroke="#1d4ed8" stroke-width="2.6" marker-end="url(#arr-navy)"/>
+    <path d="M 32 792 L 448 792" fill="none" stroke="#047857" stroke-width="2.0" marker-end="url(#arr-ctrl)"/>
+    <path d="M 32 826 L 416 826 L 416 856 L 862 856 L 862 804 L 894 804" fill="none" stroke="#047857" stroke-width="2.0"/>
+    <path d="M 672 804 L 726 804 L 726 722 L 952 722 L 952 316 L 1072 316 L 1072 352" fill="none" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-ctrl)"/>
+    <path d="M 1118 804 L 1184 804 L 1184 224 L 1312 224 L 1312 268" fill="none" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g id="layer-primitives">
+    <rect x="28" y="50" width="18" height="4" fill="#1d4ed8"/>
+    <rect x="560" y="50" width="18" height="4" fill="#0f172a"/>
+    <rect x="1090" y="50" width="18" height="4" fill="#047857"/>
+    <rect x="226" y="120" width="224" height="24" rx="4" fill="#0f172a"/>
+    <polygon data-gate="M1" data-kind="MUX" data-nin="2" data-sel="top" data-box="300,260,96,386" points="300,260 396,272 396,634 300,646" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect data-gate="FF1" data-kind="FF" data-nin="1" data-box="536,336,136,68" x="536" y="336" width="136" height="68" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <polygon points="536,384 546,390 536,396" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF2" data-kind="FF" data-nin="1" data-box="536,432,232,68" x="536" y="432" width="232" height="68" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <polygon points="536,480 546,486 536,492" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <rect data-gate="FF3" data-kind="FF" data-nin="1" data-box="536,556,366,80" x="536" y="556" width="366" height="80" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <polygon points="536,616 546,622 536,628" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+    <polygon data-gate="M2" data-kind="MUX" data-nin="2" data-sel="top" data-box="1024,344,96,296" points="1024,344 1120,356 1120,628 1024,640" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <polygon data-gate="M3" data-kind="MUX" data-nin="2" data-sel="top" data-box="1264,260,96,386" points="1264,260 1360,272 1360,634 1264,646" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect data-gate="FF4" data-kind="FF" data-nin="1" data-box="448,766,224,78" x="448" y="766" width="224" height="78" rx="4" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+    <polygon points="448,824 458,830 448,836" fill="none" stroke="#047857" stroke-width="1.4"/>
+    <rect data-gate="FF5" data-kind="FF" data-nin="1" data-box="894,766,224,78" x="894" y="766" width="224" height="78" rx="4" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+    <polygon points="894,824 904,830 894,836" fill="none" stroke="#047857" stroke-width="1.4"/>
+  </g>
+  <g id="layer-labels">
+    <text x="28" y="34" font-family="Segoe UI, Inter, sans-serif" font-size="17.5" font-weight="800" fill="#0f172a">2D InputDelayer 32-Lane INT8 Triangular Skew Buffer (InputDelayer.sv · InputDelayer.scala:13 · FSA v2)</text>
+    <text x="52" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#1d4ed8">32-Lane INT8 Skewed Data Path (inputDelayer A &amp; wInputDelayer W · 32x 8b)</text>
+    <text x="584" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#0f172a">0-Cycle Bypass Path (delay=0 for Decode M=1 &amp; Parallel Shadow Load Op 9)</text>
+    <text x="1114" y="56" font-family="Segoe UI, Inter, sans-serif" font-size="11.2" font-weight="700" fill="#047857">Sticky Control Flags (io_in_valid, rev_input, delay_output, rev_output)</text>
+    <text x="338" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="800" fill="#ffffff">InputDelayer (x2: A &amp; W)</text>
+    <text x="254" y="198" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">PRE-REVERSE (M1)</text>
+    <text x="492" y="198" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">TRIANGULAR SHIFT-REG (496x 8b)</text>
+    <text x="982" y="198" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">BYPASS MUX (M2)</text>
+    <text x="1214" y="198" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">POST-REVERSE (M3)</text>
+    <text x="254" y="754" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#334155">STICKY CONTROL LATCHES (rev_out_r, delay_r)</text>
+    <text x="24" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.2" font-weight="800" fill="#64748b">FROM ScratchPadSRAM</text>
+    <text x="1466" y="162" font-family="Segoe UI, Inter, sans-serif" font-size="10.2" font-weight="800" fill="#64748b">TO SystolicArray (Left)</text>
+    <text x="350" y="450" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M1</text>
+    <text x="350" y="467" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">rev_in</text>
+    <text x="308" y="344" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">0</text>
+    <text x="308" y="570" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">1</text>
+    <text x="604" y="366" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF1: Lane 1</text>
+    <text x="604" y="386" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">1x 8b (out_delay_r)</text>
+    <text x="652" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF2: Lane 2 (2 Stages)</text>
+    <text x="652" y="482" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">2x 8b (out_delay_r_1..2)</text>
+    <text x="719" y="582" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#1d4ed8">FF3: Lane 31 (31 Stages)</text>
+    <text x="719" y="602" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">31x 8b (out_delay_r_465..495)</text>
+    <text x="719" y="622" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">Total Grid: 496x 8b = 3,968 FF</text>
+    <text x="1074" y="489" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#0f172a">M2</text>
+    <text x="1074" y="506" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">delay</text>
+    <text x="1032" y="470" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">1</text>
+    <text x="1032" y="600" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#0f172a">0</text>
+    <text x="1314" y="450" text-anchor="middle" font-family="Consolas, monospace" font-size="11.2" font-weight="800" fill="#1d4ed8">M3</text>
+    <text x="1314" y="467" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">rev_out</text>
+    <text x="1272" y="344" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">0</text>
+    <text x="1272" y="570" font-family="Consolas, monospace" font-size="9.0" font-weight="800" fill="#1d4ed8">1</text>
+    <text x="560" y="792" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF4: delay_r (1b)</text>
+    <text x="560" y="812" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">EN: io_in_valid</text>
+    <text x="560" y="832" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">delay = valid ? in : r</text>
+    <text x="1006" y="792" text-anchor="middle" font-family="Consolas, monospace" font-size="11.4" font-weight="800" fill="#047857">FF5: rev_out_r (1b)</text>
+    <text x="1006" y="812" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#334155">EN: io_in_valid</text>
+    <text x="1006" y="832" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="700" fill="#047857">rev_out = valid ? in : r</text>
+    <text x="194" y="330" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">io_in_bits_data_0..31</text>
+    <text x="194" y="356" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">Normal Order [i]</text>
+    <text x="194" y="556" text-anchor="end" font-family="Consolas, monospace" font-size="9.6" font-weight="800" fill="#1d4ed8">io_in_bits_data_31..0</text>
+    <text x="194" y="582" text-anchor="end" font-family="Segoe UI, Inter, sans-serif" font-size="8.8" font-weight="700" fill="#475569">Mirrored Order [31-i]</text>
+    <text x="194" y="214" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">io_in_bits_rev_input</text>
+    <text x="720" y="278" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#1d4ed8">in_data_0 (Lane 0: always 0-cycle delay)</text>
+    <text x="720" y="672" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="800" fill="#0f172a">in_data_1..31 (0-cycle bypass when delay=0)</text>
+    <text x="720" y="528" text-anchor="middle" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">... Lanes 3..30 (3 to 30 FF stages per lane) ...</text>
+    <text x="1168" y="482" text-anchor="end" font-family="Consolas, monospace" font-size="8.8" font-weight="800" fill="#1d4ed8">out_1..31</text>
+    <text x="1466" y="442" font-family="Consolas, monospace" font-size="10.4" font-weight="800" fill="#1d4ed8">io_out_0..31[7:0]</text>
+    <text x="1466" y="468" font-family="Segoe UI, Inter, sans-serif" font-size="9.0" font-weight="700" fill="#475569">Skewed/Flat 32x INT8</text>
+    <text x="194" y="782" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">delay_output / valid</text>
+    <text x="194" y="818" text-anchor="end" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">rev_output / valid</text>
+    <text x="1072" y="306" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">delay</text>
+    <text x="1312" y="214" text-anchor="middle" font-family="Consolas, monospace" font-size="9.4" font-weight="800" fill="#047857">rev_out</text>
+  </g>
+</svg>
+      </div>
+      <div class="figure-cap">Hình 2.1 — Sơ đồ vi kiến trúc 2D khối InputDelayer 32 làn INT8 (InputDelayer.sv, commit 78f3987).</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 2.1 — Ánh xạ 1-đối-1 giữa Hình 2.1 và mã nguồn InputDelayer.sv.</caption>
+        <thead><tr><th>Mã khối</th><th>Tín hiệu / Thanh ghi RTL</th><th>Dòng nguồn</th><th>Loại phần tử</th><th>Chức năng</th></tr></thead>
+        <tbody>
+          <tr><td><code>M1</code></td><td><code>in_data_0..31</code></td><td><code>InputDelayer.sv:120–151</code></td><td>32× MUX 2→1 (8b)</td><td>Đảo thứ tự làn <code>i ↔ 31−i</code> theo <code>io_in_bits_rev_input</code> trước tầng trễ.</td></tr>
+          <tr><td><code>FF1..FF3</code></td><td><code>out_delay_r .. out_delay_r_495</code></td><td><code>InputDelayer.sv:152–1695</code></td><td>496 thanh ghi 8-bit (3,968 FF)</td><td>Chuỗi dịch dài <code>i</code> tầng cho làn <code>i ∈ [1..31]</code> (làn 0 không có thanh ghi).</td></tr>
+          <tr><td><code>M2</code></td><td><code>out_1..31</code></td><td><code>InputDelayer.sv:155–660</code></td><td>31× MUX 2→1 (8b)</td><td>Chọn <code>out_delay</code> khi <code>delay = 1</code> hoặc bỏ qua 0 chu kỳ (<code>in_data_i</code>) khi <code>delay = 0</code>.</td></tr>
+          <tr><td><code>M3</code></td><td><code>io_out_0..31</code></td><td><code>InputDelayer.sv:1701–1732</code></td><td>32× MUX 2→1 (8b)</td><td>Đảo thứ tự làn đầu ra <code>i ↔ 31−i</code> theo <code>rev_out</code>.</td></tr>
+          <tr><td><code>FF4, FF5</code></td><td><code>delay_r</code>, <code>rev_out_r</code></td><td><code>InputDelayer.sv:115–119</code></td><td>2 Flip-Flop 1-bit</td><td>Giữ nguyên cấu hình <code>delay</code> và <code>rev_out</code> trong những chu kỳ xả đuôi (khi <code>io_in_valid = 0</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec3">
+    <h2>3. Đặc Tả 69 Cổng Giao Tiếp I/O</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 3.1 — Danh sách các nhóm cổng I/O của InputDelayer (InputDelayer.sv:46–114).</caption>
+        <thead><tr><th>Nhóm cổng RTL</th><th>Chiều</th><th>Độ rộng</th><th>Chức năng</th></tr></thead>
+        <tbody>
+          <tr><td><code>clock</code></td><td>Input</td><td>1b</td><td>Xung nhịp 214.29 MHz (không có chân reset để Vivado nén chuỗi dịch vào <code>SRL16E/SRLC32E</code>).</td></tr>
+          <tr><td><code>io_in_valid</code></td><td>Input</td><td>1b</td><td>Báo nhịp dữ liệu mới hợp lệ; cho phép cập nhật hai thanh ghi dính <code>delay_r</code> và <code>rev_out_r</code>.</td></tr>
+          <tr><td><code>io_in_bits_data_0..31</code></td><td>Input</td><td>32× 8b</td><td>Vector 32 byte đọc đồng thời từ một hàng của <code>ScratchPadSRAM</code>.</td></tr>
+          <tr><td><code>io_in_bits_rev_input</code></td><td>Input</td><td>1b</td><td>Đảo làn đầu vào (<code>1</code> cho Attention Score chiều lên; <code>0</code> cho GEMM / Shadow).</td></tr>
+          <tr><td><code>io_in_bits_delay_output</code></td><td>Input</td><td>1b</td><td><code>1</code>: tạo độ lệch tam giác; <code>0</code>: bỏ qua 0 chu kỳ (nạp bóng song song <code>Op 9</code>).</td></tr>
+          <tr><td><code>io_in_bits_rev_output</code></td><td>Input</td><td>1b</td><td>Đảo làn đầu ra (kết hợp <code>rev_input = 1</code> tạo sóng nghiêng ngược chiều đi lên từ hàng 31 lên hàng 0).</td></tr>
+          <tr><td><code>io_out_0..31</code></td><td>Output</td><td>32× 8b</td><td>32 luồng byte cấp thẳng vào 32 hàng cạnh trái của <code>SystolicArray</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec4">
+    <h2>4. Kiến Trúc Bậc Thang Tam Giác 496 Thanh Ghi 8-Bit</h2>
+    <p>Số tầng thanh ghi dịch cho làn <code>i ∈ [0..31]</code> là đúng <code>i</code> chu kỳ, nên tổng số thanh ghi 8-bit trong một khối <code>InputDelayer</code> bằng tổng cấp số cộng tam giác:</p>
+    <div class="eq-block">
+      Tổng số thanh ghi 8-bit = Σ<sub>i=0..31</sub> i = 31 × 32 / 2 = 496 thanh ghi = 3,968 bit<br/>
+      + 2 Flip-Flop điều khiển (delay_r, rev_out_r) = 3,970 Flip-Flop logic (trước nén SRLC32E)
+    </div>
+    <p>Do các thanh ghi dịch <code>out_delay_r_*</code> <strong>không có tín hiệu reset</strong> và không có chân <code>enable</code> (luôn dịch liên tục mỗi chu kỳ), trình tổng hợp Vivado tự động gom các chuỗi dài 3..31 tầng của từng bit thành nguyên tử <code>SRLC32E</code> (một LUT6 thực hiện tới 32 tầng dịch!), giảm tới ~85% số Flip-Flop thực tế trên FPGA.</p>
+  </section>
+
+  <section class="spec-sec" id="sec5">
+    <h2>5. Cơ Chế Chốt Điều Khiển Dính (delay_r, rev_out_r)</h2>
+    <p>Khi một lệnh đọc SPAD 32 nhịp kết thúc ở <code>T = 31</code>, tín hiệu <code>io_in_valid</code> hạ về <code>0</code> nhưng dữ liệu của các hàng dưới (<code>r = 1..31</code>) vẫn đang nằm bên trong chuỗi dịch và tiếp tục chảy ra trong suốt 31 chu kỳ tiếp theo (<code>T = 32..62</code>). Hai thanh ghi dính <code>delay_r</code> và <code>rev_out_r</code> giải quyết hoàn hảo giai đoạn xả đuôi này:</p>
+    <div class="eq-block">
+      rev_out = io_in_valid ? io_in_bits_rev_output  : rev_out_r;<br/>
+      delay   = io_in_valid ? io_in_bits_delay_output : delay_r;<br/>
+      always @(posedge clock) if (io_in_valid) begin rev_out_r &lt;= io_in_bits_rev_output; delay_r &lt;= io_in_bits_delay_output; end
+    </div>
+    <p>Nhờ vậy chế độ trễ/đảo của lệnh vừa phát luôn được giữ ổn định trong suốt quá trình xả đuôi cho tới khi một lệnh hợp lệ kế tiếp kích hoạt <code>io_in_valid = 1</code>.</p>
+  </section>
+
+  <section class="spec-sec" id="sec6">
+    <h2>6. Bốn Chế Độ Định Dạng Sóng (Prefill, Decode, Score, Shadow)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 6.1 — Tổ hợp điều khiển (rev_in, delay, rev_out) và độ trễ ra tại hàng r ∈ [0..31].</caption>
+        <thead><tr><th>Chế độ</th><th><code>(rev_in, delay, rev_out)</code></th><th>Độ trễ tại hàng <code>r</code></th><th>Ứng dụng trong FSA v2</th></tr></thead>
+        <tbody>
+          <tr><td>Sóng nghiêng chiều xuống</td><td><code>(0, 1, 0)</code></td><td><code>+r</code> chu kỳ (hàng 0 sớm nhất)</td><td>Prefill GEMM (<code>Op 12</code>), Decode GEMV (<code>Op 10</code>), Attn Value (<code>Op 2</code>), Shadow nghiêng (<code>Op 11</code>).</td></tr>
+          <tr><td>Sóng nghiêng chiều lên</td><td><code>(1, 1, 1)</code></td><td><code>+(31 − r)</code> chu kỳ (hàng 31 sớm nhất)</td><td>Attention Score tích lũy ngược chiều lên (<code>Op 1 / 6 / 7 / 13 / 14 / 15</code>).</td></tr>
+          <tr><td>Bỏ qua 0 chu kỳ (Song song)</td><td><code>(0, 0, 0)</code></td><td><code>0</code> chu kỳ cho cả 32 hàng</td><td>Nạp trọng số bóng song song <code>Op 9 (LOAD_SHADOW)</code> cho Decode <i>M</i> = 1 &amp; nạp trước <i>Q</i><sub>1</sub>.</td></tr>
+          <tr><td>Đảo hàng không trễ</td><td><code>(1, 0, 0)</code> hoặc <code>(0, 0, 1)</code></td><td><code>0</code> chu kỳ, lật hàng <code>r ↔ 31−r</code></td><td>Chế độ dự phòng phần cứng hỗ trợ chuyển vị hàng tức thời.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-sec" id="sec7">
+    <h2>7. Khác Biệt Đấu Nối Giữa inputDelayer (Port 0) và wInputDelayer (Port 1)</h2>
+    <ul>
+      <li><strong><code>inputDelayer</code> (Port 0 — Activation/<i>K</i>/<i>V</i>):</strong> Nhận đủ cả 3 cờ động <code>rev_input, delay_output, rev_output</code> trực tiếp từ trường <code>spad</code> của <code>MatrixInstruction</code>.</li>
+      <li><strong><code>wInputDelayer</code> (Port 1 — Trọng số bóng):</strong> Trong <code>FSA.sv</code>, hai chân <code>rev_input</code> và <code>rev_output</code> được buộc cứng bằng <code>1'b0</code> (nên Vivado tự động rút gọn <code>M1</code> và <code>M3</code>), chỉ giữ chân <code>delay_output</code> nhận tín hiệu <code>shadowDelay</code> từ <code>ExecutionPlan</code> (<code>1</code> cho <code>Op 11</code> Prefill, <code>0</code> cho <code>Op 9</code> Decode / Attention).</li>
+    </ul>
+  </section>
+
+  <section class="spec-sec" id="sec8">
+    <h2>8. Phân Tích Hiệu Năng, Diện Tích và Thời Gian (PPA)</h2>
+    <div class="tbl-wrap">
+      <table class="spec-tbl">
+        <caption>Bảng 8.1 — Chỉ tiêu PPA của InputDelayer (1 khối và 2 khối trong FSA v2).</caption>
+        <thead><tr><th>Hạng mục PPA</th><th>1 khối <code>InputDelayer</code></th><th>2 khối (<code>A</code> + <code>W</code>)</th><th>Ghi chú triển khai trên VCU118</th></tr></thead>
+        <tbody>
+          <tr><td>Thanh ghi dịch logic</td><td>3,970 FF (496×8b + 2)</td><td>7,940 FF (trước nén SRL)</td><td>Vivado nén phần lớn thành ~320 LUTRAM <code>SRLC32E</code> + ~512 FF biên.</td></tr>
+          <tr><td>MUX 2→1 (8-bit)</td><td>95× 8b (<code>M1:32, M2:31, M3:32</code>)</td><td>~1,008 LUT6 (<code>wInputDelayer</code> bỏ <code>M1/M3</code>)</td><td>Độ sâu tổ hợp chỉ 2 tầng LUT6 (~0.8 ns).</td></tr>
+          <tr><td>DSP48E2 / BRAM</td><td>0 DSP / 0 BRAM</td><td><strong>0 DSP / 0 BRAM</strong></td><td>Hoàn toàn nằm trong CLB sát cạnh trái mảng PE.</td></tr>
+          <tr><td>Băng thông duy trì</td><td>32 B/chu kỳ (6.86 GB/s @ 214M)</td><td><strong>64 B/chu kỳ</strong> song song (A + W)</td><td>Cấp dữ liệu không dừng cho cả 2 cổng đọc ScratchPad đạt 32.0 cyc/<i>K</i>-tile.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+function setSvgZoom(btn, mode) {
+  const box = btn.closest('.figure-box');
+  const sc = box.querySelector('.svg-scroll');
+  sc.classList.remove('z-100', 'z-150');
+  if (mode !== 'fit') sc.classList.add(mode);
+  box.querySelectorAll('button.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

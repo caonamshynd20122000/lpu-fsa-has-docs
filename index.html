@@ -31,7 +31,7 @@
   h1 { margin: 0 0 8px; font-size: 1.5rem; color: #0f172a; line-height: 1.3; }
   .sub { color: var(--ink-soft); margin: 0 0 16px; font-size: 0.91rem; }
   .prog-wrap { background: #e2e8f0; border-radius: 6px; height: 14px; overflow: hidden; margin: 10px 0 18px; }
-  .prog-bar { background: #15803d; height: 100%; width: 23.1%; transition: width 0.3s ease; }
+  .prog-bar { background: #15803d; height: 100%; width: 30.8%; transition: width 0.3s ease; }
   .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px;
               font-family: var(--mono); font-size: 12.5px; }
   .kpi { background: #f8fafc; border: 1px solid var(--border); padding: 8px 12px; border-radius: 5px; font-weight: 700; }
@@ -93,17 +93,17 @@
     <h1>LPU x FSA v2 — Tiến Độ Tài Liệu Kiến Trúc Phần Cứng (HAS)</h1>
     <p class="sub">Toàn bộ 38 khối còn lại (ngoại trừ <code>PE.sv</code>) đều được vẽ lại sơ đồ 2D Strict 4-Layer chuẩn phong cách <code>PE.sv</code> (9/9 Audit PASS, 0 lỗi đè viền) + đặc tả 8 mục đầy đủ theo RTL commit <code>78f3987</code>.</p>
     <div class="kpi-row">
-      <div class="kpi">Tiến độ: 9 / 39 (23.1%)</div>
+      <div class="kpi">Tiến độ: 12 / 39 (30.8%)</div>
       <div class="kpi">Ngoài lõi: 0 / 12</div>
-      <div class="kpi">Trong lõi: 9 / 27</div>
+      <div class="kpi">Trong lõi: 12 / 27</div>
       <div class="kpi">Branch: gh-pages</div>
     </div>
     <div class="prog-wrap"><div class="prog-bar"></div></div>
     <div class="filter-bar">
       <input id="q" type="search" placeholder="Tìm nhanh tên file RTL hoặc chức năng (vd: PE, DMA, GEMV, CMP...)" oninput="applyFilter()" />
       <button id="f-all" class="active" onclick="setMode('all')">Tất cả (39)</button>
-      <button id="f-done" onclick="setMode('done')">Đã xong [v] (9)</button>
-      <button id="f-pend" onclick="setMode('pend')">Đang chờ [-] (30)</button>
+      <button id="f-done" onclick="setMode('done')">Đã xong [v] (12)</button>
+      <button id="f-pend" onclick="setMode('pend')">Đang chờ [-] (27)</button>
     </div>
 
     <h2>Phần 1 — 12 File Ngoài Lõi (<code>LPU/fpga/rtl/</code>)</h2>
@@ -144,9 +144,9 @@
         <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">22</td><td data-label="Cấp">L2-C1.3</td><td data-label="File RTL"><code>FSA.sv</code></td><td data-label="Mô tả">Compute datapath top (Controller, Delayers, SA, Accumulator, SRAMs)</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
         <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">23</td><td data-label="Cấp">L3-1</td><td data-label="File RTL"><code>MatrixEngineController.sv</code></td><td data-label="Mô tả">Dispatches 17 MxFunc ops across 8 MatrixControlFSM + Arbiter8_Semaphore</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
         <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">24</td><td data-label="Cấp">L3-1</td><td data-label="File RTL"><code>MatrixControlFSM.sv</code></td><td data-label="Mô tả">Per-slot wavefront generator emitting 13-bit PECtrl & schedules (x8)</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
-        <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">25</td><td data-label="Cấp">L3-2</td><td data-label="File RTL"><code>InputDelayer.sv</code></td><td data-label="Mô tả">32-lane INT8 triangular skew buffer (inputDelayer A + wInputDelayer W)</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
-        <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">26</td><td data-label="Cấp">L3-2</td><td data-label="File RTL"><code>InputDelayer_2.sv</code></td><td data-label="Mô tả">32-lane INT32 triangular skew/deskew engine inside OutputDelayer</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
-        <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">27</td><td data-label="Cấp">L3-2</td><td data-label="File RTL"><code>OutputDelayer.sv</code></td><td data-label="Mô tả">32-lane INT32 bottom-of-array deskew wrapper (rev_in=1, rev_out=1)</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
+        <tr data-status="done"><td data-label="Trạng thái"><span class="st-v">[v]</span></td><td data-label="#">25</td><td data-label="Cấp">L3-2</td><td data-label="File RTL"><code>InputDelayer.sv</code></td><td data-label="Mô tả">32-lane INT8 triangular skew buffer (inputDelayer A + wInputDelayer W)</td><td data-label="Tài liệu"><a class="btn" href="has/core/input_delayer_architecture.html">HAS HTML</a><a class="btn" href="has/core/input_delayer_architecture.svg">SVG</a></td></tr>
+        <tr data-status="done"><td data-label="Trạng thái"><span class="st-v">[v]</span></td><td data-label="#">26</td><td data-label="Cấp">L3-2</td><td data-label="File RTL"><code>InputDelayer_2.sv</code></td><td data-label="Mô tả">32-lane INT32 triangular skew/deskew engine inside OutputDelayer</td><td data-label="Tài liệu"><a class="btn" href="has/core/input_delayer_2_architecture.html">HAS HTML</a><a class="btn" href="has/core/input_delayer_2_architecture.svg">SVG</a></td></tr>
+        <tr data-status="done"><td data-label="Trạng thái"><span class="st-v">[v]</span></td><td data-label="#">27</td><td data-label="Cấp">L3-2</td><td data-label="File RTL"><code>OutputDelayer.sv</code></td><td data-label="Mô tả">32-lane INT32 bottom-of-array deskew wrapper (rev_in=1, rev_out=1)</td><td data-label="Tài liệu"><a class="btn" href="has/core/output_delayer_architecture.html">HAS HTML</a><a class="btn" href="has/core/output_delayer_architecture.svg">SVG</a></td></tr>
         <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">28</td><td data-label="Cấp">L3-3</td><td data-label="File RTL"><code>ScratchPadSRAM.sv</code></td><td data-label="Mô tả">6 KB 4-bank x 4-subbank SRAM (splitHalfRead, 2 fullRead + 8 narrowWrite)</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
         <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">29</td><td data-label="Cấp">L3-4</td><td data-label="File RTL"><code>AccumulationSRAM.sv</code></td><td data-label="Mô tả">16 KB 2-bank x 16-subbank INT32 Accumulator SRAM</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
         <tr data-status="pend"><td data-label="Trạng thái"><span class="st-p">[-]</span></td><td data-label="#">30</td><td data-label="Cấp">L3-5</td><td data-label="File RTL"><code>SystolicArray.sv</code></td><td data-label="Mô tả">32x32 bidirectional array (1,024x PE + 32x CMP, pipe_no_reset grid)</td><td data-label="Tài liệu"><span class="pend-txt">Đang chờ</span></td></tr>
